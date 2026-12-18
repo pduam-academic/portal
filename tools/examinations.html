@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examinations — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span id="dept-label"></span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <section id="exam-grid" class="card-grid" aria-label="Examination Tools"></section>
+    <div id="empty-box" class="panel-card" style="display:none;">
+      <h3>No examination tools enabled</h3>
+      <p>Please ask the administrator to enable the required examination permissions for your account.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html');
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG;
+      const esc = OfficeSuite.escapeHtml;
+      const user = session.user;
+      const serverCfg = session.config || {};
+
+      OfficeSuite.renderHeader('site-header', {
+        root: '../',
+        portalLine: cfg.OFFICE_TITLE + ' · Examinations',
+        actionHref: '../portal.html',
+        actionLabel: 'Dashboard',
+        actionIcon: 'layers'
+      });
+
+      const deptText = user.department === 'ALL' ? 'All Departments' : user.department;
+      document.getElementById('dept-label').textContent = 'Scope: ' + deptText;
+      document.getElementById('status-strip').innerHTML =
+        '<div class="strip-left">' +
+          '<span>' + esc(serverCfg.EXAM_TITLE || 'Examinations') + '</span>' +
+          (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+        '</div>' +
+        '<div class="strip-right">' +
+          '<span>' + esc(user.fullName) + '</span>' +
+          '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+        '</div>';
+
+      document.getElementById('logout-btn').addEventListener('click', function () {
+        OfficeSuite.logout('../portal.html');
+      });
+
+      const tools = (cfg.EXAM_TOOLS || []).filter(function (tool) {
+        return OfficeSuite.hasPermission(user, tool.permission);
+      });
+
+      const grid = document.getElementById('exam-grid');
+      const emptyBox = document.getElementById('empty-box');
+
+      if (tools.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.style.display = 'block';
+      } else {
+        emptyBox.style.display = 'none';
+        grid.innerHTML = tools.map(function (tool) {
+          const isReady = tool.status === 'Ready';
+          const badge = isReady
+            ? '<span class="badge badge-green">Ready</span>'
+            : '<span class="badge badge-gray">Coming Next</span>';
+          if (isReady) {
+            return (
+              '<a class="nav-card" href="' + esc(tool.href) + '">' +
+                '<div class="nav-card-top">' +
+                  '<span class="card-icon">' + OfficeSuite.icon(tool.icon) + '</span>' +
+                  badge +
+                '</div>' +
+                '<h2>' + esc(tool.title) + '</h2>' +
+                '<p>' + esc(tool.subtitle) + '</p>' +
+              '</a>'
+            );
+          }
+          return (
+            '<div class="nav-card is-disabled">' +
+              '<div class="nav-card-top">' +
+                '<span class="card-icon">' + OfficeSuite.icon(tool.icon) + '</span>' +
+                badge +
+              '</div>' +
+              '<h2>' + esc(tool.title) + '</h2>' +
+              '<p>' + esc(tool.subtitle) + '</p>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('site-footer').textContent =
+        cfg.COLLEGE_NAME + ' · ' + cfg.OFFICE_TITLE;
+    })();
+  </script>
+</body>
+</html>
