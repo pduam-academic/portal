@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Settings — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    /* Scoped Admin Settings styles (reusing theme variables from ../assets/style.css) */
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 160px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 180px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.85rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #f6f9fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .user-cell-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .user-cell-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .perm-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 280px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-card .stat-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .stat-card .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .stat-card .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Wider Modal for User Form */
+    .modal-box.modal-wide {
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pw-inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pw-inline-row .password-wrap {
+      flex: 1;
+    }
+
+    .perm-box {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      background: #f9fbfe;
+    }
+
+    .perm-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .perm-group-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--muted);
+      margin: 8px 0 6px;
+    }
+
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 12px;
+    }
+
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .perm-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .config-key-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 7px 9px;
+      min-width: 170px;
+    }
+
+    .config-val-input {
+      font-size: 0.86rem;
+      padding: 7px 9px;
+      min-width: 260px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid-2,
+      .perm-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar .search-input,
+      .toolbar .form-control {
+        width: 100%;
+        max-width: none;
+      }
+      .pw-inline-row {
+        flex-wrap: wrap;
+      }
+      .pw-inline-row .password-wrap {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span id="admin-scope-label">Administrator Console</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Admin Settings Sections">
+      <button type="button" class="tab-btn active" data-tab="users">Users &amp; Permissions</button>
+      <button type="button" class="tab-btn" data-tab="config">Global Config</button>
+      <button type="button" class="tab-btn" data-tab="logs">Action Logs &amp; Sheet Status</button>
+    </div>
+
+    <!-- TAB 1: USERS & PERMISSIONS -->
+    <section id="pane-users" class="tab-pane active panel-card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="user-search" type="search" class="form-control search-input" placeholder="Search username, name, department, or tag...">
+          <select id="user-role-filter" class="form-control">
+            <option value="">All Roles</option>
+            <option value="USER">Staff / HoD (USER)</option>
+            <option value="ADMIN">Admin (ADMIN)</option>
+          </select>
+          <select id="user-status-filter" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="TRUE">Active Only</option>
+            <option value="FALSE">Inactive Only</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn" id="refresh-users-btn">Refresh</button>
+          <button type="button" class="btn btn-primary" id="add-user-btn">+ Add User</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Permissions</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="7" class="empty-state">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" id="users-count-hint" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- TAB 2: GLOBAL CONFIG -->
+    <section id="pane-config" class="tab-pane panel-card">
+      <div class="toolbar">
+        <div>
+          <h3 style="margin:0 0 2px;">Global Portal &amp; Examination Configuration</h3>
+          <div class="field-hint" style="margin:0;">Stored in the <code>Config</code> tab. Shared automatically with all Office Suite users at login.</div>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn" id="add-config-row-btn">+ Add Key</button>
+          <button type="button" class="btn" id="reload-config-btn">Reload</button>
+          <button type="button" class="btn btn-primary" id="save-config-btn">Save Changes</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" style="min-width:640px;">
+          <thead>
+            <tr>
+              <th style="width:240px;">Key</th>
+              <th>Value</th>
+              <th style="width:145px;">Last Updated</th>
+              <th style="width:80px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="config-tbody">
+            <tr><td colspan="4" class="empty-state">Loading configuration...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" style="margin-top:8px;">
+        Core keys control headers, session labels, and PDF document titles. Custom keys you add here are immediately readable by future tools.
+      </div>
+    </section>
+
+    <!-- TAB 3: ACTION LOGS & SHEET STATUS -->
+    <section id="pane-logs" class="tab-pane panel-card">
+      <h3 style="margin:0 0 10px;">Database Sheet Overview</h3>
+      <div id="tabs-stats-grid" class="stats-grid">
+        <div class="stat-card"><div class="stat-name">Loading tabs...</div><div class="stat-num">&mdash;</div></div>
+      </div>
+
+      <div class="toolbar" style="margin-top:6px;">
+        <div class="toolbar-group">
+          <input id="log-search" type="search" class="form-control search-input" placeholder="Search user, action, tab, or details...">
+          <select id="log-action-filter" class="form-control">
+            <option value="">All Actions</option>
+          </select>
+          <select id="log-limit" class="form-control" style="min-width:130px;">
+            <option value="50">Latest 50</option>
+            <option value="100" selected>Latest 100</option>
+            <option value="250">Latest 250</option>
+            <option value="500">Latest 500</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn" id="refresh-logs-btn">Refresh Logs</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Action</th>
+              <th>Tab</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr><td colspan="6" class="empty-state">Loading audit logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" id="logs-count-hint" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT USER MODAL -->
+  <div id="user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="user-modal-title">Add New User</h3>
+      <div id="user-modal-alert" class="alert"></div>
+
+      <form id="user-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="u-username">Username *</label>
+            <input id="u-username" type="text" class="form-control" required placeholder="e.g., hod_physics" autocomplete="off">
+            <div class="field-hint">Lowercase letters, numbers, underscore, or dot recommended.</div>
+          </div>
+          <div class="form-group">
+            <label for="u-fullname">Full Name *</label>
+            <input id="u-fullname" type="text" class="form-control" required placeholder="e.g., HoD, Dept. of Physics">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="u-role">Account Type</label>
+            <select id="u-role" class="form-control">
+              <option value="USER">USER (Staff / HoD)</option>
+              <option value="ADMIN">ADMIN (Full Control)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="u-active">Account Status</label>
+            <select id="u-active" class="form-control">
+              <option value="TRUE">Active (Can Sign In)</option>
+              <option value="FALSE">Inactive (Blocked)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="u-dept-select">Department Scope</label>
+          <select id="u-dept-select" class="form-control"></select>
+          <input id="u-dept-custom" type="text" class="form-control" style="display:none;margin-top:7px;" placeholder="Enter exact department name (e.g., Chemistry)">
+          <div class="field-hint">Matches the <code>Department</code> column in Sheet tabs. Use <code>ALL</code> for college-wide visibility.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="u-password" id="u-password-label">Password (min 6 characters) *</label>
+          <div class="pw-inline-row">
+            <div class="password-wrap">
+              <input id="u-password" type="password" class="form-control" autocomplete="new-password" placeholder="Minimum 6 characters">
+              <button type="button" class="pw-toggle" id="u-pw-toggle">Show</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="u-pw-gen">Generate</button>
+            <button type="button" class="btn btn-sm" id="u-pw-copy">Copy</button>
+          </div>
+          <div class="field-hint" id="u-password-hint">Stored in Google Sheets as a salted SHA-256 hash.</div>
+        </div>
+
+        <div class="form-group" id="u-perms-group">
+          <div class="perm-box">
+            <div class="perm-box-header">
+              <strong style="font-size:0.84rem;">Assigned Permissions</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" id="perm-select-all">Select All</button>
+                <button type="button" class="btn btn-sm" id="perm-clear-all">Clear</button>
+              </div>
+            </div>
+            <div id="u-perms-container"></div>
+            <div id="u-perms-admin-note" class="field-hint" style="display:none;margin-top:8px;color:var(--brand-dark);font-weight:600;">
+              ADMIN accounts automatically have ALL permissions and access to every department.
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="user-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="user-modal-save">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RESET PASSWORD MODAL -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-box">
+      <h3 id="reset-modal-title">Reset User Password</h3>
+      <div id="reset-modal-alert" class="alert"></div>
+      <form id="reset-form">
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">
+          Set a new password for <strong id="reset-target-label" style="color:var(--text);"></strong>:
+        </p>
+        <div class="form-group">
+          <label for="reset-new-pw">New Password (min 6 characters)</label>
+          <div class="pw-inline-row">
+            <div class="password-wrap">
+              <input id="reset-new-pw" type="password" class="form-control" minlength="6" required autocomplete="new-password">
+              <button type="button" class="pw-toggle" id="reset-pw-toggle">Show</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="reset-pw-gen">Generate</button>
+            <button type="button" class="btn btn-sm" id="reset-pw-copy">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reset-confirm-pw">Confirm New Password</label>
+          <input id="reset-confirm-pw" type="password" class="form-control" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="reset-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="reset-save-btn">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = 'pduam_office_session_v1';
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      const CORE_CONFIG_KEYS = {
+        PORTAL_TITLE: 'Private workspace title',
+        PUBLIC_SITE_TITLE: 'Public portal title',
+        COLLEGE_NAME: 'Full institutional name shown on headers & PDFs',
+        COLLEGE_SUBTITLE: 'Location & university affiliation line',
+        CURRENT_SESSION: 'Active semester / examination session label',
+        EXAM_TITLE: 'Default title printed on examination documents',
+        OFFICER_IN_CHARGE: 'Default signatory title for letters & sheets'
+      };
+
+      let usersCache = [];
+      let configCache = [];
+      let logsCache = [];
+      let logsLoaded = false;
+      let editMode = false;
+      let editingUsername = '';
+      let resetTargetUsername = '';
+
+      document.title = 'Admin Settings — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Admin Console';
+
+      function renderChrome() {
+        const s = OfficeSuite.getSession() || session;
+        const sc = s.config || {};
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (sc.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Admin Settings',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(s.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (sc.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(sc.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<button type="button" class="btn btn-sm" id="change-pw-btn">Change My Password</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('change-pw-btn').addEventListener('click', function () {
+          OfficeSuite.openChangePasswordModal();
+        });
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function showAlert(elId, type, msg) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!msg) {
+          el.className = 'alert';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function generateStrongPassword(len) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#%';
+        const size = len || 10;
+        const buf = new Uint32Array(size);
+        window.crypto.getRandomValues(buf);
+        let out = '';
+        for (let i = 0; i < size; i++) {
+          out += chars[buf[i] % chars.length];
+        }
+        return out;
+      }
+
+      async function copyText(text, btn) {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = orig; }, 1200);
+          }
+        } catch (e) {
+          showAlert('global-alert', 'info', 'Select the password field and press Ctrl+C to copy.');
+        }
+      }
+
+      function syncSessionConfig(newCfgMap) {
+        const s = OfficeSuite.getSession();
+        if (!s) return;
+        s.config = newCfgMap;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+        renderChrome();
+      }
+
+      function syncOwnPassword(username, newPassword) {
+        const s = OfficeSuite.getSession();
+        if (!s || !s.auth) return;
+        if (String(username).trim().toLowerCase() === String(s.user.username).trim().toLowerCase()) {
+          s.auth.password = newPassword;
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+        }
+      }
+
+      function isActiveRow(val) {
+        const s = String(val === undefined || val === null ? '' : val).trim().toUpperCase();
+        return s !== 'FALSE' && s !== 'NO' && s !== '0';
+      }
+
+      /* ---------- Tab Switching ---------- */
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('pane-' + target).classList.add('active');
+          showAlert('global-alert', '', '');
+          if (target === 'logs' && !logsLoaded) {
+            loadLogsAndTabs();
+          }
+        });
+      });
+
+      /* ---------- Initial Data Load (batchread) ---------- */
+      async function loadUsersAndConfig() {
+        showAlert('global-alert', '', '');
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            requests: [
+              { tab: 'Users', alias: 'users' },
+              { tab: 'Config', alias: 'config' }
+            ]
+          });
+          if (res.results && res.results.users && res.results.users.ok) {
+            usersCache = res.results.users.rows || [];
+            renderUsersTable();
+          } else {
+            throw new Error((res.results && res.results.users && res.results.users.error) || 'Failed to load Users.');
+          }
+          if (res.results && res.results.config && res.results.config.ok) {
+            configCache = (res.results.config.rows || []).map(function (r) {
+              return {
+                Key: String(r.Key || '').trim(),
+                Value: String(r.Value === undefined || r.Value === null ? '' : r.Value),
+                origValue: String(r.Value === undefined || r.Value === null ? '' : r.Value),
+                Updated_At: String(r.Updated_At || '')
+              };
+            });
+            renderConfigTable();
+          } else {
+            throw new Error((res.results && res.results.config && res.results.config.error) || 'Failed to load Config.');
+          }
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load admin settings data.');
+        }
+      }
+
+      /* ---------- TAB 1: USERS ---------- */
+      function renderUsersTable() {
+        const tbody = document.getElementById('users-tbody');
+        const q = String(document.getElementById('user-search').value || '').trim().toLowerCase();
+        const roleFilter = document.getElementById('user-role-filter').value;
+        const statusFilter = document.getElementById('user-status-filter').value;
+        const selfUsername = String(session.user.username || '').toLowerCase();
+
+        const filtered = usersCache.filter(function (u) {
+          const activeBool = isActiveRow(u.Active);
+          const role = String(u.Account_Type || 'USER').toUpperCase();
+          if (roleFilter && role !== roleFilter) return false;
+          if (statusFilter === 'TRUE' && !activeBool) return false;
+          if (statusFilter === 'FALSE' && activeBool) return false;
+          if (q) {
+            const hay = [u.Username, u.Full_Name, u.Department, u.Permissions, u.Account_Type]
+              .join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('users-count-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + usersCache.length + ' account(s).';
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No matching users found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (u) {
+          const username = String(u.Username || '');
+          const isSelf = username.toLowerCase() === selfUsername;
+          const role = String(u.Account_Type || 'USER').toUpperCase();
+          const activeBool = isActiveRow(u.Active);
+          const permList = String(u.Permissions || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+          const permHtml = (role === 'ADMIN' || permList.includes('ALL'))
+            ? '<span class="chip" style="background:#fef3c7;color:#92400e;">ALL ACCESS</span>'
+            : (permList.length > 0
+              ? permList.map(function (p) { return '<span class="chip">' + esc(p) + '</span>'; }).join('')
+              : '<span class="user-cell-sub">None</span>');
+
+          return (
+            '<tr>' +
+              '<td>' +
+                '<div class="user-cell-name">' + esc(username) + (isSelf ? ' <span class="badge badge-blue">You</span>' : '') + '</div>' +
+                '<div class="user-cell-sub">' + esc(u.Full_Name || '') + '</div>' +
+              '</td>' +
+              '<td><span class="badge ' + (role === 'ADMIN' ? 'badge-amber' : 'badge-blue') + '">' + esc(role) + '</span></td>' +
+              '<td>' + esc(u.Department || 'ALL') + '</td>' +
+              '<td><div class="perm-chips">' + permHtml + '</div></td>' +
+              '<td><span class="badge ' + (activeBool ? 'badge-green' : 'badge-red') + '">' + (activeBool ? 'Active' : 'Inactive') + '</span></td>' +
+              '<td class="user-cell-sub" style="white-space:nowrap;">' + esc(u.Updated_At || '—') + '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-action="edit-user" data-username="' + esc(username) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm" data-action="reset-pw" data-username="' + esc(username) + '">Reset PW</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-action="delete-user" data-username="' + esc(username) + '"' + (isSelf ? ' disabled title="Cannot delete your own logged-in account"' : '') + '>Delete</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('user-search').addEventListener('input', renderUsersTable);
+      document.getElementById('user-role-filter').addEventListener('change', renderUsersTable);
+      document.getElementById('user-status-filter').addEventListener('change', renderUsersTable);
+      document.getElementById('refresh-users-btn').addEventListener('click', loadUsersAndConfig);
+
+      document.getElementById('users-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const username = btn.getAttribute('data-username');
+        if (action === 'edit-user') {
+          const userObj = usersCache.find(function (u) { return String(u.Username) === username; });
+          if (userObj) openUserModal(userObj);
+        } else if (action === 'reset-pw') {
+          openResetModal(username);
+        } else if (action === 'delete-user') {
+          handleDeleteUser(username);
+        }
+      });
+
+      /* ---------- Department & Permissions Helpers ---------- */
+      function populateDepartmentSelect(selectedDept) {
+        const sel = document.getElementById('u-dept-select');
+        const customInput = document.getElementById('u-dept-custom');
+        const list = Array.isArray(cfg.DEPARTMENTS) && cfg.DEPARTMENTS.length > 0 ? cfg.DEPARTMENTS : ['ALL'];
+
+        sel.innerHTML = list.map(function (d) {
+          return '<option value="' + esc(d) + '">' + esc(d === 'ALL' ? 'ALL (College-wide)' : d) + '</option>';
+        }).join('') + '<option value="__CUSTOM__">Other (type custom department)...</option>';
+
+        const target = String(selectedDept || '').trim();
+        const foundExact = list.find(function (d) { return d.toLowerCase() === target.toLowerCase(); });
+        if (foundExact) {
+          sel.value = foundExact;
+          customInput.style.display = 'none';
+          customInput.value = '';
+        } else if (target) {
+          sel.value = '__CUSTOM__';
+          customInput.style.display = 'block';
+          customInput.value = target;
+        } else {
+          sel.value = list[0];
+          customInput.style.display = 'none';
+          customInput.value = '';
+        }
+      }
+
+      document.getElementById('u-dept-select').addEventListener('change', function () {
+        const customInput = document.getElementById('u-dept-custom');
+        if (this.value === '__CUSTOM__') {
+          customInput.style.display = 'block';
+          customInput.focus();
+        } else {
+          customInput.style.display = 'none';
+          customInput.value = '';
+        }
+      });
+
+      function renderPermissionsCheckboxes(selectedTags) {
+        const container = document.getElementById('u-perms-container');
+        const catalog = Array.isArray(cfg.PERMISSIONS_CATALOG) ? cfg.PERMISSIONS_CATALOG : [];
+        const selectedSet = {};
+        (selectedTags || []).forEach(function (t) {
+          const clean = String(t).trim().toUpperCase();
+          if (clean && clean !== 'ALL') selectedSet[clean] = true;
+        });
+
+        // Group catalog items dynamically by .group
+        const groups = {};
+        const knownTags = {};
+        catalog.forEach(function (item) {
+          const g = item.group || 'General';
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(item);
+          knownTags[String(item.tag).toUpperCase()] = true;
+        });
+
+        // Preserve any custom/legacy tags already assigned to this user
+        const extraTags = Object.keys(selectedSet).filter(function (t) { return !knownTags[t]; });
+        if (extraTags.length > 0) {
+          groups['Additional / Custom'] = extraTags.map(function (t) {
+            return { tag: t, label: t };
+          });
+        }
+
+        container.innerHTML = Object.keys(groups).map(function (gName) {
+          const itemsHtml = groups[gName].map(function (item) {
+            const tagUp = String(item.tag).toUpperCase();
+            const checked = selectedSet[tagUp] ? ' checked' : '';
+            return (
+              '<label class="perm-item">' +
+                '<input type="checkbox" class="perm-checkbox" value="' + esc(tagUp) + '"' + checked + '>' +
+                '<span>' + esc(item.label) + ' <span style="color:var(--muted);font-size:0.72rem;">(' + esc(tagUp) + ')</span></span>' +
+              '</label>'
+            );
+          }).join('');
+          return '<div class="perm-group-title">' + esc(gName) + '</div><div class="perm-grid">' + itemsHtml + '</div>';
+        }).join('');
+      }
+
+      function togglePermUIForRole() {
+        const role = document.getElementById('u-role').value;
+        const isAdmin = role === 'ADMIN';
+        document.getElementById('u-perms-container').style.opacity = isAdmin ? '0.45' : '1';
+        document.getElementById('u-perms-container').style.pointerEvents = isAdmin ? 'none' : 'auto';
+        document.getElementById('perm-select-all').disabled = isAdmin;
+        document.getElementById('perm-clear-all').disabled = isAdmin;
+        document.getElementById('u-perms-admin-note').style.display = isAdmin ? 'block' : 'none';
+      }
+
+      document.getElementById('u-role').addEventListener('change', togglePermUIForRole);
+      document.getElementById('perm-select-all').addEventListener('click', function () {
+        document.querySelectorAll('.perm-checkbox').forEach(function (cb) { cb.checked = true; });
+      });
+      document.getElementById('perm-clear-all').addEventListener('click', function () {
+        document.querySelectorAll('.perm-checkbox').forEach(function (cb) { cb.checked = false; });
+      });
+
+      /* ---------- Add / Edit User Modal ---------- */
+      function openUserModal(existing) {
+        const modal = document.getElementById('user-modal');
+        const selfUsername = String(session.user.username || '').toLowerCase();
+        showAlert('user-modal-alert', '', '');
+
+        const uNameEl = document.getElementById('u-username');
+        const uFullEl = document.getElementById('u-fullname');
+        const uRoleEl = document.getElementById('u-role');
+        const uActiveEl = document.getElementById('u-active');
+        const uPwEl = document.getElementById('u-password');
+        const uPwLabel = document.getElementById('u-password-label');
+        const uPwHint = document.getElementById('u-password-hint');
+
+        uPwEl.type = 'password';
+        document.getElementById('u-pw-toggle').textContent = 'Show';
+        uPwEl.value = '';
+
+        if (existing) {
+          editMode = true;
+          editingUsername = String(existing.Username || '');
+          const isSelf = editingUsername.toLowerCase() === selfUsername;
+
+          document.getElementById('user-modal-title').textContent = 'Edit User: ' + editingUsername;
+          uNameEl.value = editingUsername;
+          uNameEl.disabled = true;
+          uFullEl.value = String(existing.Full_Name || '');
+          uRoleEl.value = String(existing.Account_Type || 'USER').toUpperCase();
+          uRoleEl.disabled = isSelf;
+          uActiveEl.value = isActiveRow(existing.Active) ? 'TRUE' : 'FALSE';
+          uActiveEl.disabled = isSelf;
+
+          uPwEl.required = false;
+          uPwLabel.textContent = 'New Password (leave blank to keep current)';
+          uPwHint.textContent = isSelf
+            ? 'You cannot demote or deactivate your own logged-in Admin account.'
+            : 'Leave blank to preserve the existing salted SHA-256 password hash.';
+
+          populateDepartmentSelect(existing.Department || 'ALL');
+          const tags = String(existing.Permissions || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+          renderPermissionsCheckboxes(tags);
+        } else {
+          editMode = false;
+          editingUsername = '';
+
+          document.getElementById('user-modal-title').textContent = 'Add New User';
+          uNameEl.value = '';
+          uNameEl.disabled = false;
+          uFullEl.value = '';
+          uRoleEl.value = 'USER';
+          uRoleEl.disabled = false;
+          uActiveEl.value = 'TRUE';
+          uActiveEl.disabled = false;
+
+          uPwEl.required = true;
+          uPwLabel.textContent = 'Password (min 6 characters) *';
+          uPwHint.textContent = 'Stored in Google Sheets as a salted SHA-256 hash.';
+
+          const defaultDept = (Array.isArray(cfg.DEPARTMENTS) && cfg.DEPARTMENTS.find(function (d) { return d !== 'ALL'; })) || 'ALL';
+          populateDepartmentSelect(defaultDept);
+          renderPermissionsCheckboxes([]);
+        }
+
+        togglePermUIForRole();
+        modal.classList.add('open');
+      }
+
+      document.getElementById('add-user-btn').addEventListener('click', function () {
+        openUserModal(null);
+      });
+      document.getElementById('user-modal-cancel').addEventListener('click', function () {
+        document.getElementById('user-modal').classList.remove('open');
+      });
+      document.getElementById('user-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('u-pw-toggle').addEventListener('click', function () {
+        const el = document.getElementById('u-password');
+        const hidden = el.type === 'password';
+        el.type = hidden ? 'text' : 'password';
+        this.textContent = hidden ? 'Hide' : 'Show';
+      });
+      document.getElementById('u-pw-gen').addEventListener('click', function () {
+        const el = document.getElementById('u-password');
+        el.value = generateStrongPassword(10);
+        el.type = 'text';
+        document.getElementById('u-pw-toggle').textContent = 'Hide';
+      });
+      document.getElementById('u-pw-copy').addEventListener('click', function () {
+        copyText(document.getElementById('u-password').value, this);
+      });
+
+      document.getElementById('user-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('user-modal-alert', '', '');
+
+        const username = editMode ? editingUsername : String(document.getElementById('u-username').value || '').trim();
+        const fullName = String(document.getElementById('u-fullname').value || '').trim();
+        const accountType = document.getElementById('u-role').value;
+        const active = document.getElementById('u-active').value;
+        const password = document.getElementById('u-password').value;
+
+        const deptSel = document.getElementById('u-dept-select').value;
+        const dept = deptSel === '__CUSTOM__'
+          ? String(document.getElementById('u-dept-custom').value || '').trim()
+          : deptSel;
+
+        if (!username) {
+          showAlert('user-modal-alert', 'error', 'Username is required.');
+          return;
+        }
+        if (/\s/.test(username)) {
+          showAlert('user-modal-alert', 'error', 'Username cannot contain spaces.');
+          return;
+        }
+        if (!dept) {
+          showAlert('user-modal-alert', 'error', 'Please enter a custom department name.');
+          return;
+        }
+        if (!editMode && password.length < 6) {
+          showAlert('user-modal-alert', 'error', 'New user password must be at least 6 characters.');
+          return;
+        }
+        if (editMode && password !== '' && password.length < 6) {
+          showAlert('user-modal-alert', 'error', 'Password must be at least 6 characters (or leave blank).');
+          return;
+        }
+
+        const checkedPerms = Array.from(document.querySelectorAll('.perm-checkbox:checked')).map(function (cb) {
+          return cb.value;
+        });
+        const permissions = accountType === 'ADMIN' ? 'ALL' : checkedPerms;
+
+        const saveBtn = document.getElementById('user-modal-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          const payload = {
+            userData: {
+              Username: username,
+              Full_Name: fullName || username,
+              Account_Type: accountType,
+              Department: dept,
+              Permissions: permissions,
+              Active: active,
+              Password: password
+            }
+          };
+          const res = await OfficeSuite.apiCall('upsertuser', payload);
+          if (password !== '') {
+            syncOwnPassword(username, password);
+          }
+          document.getElementById('user-modal').classList.remove('open');
+          showAlert('global-alert', 'success', 'User "' + res.username + '" ' + res.mode + ' successfully.');
+          logsLoaded = false;
+          await loadUsersAndConfig();
+        } catch (err) {
+          showAlert('user-modal-alert', 'error', err.message || 'Could not save user.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save User';
+        }
+      });
+
+      /* ---------- Reset Password Modal ---------- */
+      function openResetModal(username) {
+        resetTargetUsername = username;
+        document.getElementById('reset-target-label').textContent = username;
+        document.getElementById('reset-form').reset();
+        document.getElementById('reset-new-pw').type = 'password';
+        document.getElementById('reset-pw-toggle').textContent = 'Show';
+        showAlert('reset-modal-alert', '', '');
+        document.getElementById('reset-modal').classList.add('open');
+      }
+
+      document.getElementById('reset-cancel-btn').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.remove('open');
+      });
+      document.getElementById('reset-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+      document.getElementById('reset-pw-toggle').addEventListener('click', function () {
+        const el = document.getElementById('reset-new-pw');
+        const hidden = el.type === 'password';
+        el.type = hidden ? 'text' : 'password';
+        this.textContent = hidden ? 'Hide' : 'Show';
+      });
+      document.getElementById('reset-pw-gen').addEventListener('click', function () {
+        const pw = generateStrongPassword(10);
+        const np = document.getElementById('reset-new-pw');
+        const cp = document.getElementById('reset-confirm-pw');
+        np.value = pw;
+        cp.value = pw;
+        np.type = 'text';
+        document.getElementById('reset-pw-toggle').textContent = 'Hide';
+      });
+      document.getElementById('reset-pw-copy').addEventListener('click', function () {
+        copyText(document.getElementById('reset-new-pw').value, this);
+      });
+
+      document.getElementById('reset-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('reset-modal-alert', '', '');
+        const np = document.getElementById('reset-new-pw').value;
+        const cp = document.getElementById('reset-confirm-pw').value;
+        if (np !== cp) {
+          showAlert('reset-modal-alert', 'error', 'Passwords do not match.');
+          return;
+        }
+        const saveBtn = document.getElementById('reset-save-btn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Resetting...';
+        try {
+          await OfficeSuite.apiCall('resetpassword', { username: resetTargetUsername, newPassword: np });
+          syncOwnPassword(resetTargetUsername, np);
+          document.getElementById('reset-modal').classList.remove('open');
+          showAlert('global-alert', 'success', 'Password reset for "' + resetTargetUsername + '".');
+          logsLoaded = false;
+          await loadUsersAndConfig();
+        } catch (err) {
+          showAlert('reset-modal-alert', 'error', err.message || 'Password reset failed.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Reset Password';
+        }
+      });
+
+      /* ---------- Delete User ---------- */
+      async function handleDeleteUser(username) {
+        if (!window.confirm('Permanently delete user "' + username + '"?\n\nTip: To temporarily block access instead, use Edit and set Status to Inactive.')) {
+          return;
+        }
+        showAlert('global-alert', '', '');
+        try {
+          await OfficeSuite.apiCall('deleteuser', { username: username });
+          showAlert('global-alert', 'success', 'User "' + username + '" deleted.');
+          logsLoaded = false;
+          await loadUsersAndConfig();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not delete user.');
+        }
+      }
+
+      /* ---------- TAB 2: GLOBAL CONFIG ---------- */
+      function renderConfigTable() {
+        const tbody = document.getElementById('config-tbody');
+        if (configCache.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No config keys yet. Click "+ Add Key" to add one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = configCache.map(function (row, idx) {
+          const isCore = Object.prototype.hasOwnProperty.call(CORE_CONFIG_KEYS, row.Key);
+          const hint = isCore ? '<div class="field-hint">' + esc(CORE_CONFIG_KEYS[row.Key]) + '</div>' : '';
+          return (
+            '<tr data-cfg-idx="' + idx + '">' +
+              '<td>' +
+                '<input type="text" class="form-control config-key-input" data-field="Key" value="' + esc(row.Key) + '"' + (isCore ? ' readonly style="background:#f5f8fc;"' : '') + ' placeholder="CUSTOM_KEY">' +
+                hint +
+              '</td>' +
+              '<td>' +
+                '<input type="text" class="form-control config-val-input" data-field="Value" value="' + esc(row.Value) + '" placeholder="Enter value">' +
+              '</td>' +
+              '<td class="user-cell-sub" style="white-space:nowrap;">' + esc(row.Updated_At || 'New') + '</td>' +
+              '<td>' +
+                (isCore
+                  ? '<span class="badge badge-gray">Core</span>'
+                  : '<button type="button" class="btn btn-sm btn-danger" data-action="remove-cfg" data-idx="' + idx + '">Remove</button>') +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('config-tbody').addEventListener('input', function (e) {
+        const input = e.target;
+        const tr = input.closest('tr[data-cfg-idx]');
+        if (!tr) return;
+        const idx = parseInt(tr.getAttribute('data-cfg-idx'), 10);
+        const field = input.getAttribute('data-field');
+        if (configCache[idx] && field) {
+          configCache[idx][field] = input.value;
+        }
+      });
+
+      document.getElementById('config-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action="remove-cfg"]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-idx'), 10);
+        configCache.splice(idx, 1);
+        renderConfigTable();
+      });
+
+      document.getElementById('add-config-row-btn').addEventListener('click', function () {
+        configCache.push({ Key: '', Value: '', origValue: null, Updated_At: '' });
+        renderConfigTable();
+        const inputs = document.querySelectorAll('#config-tbody tr:last-child .config-key-input');
+        if (inputs[0]) inputs[0].focus();
+      });
+
+      document.getElementById('reload-config-btn').addEventListener('click', loadUsersAndConfig);
+
+      document.getElementById('save-config-btn').addEventListener('click', async function () {
+        showAlert('global-alert', '', '');
+        const seen = {};
+        const rowsToSave = [];
+
+        for (let i = 0; i < configCache.length; i++) {
+          const key = String(configCache[i].Key || '').trim().toUpperCase().replace(/\s+/g, '_');
+          const val = String(configCache[i].Value === undefined || configCache[i].Value === null ? '' : configCache[i].Value).trim();
+          if (!key) {
+            showAlert('global-alert', 'error', 'Config key cannot be blank (row ' + (i + 1) + ').');
+            return;
+          }
+          if (seen[key]) {
+            showAlert('global-alert', 'error', 'Duplicate config key: ' + key);
+            return;
+          }
+          seen[key] = true;
+          const unchanged = configCache[i].origValue !== null && configCache[i].origValue === val && configCache[i].Updated_At;
+          rowsToSave.push({
+            Key: key,
+            Value: val,
+            Updated_At: unchanged ? configCache[i].Updated_At : ''
+          });
+        }
+
+        const btn = document.getElementById('save-config-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          await OfficeSuite.apiCall('replace', {
+            tab: 'Config',
+            headers: ['Key', 'Value', 'Updated_At'],
+            rows: rowsToSave
+          });
+          const newMap = {};
+          rowsToSave.forEach(function (r) { newMap[r.Key] = r.Value; });
+          syncSessionConfig(newMap);
+          logsLoaded = false;
+          await loadUsersAndConfig();
+          showAlert('global-alert', 'success', 'Global configuration saved and synced to your current session.');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not save configuration.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Changes';
+        }
+      });
+
+      /* ---------- TAB 3: ACTION LOGS & SHEET STATUS ---------- */
+      async function loadLogsAndTabs() {
+        const limit = parseInt(document.getElementById('log-limit').value, 10) || 100;
+        const tbody = document.getElementById('logs-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading audit logs...</td></tr>';
+
+        try {
+          const results = await Promise.all([
+            OfficeSuite.apiCall('gettabs'),
+            OfficeSuite.apiCall('read', { tab: 'Action_Log', limit: limit, reverse: true })
+          ]);
+
+          const tabsRes = results[0];
+          const logsRes = results[1];
+
+          const statsGrid = document.getElementById('tabs-stats-grid');
+          statsGrid.innerHTML = (tabsRes.tabs || []).map(function (t) {
+            return (
+              '<div class="stat-card">' +
+                '<div class="stat-name">' + esc(t.name) + '</div>' +
+                '<div class="stat-num">' + esc(t.rowCount) + '</div>' +
+                '<div class="stat-sub">' + esc((t.headers || []).length) + ' column(s)</div>' +
+              '</div>'
+            );
+          }).join('') || '<div class="empty-state">No tabs found.</div>';
+
+          logsCache = logsRes.rows || [];
+          logsLoaded = true;
+
+          // Populate Action filter dropdown dynamically
+          const actionSet = {};
+          logsCache.forEach(function (l) {
+            const a = String(l.Action || '').trim();
+            if (a) actionSet[a] = true;
+          });
+          const actionSel = document.getElementById('log-action-filter');
+          const prevVal = actionSel.value;
+          actionSel.innerHTML = '<option value="">All Actions</option>' +
+            Object.keys(actionSet).sort().map(function (a) {
+              return '<option value="' + esc(a) + '">' + esc(a) + '</option>';
+            }).join('');
+          if (actionSet[prevVal]) actionSel.value = prevVal;
+
+          renderLogsTable();
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">' + esc(err.message || 'Could not load logs.') + '</td></tr>';
+        }
+      }
+
+      function renderLogsTable() {
+        const tbody = document.getElementById('logs-tbody');
+        const q = String(document.getElementById('log-search').value || '').trim().toLowerCase();
+        const actFilter = document.getElementById('log-action-filter').value;
+
+        const filtered = logsCache.filter(function (l) {
+          if (actFilter && String(l.Action || '') !== actFilter) return false;
+          if (q) {
+            const hay = [l.Timestamp, l.Username, l.Account_Type, l.Action, l.Tab, l.Details]
+              .join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('logs-count-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + logsCache.length + ' loaded log entries.';
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No matching log entries.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (l) {
+          return (
+            '<tr>' +
+              '<td class="user-cell-sub" style="white-space:nowrap;">' + esc(l.Timestamp || '') + '</td>' +
+              '<td><strong>' + esc(l.Username || '') + '</strong></td>' +
+              '<td><span class="badge ' + (String(l.Account_Type).toUpperCase() === 'ADMIN' ? 'badge-amber' : 'badge-blue') + '">' + esc(l.Account_Type || '') + '</span></td>' +
+              '<td><span class="chip">' + esc(l.Action || '') + '</span></td>' +
+              '<td class="user-cell-sub">' + esc(l.Tab || '') + '</td>' +
+              '<td>' + esc(l.Details || '') + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('refresh-logs-btn').addEventListener('click', loadLogsAndTabs);
+      document.getElementById('log-limit').addEventListener('change', loadLogsAndTabs);
+      document.getElementById('log-search').addEventListener('input', renderLogsTable);
+      document.getElementById('log-action-filter').addEventListener('change', renderLogsTable);
+
+      // Boot
+      renderChrome();
+      loadUsersAndConfig();
+    })();
+  </script>
+</body>
+</html>
