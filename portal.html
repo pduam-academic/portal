@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDUAM Office Suite</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <!-- LOGIN VIEW -->
+    <section id="login-view" class="login-shell" style="display:none;">
+      <div class="login-card">
+        <h2>PDUAM Office Suite</h2>
+        <p class="login-sub">Sign in with your assigned department or administrator account.</p>
+
+        <div class="door-toggle" role="tablist" aria-label="Login Type">
+          <button type="button" class="door-btn active" data-door="USER">Staff / HoD Login</button>
+          <button type="button" class="door-btn" data-door="ADMIN">Admin Login</button>
+        </div>
+
+        <div id="login-alert" class="alert" role="alert"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" class="form-control" required autocomplete="username" placeholder="e.g., hod_physics or admin">
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" type="password" class="form-control" required autocomplete="current-password" placeholder="Enter password">
+              <button type="button" class="pw-toggle" id="toggle-pw-btn">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+            Sign In as Staff / HoD
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="dashboard-view" style="display:none;">
+      <div id="status-strip" class="strip-bar"></div>
+      <section id="module-grid" class="card-grid" aria-label="Office Suite Applications"></section>
+      <div id="no-modules-box" class="panel-card" style="display:none;">
+        <h3>No modules assigned yet</h3>
+        <p>Your account is active, but no application permissions have been enabled yet. Please contact the administrator.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const cfg = window.APP_CONFIG;
+      const esc = OfficeSuite.escapeHtml;
+      let selectedDoor = 'USER';
+
+      document.title = cfg.OFFICE_TITLE + ' — ' + cfg.COLLEGE_SHORT;
+      document.getElementById('site-footer').textContent =
+        cfg.COLLEGE_NAME + ' · ' + cfg.OFFICE_TITLE + ' (Authorized Access Only)';
+
+      function renderLoginView() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '',
+          portalLine: cfg.OFFICE_TITLE,
+          actionHref: 'index.html',
+          actionLabel: 'Academic Portal',
+          actionIcon: 'book'
+        });
+        document.getElementById('login-view').style.display = 'block';
+        document.getElementById('dashboard-view').style.display = 'none';
+      }
+
+      function renderDashboardView(session) {
+        const user = session.user;
+        const serverCfg = session.config || {};
+        const activeSession = serverCfg.CURRENT_SESSION || '';
+
+        OfficeSuite.renderHeader('site-header', {
+          root: '',
+          portalLine: cfg.OFFICE_TITLE,
+          actionHref: 'index.html',
+          actionLabel: 'Academic Portal',
+          actionIcon: 'book'
+        });
+
+        // Slim pale-yellow status bar
+        const deptText = user.department === 'ALL' ? 'All Departments' : user.department;
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(user.fullName) + '</span>' +
+            '<span class="badge ' + (user.accountType === 'ADMIN' ? 'badge-amber' : 'badge-blue') + '">' +
+              esc(user.accountType) +
+            '</span>' +
+            '<span class="badge badge-gray">' + esc(deptText) + '</span>' +
+            (activeSession ? '<span style="font-weight:500;color:#6e5a08;font-size:0.84rem;">· ' + esc(activeSession) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<button type="button" class="btn btn-sm" id="change-pw-btn">Change Password</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('change-pw-btn').addEventListener('click', function () {
+          OfficeSuite.openChangePasswordModal();
+        });
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('portal.html');
+        });
+
+        // Filter module cards strictly by accountType & permission tags
+        const modules = (cfg.OFFICE_MODULES || []).filter(function (mod) {
+          if (mod.adminOnly) return user.accountType === 'ADMIN';
+          if (user.accountType === 'ADMIN') return true;
+          if (mod.anyPermissions && mod.anyPermissions.length > 0) {
+            return OfficeSuite.hasPermission(user, mod.anyPermissions);
+          }
+          if (mod.permission) {
+            return OfficeSuite.hasPermission(user, mod.permission);
+          }
+          return true;
+        });
+
+        const grid = document.getElementById('module-grid');
+        const emptyBox = document.getElementById('no-modules-box');
+        if (modules.length === 0) {
+          grid.innerHTML = '';
+          emptyBox.style.display = 'block';
+        } else {
+          emptyBox.style.display = 'none';
+          grid.innerHTML = modules.map(function (mod) {
+            const roleBadge = mod.adminOnly ? '<span class="badge badge-amber">Admin</span>' : '';
+            return (
+              '<a class="nav-card" href="' + esc(mod.href) + '">' +
+                '<div class="nav-card-top">' +
+                  '<span class="card-icon">' + OfficeSuite.icon(mod.icon) + '</span>' +
+                  roleBadge +
+                '</div>' +
+                '<h2>' + esc(mod.title) + '</h2>' +
+                '<p>' + esc(mod.subtitle) + '</p>' +
+              '</a>'
+            );
+          }).join('');
+        }
+
+        document.getElementById('login-view').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'block';
+      }
+
+      // Two-Door toggle
+      document.querySelectorAll('.door-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.door-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedDoor = btn.getAttribute('data-door');
+          document.getElementById('login-submit-btn').textContent =
+            selectedDoor === 'ADMIN' ? 'Sign In as Admin' : 'Sign In as Staff / HoD';
+        });
+      });
+
+      // Show/Hide password
+      document.getElementById('toggle-pw-btn').addEventListener('click', function () {
+        const pwInput = document.getElementById('login-password');
+        const isHidden = pwInput.type === 'password';
+        pwInput.type = isHidden ? 'text' : 'password';
+        this.textContent = isHidden ? 'Hide' : 'Show';
+      });
+
+      // Login submission
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const alertEl = document.getElementById('login-alert');
+        const submitBtn = document.getElementById('login-submit-btn');
+        const username = document.getElementById('login-username').value;
+        const password = document.getElementById('login-password').value;
+
+        alertEl.className = 'alert';
+        alertEl.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying...';
+
+        try {
+          const session = await OfficeSuite.login(username, password, selectedDoor);
+          renderDashboardView(session);
+        } catch (err) {
+          alertEl.className = 'alert alert-error show';
+          alertEl.textContent = err.message || 'Sign-in failed.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = selectedDoor === 'ADMIN' ? 'Sign In as Admin' : 'Sign In as Staff / HoD';
+        }
+      });
+
+      // Initial boot check
+      const existing = OfficeSuite.getSession();
+      if (existing && existing.auth && existing.user) {
+        renderDashboardView(existing);
+      } else {
+        renderLoginView();
+      }
+    })();
+  </script>
+</body>
+</html>

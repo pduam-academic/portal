@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDUAM Academic Portal — Amjonga</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div id="public-banner-slot"></div>
+    <section id="public-grid" class="card-grid" aria-label="Academic Portal Sections"></section>
+
+    <section class="panel-card">
+      <h3>About the College</h3>
+      <p>
+        Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya (PDUAM), Amjonga is a Government model college established in 2017.
+        The college offers Higher Secondary (HS) courses under ASSEB Div II and the Four Year Undergraduate Programme (FYUGP)
+        in line with NEP 2020 under Gauhati University. The College has Arts and Science Streams.
+      </p>
+    </section>
+
+    <section class="panel-card">
+      <h3>Purpose of this Site</h3>
+      <p>
+        This site gives students and faculty members quick, mobile-friendly access to the class routine, notices,
+        curriculum resources, and downloadable college forms &mdash; all in one place.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const cfg = window.APP_CONFIG;
+      const esc = OfficeSuite.escapeHtml;
+
+      document.title = cfg.PUBLIC_SITE_TITLE + ' — ' + cfg.COLLEGE_SHORT;
+      OfficeSuite.renderHeader('site-header', {
+        root: '',
+        portalLine: cfg.PUBLIC_SITE_TITLE,
+        actionHref: 'portal.html',
+        actionLabel: 'Office Suite Login',
+        actionIcon: 'lock'
+      });
+
+      // Optional slim pale-yellow highlight bar
+      const bannerSlot = document.getElementById('public-banner-slot');
+      if (cfg.PUBLIC_BANNER && cfg.PUBLIC_BANNER.enabled) {
+        bannerSlot.innerHTML =
+          '<a class="strip-bar" href="' + esc(cfg.PUBLIC_BANNER.href) + '">' +
+            '<span class="strip-left">' +
+              '<span class="strip-icon">' + OfficeSuite.icon(cfg.PUBLIC_BANNER.icon || 'file') + '</span>' +
+              '<span>' + esc(cfg.PUBLIC_BANNER.label) + '</span>' +
+            '</span>' +
+            '<span class="strip-right">' + esc(cfg.PUBLIC_BANNER.hint || '') + '</span>' +
+          '</a>';
+      }
+
+      // 2x2 Public Cards
+      const grid = document.getElementById('public-grid');
+      grid.innerHTML = (cfg.PUBLIC_CARDS || []).map(function (card) {
+        return (
+          '<a class="nav-card" href="' + esc(card.href) + '">' +
+            '<div class="nav-card-top">' +
+              '<span class="card-icon">' + OfficeSuite.icon(card.icon) + '</span>' +
+            '</div>' +
+            '<h2>' + esc(card.title) + '</h2>' +
+            '<p>' + esc(card.subtitle) + '</p>' +
+          '</a>'
+        );
+      }).join('');
+
+      document.getElementById('site-footer').textContent =
+        cfg.COLLEGE_NAME + ', Amjonga · ' + cfg.PUBLIC_SITE_TITLE;
+    })();
+  </script>
+</body>
+</html>
