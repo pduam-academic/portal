@@ -5,7 +5,7 @@
  */
 window.APP_CONFIG = {
   // Paste your deployed Apps Script Web App URL (ends with /exec)
-  API_URL: 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFursAUeYOxYKMq5lloMQRAediVhSMjbBSwDVByJ1dFCZGkvE0UNp9G1OgbaCDagMp_0dlTFTfCCQlnXsTXLtAQf31PEPSWqhXxvg6GfEU0A7wWJ9xyjVxrAPBEpTfSj5n9BG9MiMAfaacYEPAzIvViUu3cL5io_-QisBOsM0ES7WOkjLDwHMBJ1ruCwoLiwcAAYtBMkrC11f6JjtJLOJVlIGVi00aIAzXpubi5-Pq23SlblJYfUsrR1bP0VeW7EdYr-JC1aVSQ5P1bgAGSLixpcOxhGQHQ&lib=MNEPGpq-ILeYbxkAiORC6fJGHEo5vm62a',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwSx09t0_E-sNm0YDJdCtKR-9-B3KA7LuZ8jP255yOSjrFBe5XqrRmyLTVS8Y9W3VxU/exec',
 
   // Institutional Branding
   COLLEGE_NAME: 'Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya',
