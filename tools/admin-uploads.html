@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Documents — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 155px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.84rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #f6f9fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .doc-title-cell {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .doc-sub-cell {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .modal-box.modal-wide {
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .source-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #edf1f7;
+      padding: 4px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+
+    .source-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.83rem;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .source-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .file-drop-box {
+      border: 1.5px dashed #bfd1e8;
+      border-radius: 9px;
+      background: #f8fbff;
+      padding: 12px;
+    }
+
+    .existing-file-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #eef5fc;
+      border: 1px solid #cce0f7;
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--brand-dark);
+    }
+
+    .check-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+    }
+
+    @media (max-width: 680px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .toolbar .search-input,
+      .toolbar .form-control {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <a href="../index.html" target="_blank" rel="noopener noreferrer">Open Public Portal &nearr;</a>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="stats-strip" id="stats-strip"></div>
+
+    <section class="panel-card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="doc-search" type="search" class="form-control search-input" placeholder="Search title, category, dept, year...">
+          <select id="filter-section" class="form-control">
+            <option value="">All Sections</option>
+            <option value="Downloads">Downloads</option>
+            <option value="Notices">Notices</option>
+            <option value="Curriculum">Curriculum</option>
+            <option value="Class Routine">Class Routine</option>
+          </select>
+          <select id="filter-status" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="TRUE">Published</option>
+            <option value="FALSE">Hidden / Draft</option>
+          </select>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn" id="refresh-btn">Refresh</button>
+          <button type="button" class="btn btn-primary" id="add-doc-btn">+ Upload / Add Document</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title &amp; Details</th>
+              <th>Section &amp; Category</th>
+              <th>Scope</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="docs-tbody">
+            <tr><td colspan="6" class="empty-state">Loading public documents...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" id="docs-count-hint" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT DOCUMENT MODAL -->
+  <div id="doc-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="doc-modal-title">Upload / Add Public Document</h3>
+      <div id="modal-alert" class="alert"></div>
+
+      <form id="doc-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="f-section">Portal Section *</label>
+            <select id="f-section" class="form-control" required>
+              <option value="Downloads">Downloads</option>
+              <option value="Notices">Notices</option>
+              <option value="Curriculum">Curriculum</option>
+              <option value="Class Routine">Class Routine</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-category">Category *</label>
+            <input id="f-category" type="text" class="form-control" list="category-suggestions" required placeholder="e.g., Forms, College Notice">
+            <datalist id="category-suggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-title">Document Title *</label>
+          <input id="f-title" type="text" class="form-control" required placeholder="e.g., Casual Leave (CL) Application Form or GU Holiday List 2026">
+        </div>
+
+        <div class="form-group">
+          <label for="f-desc">Short Description (Optional)</label>
+          <input id="f-desc" type="text" class="form-control" placeholder="Brief note shown under the title on the public page">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="f-session">Academic Session / Year</label>
+            <input id="f-session" type="text" class="form-control" placeholder="e.g., 2026 or 2026-27">
+          </div>
+          <div class="form-group">
+            <label for="f-date">Date Published</label>
+            <input id="f-date" type="date" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="f-dept-select">Department</label>
+            <select id="f-dept-select" class="form-control"></select>
+            <input id="f-dept-custom" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="Enter department name">
+          </div>
+          <div class="form-group">
+            <label for="f-semester">Semester / Class (Optional)</label>
+            <select id="f-semester" class="form-control">
+              <option value="">All / Not Applicable</option>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+              <option value="HS 1st Year">HS 1st Year</option>
+              <option value="HS 2nd Year">HS 2nd Year</option>
+              <option value="FYUGP All">FYUGP All</option>
+              <option value="HS All">HS All</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Document File or Link *</label>
+          <div id="existing-file-box" class="existing-file-pill" style="display:none;"></div>
+
+          <div class="source-toggle" role="tablist">
+            <button type="button" class="source-btn active" data-src="upload">Upload File to Public Drive</button>
+            <button type="button" class="source-btn" data-src="link">External / Existing URL</button>
+          </div>
+
+          <div id="src-upload-box" class="file-drop-box">
+            <input id="f-file" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt">
+            <div class="field-hint" id="f-file-hint">
+              Uploads straight to <code>PDUAM_Public_Uploads</code> (max 12 MB). Allowed: PDF, Images, Word, Excel, PowerPoint, CSV, TXT.
+            </div>
+          </div>
+
+          <div id="src-link-box" style="display:none;">
+            <input id="f-ext-url" type="url" class="form-control" placeholder="https://gauhati.ac.in/... or https://drive.google.com/...">
+            <div class="field-hint">Use this for external university links or files larger than 12 MB already hosted online.</div>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label class="check-item">
+            <input id="f-published" type="checkbox" checked>
+            <span>Published (Visible on Public Portal)</span>
+          </label>
+          <label class="check-item">
+            <input id="f-pinned" type="checkbox">
+            <span>Pin to Top</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-save-btn">Upload &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const esc = OfficeSuite.escapeHtml;
+      const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+      const ALLOWED_EXTS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'txt'];
+
+      const CATEGORY_PRESETS = {
+        'Downloads': ['Forms', 'Holidays & Calendar', 'Academic Documents', 'Official Formats', 'General'],
+        'Notices': ['College Notice', 'Examination Notice', 'Admission Notice', 'Scholarship', 'General'],
+        'Curriculum': ['FYUGP Syllabus', 'HS Syllabus', 'Course Structure', 'Academic Regulations', 'General'],
+        'Class Routine': ['FYUGP Routine', 'HS Routine', 'Practical Routine', 'Examination Routine', 'General']
+      };
+
+      let docsCache = [];
+      let editingRow = null;
+      let sourceMode = 'upload';
+
+      document.title = 'Public Documents — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Public Document Manager';
+
+      function renderChrome() {
+        const sc = session.config || {};
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (sc.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Public Documents',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            '<span style="font-size:0.82rem;color:#6e5a08;">Files uploaded here appear live on PDUAM Academic Portal</span>' +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) {
+          el.className = 'alert';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function isTrue(val) {
+        const s = String(val === undefined || val === null ? '' : val).trim().toUpperCase();
+        return s === 'TRUE' || s === 'YES' || s === '1';
+      }
+
+      function isSafeUrl(url) {
+        return /^https?:\/\/.+/i.test(String(url || '').trim());
+      }
+
+      function todayIsoLocal() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error('Failed to read selected file.')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function updateCategorySuggestions(section, preserveValue) {
+        const list = CATEGORY_PRESETS[section] || ['General'];
+        const dl = document.getElementById('category-suggestions');
+        dl.innerHTML = list.map(function (c) {
+          return '<option value="' + esc(c) + '">';
+        }).join('');
+        const catInput = document.getElementById('f-category');
+        if (!preserveValue || !catInput.value.trim()) {
+          catInput.value = list[0];
+        }
+      }
+
+      function populateDeptSelect(selectedDept) {
+        const sel = document.getElementById('f-dept-select');
+        const customEl = document.getElementById('f-dept-custom');
+        const depts = Array.isArray(cfg.DEPARTMENTS) && cfg.DEPARTMENTS.length > 0 ? cfg.DEPARTMENTS : ['ALL'];
+
+        sel.innerHTML = depts.map(function (d) {
+          return '<option value="' + esc(d) + '">' + esc(d === 'ALL' ? 'ALL (College-wide)' : d) + '</option>';
+        }).join('') + '<option value="__CUSTOM__">Other (type custom)...</option>';
+
+        const target = String(selectedDept || 'ALL').trim();
+        const match = depts.find(function (d) { return d.toLowerCase() === target.toLowerCase(); });
+        if (match) {
+          sel.value = match;
+          customEl.style.display = 'none';
+          customEl.value = '';
+        } else {
+          sel.value = '__CUSTOM__';
+          customEl.style.display = 'block';
+          customEl.value = target;
+        }
+      }
+
+      document.getElementById('f-section').addEventListener('change', function () {
+        updateCategorySuggestions(this.value, false);
+      });
+
+      document.getElementById('f-dept-select').addEventListener('change', function () {
+        const customEl = document.getElementById('f-dept-custom');
+        if (this.value === '__CUSTOM__') {
+          customEl.style.display = 'block';
+          customEl.focus();
+        } else {
+          customEl.style.display = 'none';
+          customEl.value = '';
+        }
+      });
+
+      function setSourceMode(mode) {
+        sourceMode = mode;
+        document.querySelectorAll('.source-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-src') === mode);
+        });
+        document.getElementById('src-upload-box').style.display = mode === 'upload' ? 'block' : 'none';
+        document.getElementById('src-link-box').style.display = mode === 'link' ? 'block' : 'none';
+      }
+
+      document.querySelectorAll('.source-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSourceMode(btn.getAttribute('data-src'));
+        });
+      });
+
+      document.getElementById('f-file').addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        const hint = document.getElementById('f-file-hint');
+        if (!file) {
+          hint.textContent = 'Uploads straight to PDUAM_Public_Uploads (max 12 MB).';
+          return;
+        }
+        hint.textContent = 'Selected: ' + file.name + ' (' + formatBytes(file.size) + ')';
+        const titleEl = document.getElementById('f-title');
+        if (!titleEl.value.trim()) {
+          titleEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        }
+      });
+
+      /* ---------- Load & Render Table ---------- */
+      async function loadDocs() {
+        showAlert('global-alert', '', '');
+        const tbody = document.getElementById('docs-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading public documents...</td></tr>';
+        try {
+          const res = await OfficeSuite.apiCall('read', { tab: 'Public_Documents' });
+          docsCache = (res.rows || []).slice().sort(function (a, b) {
+            const pA = isTrue(a.Pinned) ? 1 : 0;
+            const pB = isTrue(b.Pinned) ? 1 : 0;
+            if (pA !== pB) return pB - pA;
+            const dA = String(a.Date_Published || a.Timestamp || '');
+            const dB = String(b.Date_Published || b.Timestamp || '');
+            if (dA !== dB) return dA < dB ? 1 : -1;
+            return String(a.Timestamp || '') < String(b.Timestamp || '') ? 1 : -1;
+          });
+          renderStats();
+          renderTable();
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">' + esc(err.message || 'Failed to load documents.') + '</td></tr>';
+        }
+      }
+
+      function renderStats() {
+        const counts = { 'Downloads': 0, 'Notices': 0, 'Curriculum': 0, 'Class Routine': 0 };
+        let publishedCount = 0;
+        docsCache.forEach(function (r) {
+          if (isTrue(r.Published)) publishedCount++;
+          if (Object.prototype.hasOwnProperty.call(counts, r.Section)) {
+            counts[r.Section]++;
+          }
+        });
+
+        const strip = document.getElementById('stats-strip');
+        strip.innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Total Published</div><div class="mini-stat-val">' + publishedCount + ' / ' + docsCache.length + '</div></div>' +
+          Object.keys(counts).map(function (sec) {
+            return '<div class="mini-stat"><div class="mini-stat-label">' + esc(sec) + '</div><div class="mini-stat-val">' + counts[sec] + '</div></div>';
+          }).join('');
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('docs-tbody');
+        const q = String(document.getElementById('doc-search').value || '').trim().toLowerCase();
+        const secFilter = document.getElementById('filter-section').value;
+        const statusFilter = document.getElementById('filter-status').value;
+
+        const filtered = docsCache.filter(function (r) {
+          if (secFilter && String(r.Section || '') !== secFilter) return false;
+          const pub = isTrue(r.Published);
+          if (statusFilter === 'TRUE' && !pub) return false;
+          if (statusFilter === 'FALSE' && pub) return false;
+          if (q) {
+            const hay = [r.Title, r.Description, r.Section, r.Category, r.Department, r.Semester, r.Session_Or_Year, r.File_Name]
+              .join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('docs-count-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + docsCache.length + ' document(s).';
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No documents yet. Click "+ Upload / Add Document" to publish your first file.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (r) {
+          const pub = isTrue(r.Published);
+          const pinned = isTrue(r.Pinned);
+          const viewHref = isSafeUrl(r.View_URL) ? r.View_URL : '';
+          const scopeParts = [];
+          if (r.Department && r.Department !== 'ALL') scopeParts.push(r.Department);
+          if (r.Semester) scopeParts.push(r.Semester);
+          if (r.Session_Or_Year) scopeParts.push(r.Session_Or_Year);
+          const scopeText = scopeParts.length ? scopeParts.join(' · ') : 'College-wide';
+
+          return (
+            '<tr>' +
+              '<td>' +
+                '<div class="doc-title-cell">' +
+                  (pinned ? '<span class="badge badge-amber" style="margin-right:6px;">Pinned</span>' : '') +
+                  esc(r.Title) +
+                '</div>' +
+                (r.Description ? '<div class="doc-sub-cell">' + esc(r.Description) + '</div>' : '') +
+                '<div class="doc-sub-cell">' + (r.File_ID ? 'Drive file' : 'External link') + (r.File_Name ? ' · ' + esc(r.File_Name) : '') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:600;">' + esc(r.Section) + '</div>' +
+                (r.Category ? '<span class="chip" style="margin-top:3px;">' + esc(r.Category) + '</span>' : '') +
+              '</td>' +
+              '<td class="doc-sub-cell" style="color:var(--text);">' + esc(scopeText) + '</td>' +
+              '<td class="doc-sub-cell" style="white-space:nowrap;">' + esc(r.Date_Published || (r.Timestamp || '').slice(0, 10) || '—') + '</td>' +
+              '<td><span class="badge ' + (pub ? 'badge-green' : 'badge-red') + '">' + (pub ? 'Published' : 'Hidden') + '</span></td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  (viewHref ? '<a class="btn btn-sm" href="' + esc(viewHref) + '" target="_blank" rel="noopener noreferrer">View</a>' : '') +
+                  '<button type="button" class="btn btn-sm" data-action="toggle-pub" data-id="' + esc(r.Record_ID) + '">' + (pub ? 'Hide' : 'Publish') + '</button>' +
+                  '<button type="button" class="btn btn-sm" data-action="edit" data-id="' + esc(r.Record_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="' + esc(r.Record_ID) + '">Delete</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('doc-search').addEventListener('input', renderTable);
+      document.getElementById('filter-section').addEventListener('change', renderTable);
+      document.getElementById('filter-status').addEventListener('change', renderTable);
+      document.getElementById('refresh-btn').addEventListener('click', loadDocs);
+
+      /* ---------- Table Actions ---------- */
+      document.getElementById('docs-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const row = docsCache.find(function (r) { return String(r.Record_ID) === id; });
+        if (!row) return;
+
+        if (action === 'edit') {
+          openModal(row);
+        } else if (action === 'toggle-pub') {
+          btn.disabled = true;
+          try {
+            const nextVal = isTrue(row.Published) ? 'FALSE' : 'TRUE';
+            await OfficeSuite.apiCall('update', {
+              tab: 'Public_Documents',
+              matchKey: 'Record_ID',
+              matchValue: id,
+              data: { Published: nextVal }
+            });
+            showAlert('global-alert', 'success', '"' + row.Title + '" is now ' + (nextVal === 'TRUE' ? 'Published' : 'Hidden') + '.');
+            await loadDocs();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not update visibility.');
+            btn.disabled = false;
+          }
+        } else if (action === 'delete') {
+          const hasDrive = Boolean(String(row.File_ID || '').trim());
+          const msg = hasDrive
+            ? 'Delete "' + row.Title + '" from the portal AND move its uploaded file in PDUAM_Public_Uploads to Google Drive Trash?'
+            : 'Remove "' + row.Title + '" from the portal?';
+          if (!window.confirm(msg)) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', {
+              tab: 'Public_Documents',
+              matchKey: 'Record_ID',
+              matchValue: id,
+              trashDriveFile: hasDrive
+            });
+            showAlert('global-alert', 'success', 'Deleted "' + row.Title + '".');
+            await loadDocs();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not delete document.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ---------- Add / Edit Modal ---------- */
+      function openModal(existing) {
+        editingRow = existing || null;
+        showAlert('modal-alert', '', '');
+        document.getElementById('doc-form').reset();
+        document.getElementById('f-file').value = '';
+        document.getElementById('f-file-hint').textContent = 'Uploads straight to PDUAM_Public_Uploads (max 12 MB).';
+
+        const existingBox = document.getElementById('existing-file-box');
+        const saveBtn = document.getElementById('modal-save-btn');
+
+        if (existing) {
+          document.getElementById('doc-modal-title').textContent = 'Edit Public Document';
+          saveBtn.textContent = 'Save Changes';
+
+          document.getElementById('f-section').value = existing.Section || 'Downloads';
+          updateCategorySuggestions(existing.Section || 'Downloads', true);
+          document.getElementById('f-category').value = existing.Category || '';
+          document.getElementById('f-title').value = existing.Title || '';
+          document.getElementById('f-desc').value = existing.Description || '';
+          document.getElementById('f-session').value = existing.Session_Or_Year || '';
+          document.getElementById('f-date').value = existing.Date_Published || todayIsoLocal();
+          populateDeptSelect(existing.Department || 'ALL');
+          document.getElementById('f-semester').value = existing.Semester || '';
+          document.getElementById('f-published').checked = isTrue(existing.Published);
+          document.getElementById('f-pinned').checked = isTrue(existing.Pinned);
+
+          const hasDrive = Boolean(String(existing.File_ID || '').trim());
+          existingBox.style.display = 'flex';
+          existingBox.innerHTML =
+            '<span>Current ' + (hasDrive ? 'Drive file: <strong>' + esc(existing.File_Name || existing.File_ID) + '</strong>' : 'External link attached') + ' (leave empty below to keep it)</span>' +
+            (isSafeUrl(existing.View_URL) ? '<a class="btn btn-sm" href="' + esc(existing.View_URL) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '');
+
+          if (hasDrive) {
+            setSourceMode('upload');
+            document.getElementById('f-ext-url').value = '';
+          } else {
+            setSourceMode('link');
+            document.getElementById('f-ext-url').value = existing.View_URL || '';
+          }
+        } else {
+          document.getElementById('doc-modal-title').textContent = 'Upload / Add Public Document';
+          saveBtn.textContent = 'Upload & Publish';
+          existingBox.style.display = 'none';
+          existingBox.innerHTML = '';
+
+          const preSection = document.getElementById('filter-section').value || 'Downloads';
+          document.getElementById('f-section').value = preSection;
+          updateCategorySuggestions(preSection, false);
+          document.getElementById('f-session').value = String(new Date().getFullYear());
+          document.getElementById('f-date').value = todayIsoLocal();
+          populateDeptSelect('ALL');
+          document.getElementById('f-semester').value = '';
+          document.getElementById('f-published').checked = true;
+          document.getElementById('f-pinned').checked = false;
+          setSourceMode('upload');
+        }
+
+        document.getElementById('doc-modal').classList.add('open');
+      }
+
+      document.getElementById('add-doc-btn').addEventListener('click', function () {
+        openModal(null);
+      });
+      document.getElementById('modal-cancel-btn').addEventListener('click', function () {
+        document.getElementById('doc-modal').classList.remove('open');
+      });
+      document.getElementById('doc-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('doc-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('modal-alert', '', '');
+
+        const section = document.getElementById('f-section').value;
+        const category = String(document.getElementById('f-category').value || '').trim();
+        const title = String(document.getElementById('f-title').value || '').trim();
+        const desc = String(document.getElementById('f-desc').value || '').trim();
+        const sessionVal = String(document.getElementById('f-session').value || '').trim();
+        const datePub = document.getElementById('f-date').value || todayIsoLocal();
+        const deptSel = document.getElementById('f-dept-select').value;
+        const department = deptSel === '__CUSTOM__'
+          ? String(document.getElementById('f-dept-custom').value || '').trim()
+          : deptSel;
+        const semester = document.getElementById('f-semester').value;
+        const published = document.getElementById('f-published').checked ? 'TRUE' : 'FALSE';
+        const pinned = document.getElementById('f-pinned').checked ? 'TRUE' : 'FALSE';
+
+        if (!title || !category) {
+          showAlert('modal-alert', 'error', 'Title and Category are required.');
+          return;
+        }
+        if (!department) {
+          showAlert('modal-alert', 'error', 'Enter a department name or choose ALL.');
+          return;
+        }
+
+        const fileInput = document.getElementById('f-file');
+        const pickedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+        const extUrl = String(document.getElementById('f-ext-url').value || '').trim();
+
+        let fileId = editingRow ? String(editingRow.File_ID || '') : '';
+        let fileName = editingRow ? String(editingRow.File_Name || '') : '';
+        let viewUrl = editingRow ? String(editingRow.View_URL || '') : '';
+        let downloadUrl = editingRow ? String(editingRow.Download_URL || '') : '';
+
+        if (sourceMode === 'upload') {
+          if (!pickedFile && !editingRow) {
+            showAlert('modal-alert', 'error', 'Please choose a file to upload (or switch to External URL).');
+            return;
+          }
+          if (pickedFile) {
+            const extMatch = pickedFile.name.match(/\.([a-zA-Z0-9]+)$/);
+            const ext = extMatch ? extMatch[1].toLowerCase() : '';
+            if (!ext || ALLOWED_EXTS.indexOf(ext) === -1) {
+              showAlert('modal-alert', 'error', 'File type .' + (ext || '?') + ' is not allowed.');
+              return;
+            }
+            if (pickedFile.size > MAX_UPLOAD_BYTES) {
+              showAlert('modal-alert', 'error', 'File exceeds the 12 MB upload limit. Upload it directly to Drive and paste its share link under External URL.');
+              return;
+            }
+          }
+        } else {
+          if (!extUrl && !editingRow) {
+            showAlert('modal-alert', 'error', 'Please enter a valid http:// or https:// URL.');
+            return;
+          }
+          if (extUrl && !isSafeUrl(extUrl)) {
+            showAlert('modal-alert', 'error', 'External URL must begin with http:// or https://');
+            return;
+          }
+        }
+
+        const saveBtn = document.getElementById('modal-save-btn');
+        saveBtn.disabled = true;
+
+        try {
+          if (sourceMode === 'upload' && pickedFile) {
+            saveBtn.textContent = 'Uploading to Drive...';
+            const dataUrl = await readFileAsDataUrl(pickedFile);
+            const tag = section.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const upRes = await OfficeSuite.apiCall('upload', {
+              target: 'public',
+              tag: tag,
+              fileName: pickedFile.name,
+              mimeType: pickedFile.type || 'application/octet-stream',
+              base64Data: dataUrl
+            });
+            fileId = upRes.fileId;
+            fileName = upRes.fileName;
+            viewUrl = upRes.viewUrl;
+            downloadUrl = upRes.downloadUrl;
+          } else if (sourceMode === 'link' && extUrl) {
+            fileId = '';
+            fileName = '';
+            viewUrl = extUrl;
+            downloadUrl = extUrl;
+          }
+
+          saveBtn.textContent = 'Saving to Sheet...';
+          const rowPayload = {
+            Section: section,
+            Category: category,
+            Title: title,
+            Description: desc,
+            Session_Or_Year: sessionVal,
+            Department: department,
+            Semester: semester,
+            File_ID: fileId,
+            File_Name: fileName,
+            View_URL: viewUrl,
+            Download_URL: downloadUrl,
+            Published: published,
+            Pinned: pinned,
+            Date_Published: datePub
+          };
+
+          if (editingRow) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Public_Documents',
+              matchKey: 'Record_ID',
+              matchValue: editingRow.Record_ID,
+              data: rowPayload
+            });
+            showAlert('global-alert', 'success', 'Updated "' + title + '".');
+          } else {
+            await OfficeSuite.apiCall('append', {
+              tab: 'Public_Documents',
+              data: rowPayload
+            });
+            showAlert('global-alert', 'success', 'Uploaded and published "' + title + '" under ' + section + '.');
+          }
+
+          document.getElementById('doc-modal').classList.remove('open');
+          await loadDocs();
+        } catch (err) {
+          showAlert('modal-alert', 'error', err.message || 'Could not save document.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = editingRow ? 'Save Changes' : 'Upload & Publish';
+        }
+      });
+
+      renderChrome();
+      loadDocs();
+    })();
+  </script>
+</body>
+</html>
