@@ -105,6 +105,14 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
+      id: 'public-uploads',
+      title: 'Public Documents',
+      subtitle: 'Upload & manage Downloads, Notices, Curriculum & Class Routines',
+      href: 'tools/admin-uploads.html',
+      icon: 'folder',
+      adminOnly: true
+    },
+    {
       id: 'settings',
       title: 'Admin Settings',
       subtitle: 'Add users, assign permissions, reset passwords & edit global config',
