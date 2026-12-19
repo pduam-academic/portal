@@ -72,9 +72,18 @@ window.APP_CONFIG = {
     'ALL',
     'Assamese',
     'Bodo',
+    'Botany',
+    'Chemistry',
+    'Computer Science',
     'Economics',
+    'Education',
     'English',
-    'Physics'
+    'History',
+    'Mathematics',
+    'Physics',
+    'Political Science',
+    'Sociology',
+    'Zoology'
     // Add your remaining college departments here
   ],
 
