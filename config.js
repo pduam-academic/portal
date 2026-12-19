@@ -21,7 +21,7 @@ window.APP_CONFIG = {
 
   // Optional slim pale-yellow highlight bar on index.html (set enabled: false to hide)
   PUBLIC_BANNER: {
-    enabled: true,
+    enabled: false,
     icon: 'file',
     label: 'CL Form & GU Holiday List',
     hint: 'Tap to open Downloads',
