@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notices — PDUAM Academic Portal</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main id="public-app" class="page-container"></main>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/public-docs.js"></script>
+  <script>
+    PublicDocsPortal.init({
+      section: 'Notices',
+      pageTitle: 'Notices',
+      pageSubtitle: 'Official college circulars, examination notices, and academic announcements.',
+      searchPlaceholder: 'Search notices by keyword or date...',
+      showDepartmentFilter: true,
+      showSemesterFilter: false,
+      externalHighlight: {
+        icon: 'megaphone',
+        label: 'Gauhati University Official Notices',
+        hint: 'Visit gauhati.ac.in ↗',
+        href: (window.APP_CONFIG && window.APP_CONFIG.GU_NOTICES_URL) || 'https://gauhati.ac.in/'
+      },
+      emptyMessage: 'No college notices have been published yet.'
+    });
+  </script>
+</body>
+</html>

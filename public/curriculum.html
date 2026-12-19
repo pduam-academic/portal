@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum — PDUAM Academic Portal</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main id="public-app" class="page-container"></main>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/public-docs.js"></script>
+  <script>
+    PublicDocsPortal.init({
+      section: 'Curriculum',
+      pageTitle: 'Curriculum',
+      pageSubtitle: 'FYUGP & Higher Secondary syllabi, course structures, and academic regulations.',
+      searchPlaceholder: 'Search syllabus by subject, department, or semester...',
+      showDepartmentFilter: true,
+      showSemesterFilter: true,
+      emptyMessage: 'No curriculum or syllabus documents have been published yet.'
+    });
+  </script>
+</body>
+</html>

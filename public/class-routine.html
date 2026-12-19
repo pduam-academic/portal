@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Routine — PDUAM Academic Portal</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main id="public-app" class="page-container"></main>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/public-docs.js"></script>
+  <script>
+    PublicDocsPortal.init({
+      section: 'Class Routine',
+      pageTitle: 'Class Routine',
+      pageSubtitle: 'Semester and department class routines available to view or download as PDF.',
+      searchPlaceholder: 'Search routine by semester, department, or stream...',
+      showDepartmentFilter: true,
+      showSemesterFilter: true,
+      emptyMessage: 'No class routines have been published yet.'
+    });
+  </script>
+</body>
+</html>

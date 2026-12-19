@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Downloads — PDUAM Academic Portal</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main id="public-app" class="page-container"></main>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script src="../assets/public-docs.js"></script>
+  <script>
+    PublicDocsPortal.init({
+      section: 'Downloads',
+      pageTitle: 'Downloads',
+      pageSubtitle: 'CL Form, GU Holiday List, official formats, and one-time reference documents.',
+      searchPlaceholder: 'Search forms, holiday list, documents...',
+      showDepartmentFilter: false,
+      showSemesterFilter: false,
+      emptyMessage: 'No downloadable forms or reference documents have been published yet.'
+    });
+  </script>
+</body>
+</html>
