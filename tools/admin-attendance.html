@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Attendance — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 170px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .import-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #edf1f7;
+      padding: 4px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .drop-zone {
+      border: 2px dashed #b9cde6;
+      border-radius: 11px;
+      background: #f8fbff;
+      padding: 22px 16px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--brand);
+      background: #eaf3fd;
+    }
+
+    .drop-zone p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 140px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 210px;
+      max-width: 280px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    table.data-table tbody tr.dup-row {
+      background: #fff7ed;
+    }
+
+    .cell-input {
+      width: 100%;
+      min-width: 85px;
+      padding: 5px 7px;
+      border: 1px solid #d5dfec;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(21, 93, 168, 0.14);
+    }
+
+    .cell-input.wide { min-width: 175px; }
+    .cell-input.narrow { min-width: 68px; max-width: 90px; }
+
+    .save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #f5f9ff;
+      border: 1px solid #cfe0f5;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    details.debug-box {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f8fafd;
+      padding: 9px 12px;
+    }
+
+    details.debug-box summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--brand-dark);
+    }
+
+    details.debug-box pre {
+      margin: 10px 0 0;
+      max-height: 220px;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .modal-box.modal-wide {
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 760px) {
+      .form-grid-3, .form-grid-4, .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .import-mode-bar {
+        grid-template-columns: 1fr;
+      }
+      .toolbar .form-control, .toolbar .search-input {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span id="page-scope-label">Browser-Side PDF.js Extraction · Zero Drive Clutter</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Attendance Management Tabs">
+      <button type="button" class="tab-btn active" data-tab="import">1. Import Samarth PDF / CSV</button>
+      <button type="button" class="tab-btn" data-tab="manage">2. Manage Saved Attendance</button>
+      <button type="button" class="tab-btn" data-tab="papers">3. Master Papers Catalog</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: IMPORT & VERIFY ATTENDANCE
+         ===================================================== -->
+    <section id="pane-import" class="tab-pane active">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <h3>Step A: Load Student List</h3>
+          <span class="badge badge-green">Processed 100% Locally</span>
+        </div>
+
+        <div class="import-mode-bar" role="tablist">
+          <button type="button" class="mode-btn active" data-mode="pdf">Samarth PDF File(s)</button>
+          <button type="button" class="mode-btn" data-mode="csv">CSV File Upload</button>
+          <button type="button" class="mode-btn" data-mode="paste">Quick Paste (Excel / Text)</button>
+        </div>
+
+        <!-- Mode: PDF -->
+        <div id="mode-pdf-box">
+          <div id="pdf-drop-zone" class="drop-zone">
+            <p><strong>Drop one or more Samarth Attendance Sheet PDFs here</strong> or choose from your computer.</p>
+            <input id="pdf-file-input" type="file" accept=".pdf" multiple style="display:none;">
+            <button type="button" class="btn btn-primary" id="pdf-pick-btn">Choose PDF File(s)</button>
+            <div class="field-hint" id="pdf-status-hint" style="margin-top:10px;">
+              Extracts Roll No, Registration No, Student Name, Seat No, Paper Code &amp; Exam Date directly in your browser.
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode: CSV -->
+        <div id="mode-csv-box" style="display:none;">
+          <div class="drop-zone">
+            <p>Upload a CSV exported from Samarth or Excel (headers like <code>Roll_No, Reg_No, Student_Name, Seat_No</code>).</p>
+            <input id="csv-file-input" type="file" accept=".csv,.txt" style="display:none;">
+            <button type="button" class="btn btn-primary" id="csv-pick-btn">Choose CSV File</button>
+            <div class="field-hint" style="margin-top:8px;">Supports header or headerless columns in order: Roll No, Reg No, Student Name, Seat No.</div>
+          </div>
+        </div>
+
+        <!-- Mode: Paste -->
+        <div id="mode-paste-box" style="display:none;">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="paste-textarea">Paste rows from Excel, Google Sheets, or Samarth table</label>
+            <textarea id="paste-textarea" class="form-control" rows="5" placeholder="Paste tab-separated or comma-separated lines (e.g. UA-241-123-0001&#9;24012345&#9;RAHUL DAS&#9;101)"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="parse-paste-btn">Parse Pasted Rows</button>
+            <button type="button" class="btn btn-sm" id="clear-paste-btn">Clear Box</button>
+          </div>
+        </div>
+
+        <details class="debug-box" id="raw-debug-details" style="display:none;">
+          <summary>Inspect Raw Extracted PDF Text (for troubleshooting layout changes)</summary>
+          <pre id="raw-debug-pre"></pre>
+        </details>
+      </div>
+
+      <!-- Step B: Paper & Batch Metadata -->
+      <div class="panel-card">
+        <div class="section-title-row">
+          <h3>Step B: Paper &amp; Batch Metadata (Applied to Staged Rows)</h3>
+          <button type="button" class="btn btn-sm" id="apply-meta-all-btn">Apply Date / Shift / Type to All Rows</button>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="meta-session">Academic Session *</label>
+            <input id="meta-session" type="text" class="form-control" required placeholder="e.g., FYUGP Odd Semester 2026">
+          </div>
+          <div class="form-group">
+            <label for="meta-paper-code">Paper Code *</label>
+            <input id="meta-paper-code" type="text" class="form-control" list="master-papers-datalist" required placeholder="e.g., PHY0100104">
+            <datalist id="master-papers-datalist"></datalist>
+            <div class="field-hint" id="meta-paper-match-hint">Auto-fills Department &amp; Semester if found in Master Papers.</div>
+          </div>
+          <div class="form-group">
+            <label for="meta-paper-name">Paper Name (Optional / New Paper)</label>
+            <input id="meta-paper-name" type="text" class="form-control" placeholder="e.g., Mathematical Physics I">
+          </div>
+        </div>
+
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="meta-dept-select">Department *</label>
+            <select id="meta-dept-select" class="form-control"></select>
+            <input id="meta-dept-custom" type="text" class="form-control" style="display:none;margin-top:6px;" placeholder="Enter department">
+          </div>
+          <div class="form-group">
+            <label for="meta-semester">Semester *</label>
+            <select id="meta-semester" class="form-control">
+              <option value="">-- Select Semester --</option>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="meta-cand-type">Default Candidate Type</label>
+            <select id="meta-cand-type" class="form-control">
+              <option value="Regular">Regular</option>
+              <option value="Arrear">Arrear</option>
+              <option value="Lateral">Lateral</option>
+              <option value="Backlog">Backlog</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="meta-shift">Exam Shift</label>
+            <select id="meta-shift" class="form-control">
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="">Not Specified</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="meta-exam-date">Exam Date (Optional)</label>
+            <input id="meta-exam-date" type="date" class="form-control">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="meta-paper-type">Paper Type (if registering new paper)</label>
+            <select id="meta-paper-type" class="form-control">
+              <option value="Major">Major</option>
+              <option value="Minor">Minor</option>
+              <option value="SEC">SEC</option>
+              <option value="AEC">AEC</option>
+              <option value="VAC">VAC</option>
+              <option value="MDC">MDC</option>
+              <option value="Practical">Practical</option>
+              <option value="Core">Core</option>
+            </select>
+          </div>
+          <div style="padding-bottom:6px;">
+            <label class="check-inline">
+              <input id="meta-register-paper" type="checkbox" checked>
+              <span>Auto-add Paper Code to Master_Papers if new</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step C: Pre-Save Verification & Editable Staging Table -->
+      <div class="panel-card">
+        <div class="toolbar">
+          <div>
+            <h3 style="margin:0;">Step C: Verify &amp; Edit Before Saving</h3>
+            <div class="field-hint" id="staging-summary-hint" style="margin:2px 0 0;">No rows staged yet. Load a PDF/CSV above or add rows manually.</div>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm" id="stage-add-row-btn">+ Add Row</button>
+            <button type="button" class="btn btn-sm" id="stage-dedupe-btn">Remove Duplicate Rolls</button>
+            <button type="button" class="btn btn-sm" id="stage-sort-btn">Sort by Roll No</button>
+            <button type="button" class="btn btn-sm btn-danger" id="stage-clear-btn">Clear Staging</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">#</th>
+                <th>Roll No *</th>
+                <th>Reg No</th>
+                <th>Student Name *</th>
+                <th>Seat No</th>
+                <th>Type</th>
+                <th>Exam Date</th>
+                <th>Shift</th>
+                <th>Status</th>
+                <th style="width:58px;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="staging-tbody">
+              <tr><td colspan="10" class="empty-state">Staged student rows will appear here for review and inline editing.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="save-bar">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+              <label class="check-inline">
+                <input type="radio" name="save-mode" value="replacescope" checked>
+                <span>Replace existing rows for this Session + Paper Code (Recommended)</span>
+              </label>
+              <label class="check-inline">
+                <input type="radio" name="save-mode" value="append">
+                <span>Append to existing rows</span>
+              </label>
+            </div>
+            <label class="check-inline" id="scope-type-wrap" style="font-weight:500;color:var(--muted);">
+              <input type="checkbox" id="scope-include-candtype">
+              <span>Also narrow replacement scope by Candidate Type (keep Regular intact while replacing Arrear/Lateral)</span>
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="save-staging-btn" disabled>Save to Google Sheet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: MANAGE SAVED ATTENDANCE
+         ===================================================== -->
+    <section id="pane-manage" class="tab-pane">
+      <div class="stats-strip" id="saved-stats-strip"></div>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="saved-search" type="search" class="form-control search-input" placeholder="Search roll, reg, name, paper, seat...">
+            <select id="saved-filter-session" class="form-control"><option value="">All Sessions</option></select>
+            <select id="saved-filter-dept" class="form-control"><option value="">All Departments</option></select>
+            <select id="saved-filter-sem" class="form-control"><option value="">All Semesters</option></select>
+            <select id="saved-filter-paper" class="form-control"><option value="">All Paper Codes</option></select>
+            <select id="saved-filter-type" class="form-control">
+              <option value="">All Types</option>
+              <option value="Regular">Regular</option>
+              <option value="Arrear">Arrear</option>
+              <option value="Lateral">Lateral</option>
+              <option value="Backlog">Backlog</option>
+            </select>
+            <select id="saved-filter-status" class="form-control">
+              <option value="">All Status</option>
+              <option value="Present">Present</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-bottom:10px;">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" id="saved-refresh-btn">Refresh Data</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saved-add-one-btn">+ Add Student</button>
+            <button type="button" class="btn btn-sm" id="saved-export-csv-btn">Export Filtered CSV</button>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm btn-danger" id="saved-delete-selected-btn" disabled>Delete Selected (0)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:34px;"><input type="checkbox" id="saved-select-all" title="Select all visible rows"></th>
+                <th>Paper &amp; Dept</th>
+                <th>Roll No</th>
+                <th>Reg No</th>
+                <th>Student Name</th>
+                <th>Seat</th>
+                <th>Type</th>
+                <th>Date / Shift</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-tbody">
+              <tr><td colspan="10" class="empty-state">Open this tab to load saved attendance records.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="saved-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: MASTER PAPERS CATALOG
+         ===================================================== -->
+    <section id="pane-papers" class="tab-pane panel-card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="papers-search" type="search" class="form-control search-input" placeholder="Search paper code, name, dept, type...">
+          <select id="papers-filter-dept" class="form-control"><option value="">All Departments</option></select>
+          <select id="papers-filter-sem" class="form-control"><option value="">All Semesters</option></select>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn btn-sm" id="papers-refresh-btn">Refresh</button>
+          <button type="button" class="btn btn-primary btn-sm" id="papers-add-btn">+ Add Paper</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Paper Code</th>
+              <th>Paper Name</th>
+              <th>Department</th>
+              <th>Semester</th>
+              <th>Type</th>
+              <th>Marks (Full / Th / Pr / Int)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="papers-tbody">
+            <tr><td colspan="7" class="empty-state">Loading master papers...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" id="papers-count-hint" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <!-- EDIT / ADD SINGLE ATTENDANCE MODAL -->
+  <div id="att-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="att-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="att-modal-title">Edit Student Attendance</h3>
+      <div id="att-modal-alert" class="alert"></div>
+      <form id="att-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-session">Session *</label>
+            <input id="m-session" type="text" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="m-paper">Paper Code *</label>
+            <input id="m-paper" type="text" class="form-control" list="master-papers-datalist" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-dept">Department *</label>
+            <input id="m-dept" type="text" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="m-sem">Semester *</label>
+            <select id="m-sem" class="form-control" required>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-roll">Roll No *</label>
+            <input id="m-roll" type="text" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="m-reg">Registration No</label>
+            <input id="m-reg" type="text" class="form-control">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-name">Student Name *</label>
+            <input id="m-name" type="text" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="m-seat">Seat No</label>
+            <input id="m-seat" type="text" class="form-control">
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="m-type">Candidate Type</label>
+            <select id="m-type" class="form-control">
+              <option value="Regular">Regular</option>
+              <option value="Arrear">Arrear</option>
+              <option value="Lateral">Lateral</option>
+              <option value="Backlog">Backlog</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-date">Exam Date</label>
+            <input id="m-date" type="date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="m-shift">Shift</label>
+            <select id="m-shift" class="form-control">
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="">Not Specified</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-status">Attendance Status</label>
+          <select id="m-status" class="form-control">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="att-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="att-modal-save">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MASTER PAPER MODAL -->
+  <div id="paper-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paper-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="paper-modal-title">Add Master Paper</h3>
+      <div id="paper-modal-alert" class="alert"></div>
+      <form id="paper-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="p-code">Paper Code *</label>
+            <input id="p-code" type="text" class="form-control" required placeholder="e.g., PHY0100104">
+          </div>
+          <div class="form-group">
+            <label for="p-type">Paper Type</label>
+            <select id="p-type" class="form-control">
+              <option value="Major">Major</option>
+              <option value="Minor">Minor</option>
+              <option value="SEC">SEC</option>
+              <option value="AEC">AEC</option>
+              <option value="VAC">VAC</option>
+              <option value="MDC">MDC</option>
+              <option value="Practical">Practical</option>
+              <option value="Core">Core</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="p-name">Paper Name *</label>
+          <input id="p-name" type="text" class="form-control" required placeholder="e.g., Mechanics">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="p-dept">Department *</label>
+            <input id="p-dept" type="text" class="form-control" required placeholder="e.g., Physics">
+          </div>
+          <div class="form-group">
+            <label for="p-sem">Semester *</label>
+            <select id="p-sem" class="form-control" required>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="p-full">Full Marks</label>
+            <input id="p-full" type="number" min="0" class="form-control" placeholder="100">
+          </div>
+          <div class="form-group">
+            <label for="p-th">Theory Marks</label>
+            <input id="p-th" type="number" min="0" class="form-control" placeholder="60">
+          </div>
+          <div class="form-group">
+            <label for="p-pr">Practical Marks</label>
+            <input id="p-pr" type="number" min="0" class="form-control" placeholder="20">
+          </div>
+          <div class="form-group">
+            <label for="p-int">Internal Marks</label>
+            <input id="p-int" type="number" min="0" class="form-control" placeholder="20">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="paper-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="paper-modal-save">Save Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <!-- PDF.js (runs 100% locally in browser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      let stagedRows = [];
+      let savedRows = [];
+      let masterPapers = [];
+      let savedLoaded = false;
+      let selectedSavedIds = new Set();
+      let editingAttId = null;
+      let editingPaperCode = null;
+
+      document.title = 'Import Attendance — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Attendance & Paper Manager';
+
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Import Attendance',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) {
+          el.className = 'alert';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function populateDeptSelect(selId, customId, selectedDept) {
+        const sel = document.getElementById(selId);
+        const customEl = document.getElementById(customId);
+        const depts = Array.isArray(cfg.DEPARTMENTS) && cfg.DEPARTMENTS.length > 0 ? cfg.DEPARTMENTS : ['ALL'];
+        sel.innerHTML = depts.map(function (d) {
+          return '<option value="' + esc(d) + '">' + esc(d === 'ALL' ? 'ALL (Common / Multi-Dept)' : d) + '</option>';
+        }).join('') + '<option value="__CUSTOM__">Other (type custom)...</option>';
+
+        const target = String(selectedDept || '').trim();
+        if (!target) {
+          sel.value = depts[0];
+          customEl.style.display = 'none';
+          return;
+        }
+        const exact = depts.find(function (d) { return d.toLowerCase() === target.toLowerCase(); });
+        if (exact) {
+          sel.value = exact;
+          customEl.style.display = 'none';
+          customEl.value = '';
+        } else {
+          sel.value = '__CUSTOM__';
+          customEl.style.display = 'block';
+          customEl.value = target;
+        }
+      }
+
+      document.getElementById('meta-dept-select').addEventListener('change', function () {
+        const customEl = document.getElementById('meta-dept-custom');
+        if (this.value === '__CUSTOM__') {
+          customEl.style.display = 'block';
+          customEl.focus();
+        } else {
+          customEl.style.display = 'none';
+          customEl.value = '';
+        }
+      });
+
+      function getMetaDepartment() {
+        const sel = document.getElementById('meta-dept-select').value;
+        return sel === '__CUSTOM__'
+          ? String(document.getElementById('meta-dept-custom').value || '').trim()
+          : sel;
+      }
+
+      /* ---------- Top Tab Switching ---------- */
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('pane-' + target).classList.add('active');
+          showAlert('global-alert', '', '');
+          if (target === 'manage' && !savedLoaded) {
+            loadSavedAttendance();
+          }
+        });
+      });
+
+      /* ---------- Import Mode Toggle ---------- */
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const m = btn.getAttribute('data-mode');
+          document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('mode-pdf-box').style.display = m === 'pdf' ? 'block' : 'none';
+          document.getElementById('mode-csv-box').style.display = m === 'csv' ? 'block' : 'none';
+          document.getElementById('mode-paste-box').style.display = m === 'paste' ? 'block' : 'none';
+        });
+      });
+
+      /* ---------- Master Papers Loader & Autocomplete ---------- */
+      async function loadMasterPapers() {
+        try {
+          const res = await OfficeSuite.apiCall('read', { tab: 'Master_Papers' });
+          masterPapers = res.rows || [];
+          syncPaperDatalist();
+          renderPapersTable();
+        } catch (err) {
+          masterPapers = [];
+          document.getElementById('papers-tbody').innerHTML =
+            '<tr><td colspan="7" class="empty-state">' + esc(err.message || 'Could not load Master_Papers.') + '</td></tr>';
+        }
+      }
+
+      function syncPaperDatalist() {
+        const dl = document.getElementById('master-papers-datalist');
+        dl.innerHTML = masterPapers.map(function (p) {
+          const label = p.Paper_Name ? (p.Paper_Name + ' (' + (p.Department || '') + ')') : (p.Department || '');
+          return '<option value="' + esc(p.Paper_Code) + '">' + esc(label) + '</option>';
+        }).join('');
+      }
+
+      function matchMasterPaperByCode(code) {
+        const clean = String(code || '').trim().toUpperCase();
+        if (!clean) return null;
+        return masterPapers.find(function (p) {
+          return String(p.Paper_Code || '').trim().toUpperCase() === clean;
+        }) || null;
+      }
+
+      function applyMasterPaperLookup(code) {
+        const hint = document.getElementById('meta-paper-match-hint');
+        const found = matchMasterPaperByCode(code);
+        if (found) {
+          if (found.Department) populateDeptSelect('meta-dept-select', 'meta-dept-custom', found.Department);
+          if (found.Semester) document.getElementById('meta-semester').value = found.Semester;
+          if (found.Paper_Name) document.getElementById('meta-paper-name').value = found.Paper_Name;
+          if (found.Paper_Type) document.getElementById('meta-paper-type').value = found.Paper_Type;
+          hint.textContent = 'Matched in Master_Papers: ' + (found.Paper_Name || found.Paper_Code) + ' (' + (found.Department || 'ALL') + ')';
+        } else if (code && code.trim()) {
+          hint.textContent = 'New paper code (not yet in Master_Papers).';
+        } else {
+          hint.textContent = 'Auto-fills Department & Semester if found in Master Papers.';
+        }
+      }
+
+      document.getElementById('meta-paper-code').addEventListener('change', function () {
+        applyMasterPaperLookup(this.value);
+      });
+      document.getElementById('meta-paper-code').addEventListener('blur', function () {
+        applyMasterPaperLookup(this.value);
+      });
+
+      /* =====================================================
+         PDF.JS SAMARTH ATTENDANCE EXTRACTOR
+         ===================================================== */
+
+      function normalizeSemester(raw) {
+        const s = String(raw || '').trim().toUpperCase();
+        const map = {
+          '1': '1st Semester', '1ST': '1st Semester', 'I': '1st Semester', 'FIRST': '1st Semester',
+          '2': '2nd Semester', '2ND': '2nd Semester', 'II': '2nd Semester', 'SECOND': '2nd Semester',
+          '3': '3rd Semester', '3RD': '3rd Semester', 'III': '3rd Semester', 'THIRD': '3rd Semester',
+          '4': '4th Semester', '4TH': '4th Semester', 'IV': '4th Semester', 'FOURTH': '4th Semester',
+          '5': '5th Semester', '5TH': '5th Semester', 'V': '5th Semester', 'FIFTH': '5th Semester',
+          '6': '6th Semester', '6TH': '6th Semester', 'VI': '6th Semester', 'SIXTH': '6th Semester',
+          '7': '7th Semester', '7TH': '7th Semester', 'VII': '7th Semester', 'SEVENTH': '7th Semester',
+          '8': '8th Semester', '8TH': '8th Semester', 'VIII': '8th Semester', 'EIGHTH': '8th Semester'
+        };
+        return map[s] || '';
+      }
+
+      function normalizeIsoDate(raw) {
+        const s = String(raw || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (m) {
+          const dd = m[1].padStart(2, '0');
+          const mm = m[2].padStart(2, '0');
+          return m[3] + '-' + mm + '-' + dd;
+        }
+        return '';
+      }
+
+      function isLikelyRollNo(token) {
+        const t = String(token || '').trim();
+        if (!t || t.length < 5) return false;
+        // GU formats: UA-241-123-0001, US-231-045-0012, UB-..., UC-...
+        if (/^[A-Z]{2,4}[-/]\d{2,4}[-/]\d{2,5}([-/]\d{2,6})?$/i.test(t)) return true;
+        // Samarth numeric/alphanumeric roll numbers (7-15 chars with digits)
+        if (/^[A-Z0-9]{2,4}\d{5,12}$/i.test(t)) return true;
+        if (/^\d{7,14}$/.test(t)) return true;
+        return false;
+      }
+
+      function isLikelyRegNo(token) {
+        const t = String(token || '').trim();
+        if (!t) return false;
+        if (/^\d{5,14}$/.test(t)) return true;
+        if (/^\d{3,10}\s+of\s+\d{4}(?:-\d{2,4})?$/i.test(t)) return true;
+        if (/^[A-Z0-9]{2,6}[-/]\d{4,12}$/i.test(t)) return true;
+        return false;
+      }
+
+      function isLikelyName(text) {
+        const t = String(text || '').trim();
+        if (t.length < 3 || /\d{3,}/.test(t)) return false;
+        if (!/[A-Za-z]{2,}/.test(t)) return false;
+        const lower = t.toLowerCase();
+        const blocked = [
+          'student name', 'candidate name', 'name of candidate', 'signature', 'invigilator',
+          'roll no', 'roll number', 'registration', 'attendance sheet', 'gauhati university',
+          'answer script', 'booklet', 'total present', 'total absent', 'controller of',
+          'officer in charge', 'centre', 'paper code', 'course code', 'date of exam'
+        ];
+        return !blocked.some(function (b) { return lower.indexOf(b) !== -1; });
+      }
+
+      function cleanStudentName(raw) {
+        return String(raw || '')
+          .replace(/\b(present|absent|regular|arrear|backlog|lateral|repeater)\b/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/^[-:|,.\s]+|[-:|,.\s]+$/g, '')
+          .trim();
+      }
+
+      function detectMetadataFromLines(linesText) {
+        const meta = { paperCode: '', paperName: '', semester: '', examDate: '', shift: '', candType: '' };
+        const joined = linesText.slice(0, 35).join('\n');
+
+        // Explicit Course/Paper Code label
+        const codeLabel = joined.match(/(?:course|paper|subject)\s*(?:code|no\.?)?\s*[:\-]\s*([A-Z0-9][A-Z0-9\/_-]{4,18})/i);
+        if (codeLabel) {
+          meta.paperCode = codeLabel[1].trim().toUpperCase();
+        } else {
+          // Common GU FYUGP / CBCS paper code pattern (e.g., PHY0100104, SEC0121703N, ENG4300104MJ)
+          const genericCode = joined.match(/\b([A-Z]{2,5}\d{5,8}[A-Z0-9]{0,3})\b/);
+          if (genericCode) meta.paperCode = genericCode[1].toUpperCase();
+        }
+
+        // Paper name right after code or label
+        const nameLabel = joined.match(/(?:course|paper|subject)\s*(?:name|title)\s*[:\-]\s*([^\n]{3,90})/i);
+        if (nameLabel) {
+          meta.paperName = nameLabel[1].split(/\s{2,}|Date:|Shift:|Semester:/i)[0].trim();
+        } else if (meta.paperCode) {
+          const codeLine = linesText.find(function (l) { return l.toUpperCase().indexOf(meta.paperCode) !== -1; });
+          if (codeLine) {
+            const after = codeLine.slice(codeLine.toUpperCase().indexOf(meta.paperCode) + meta.paperCode.length)
+              .replace(/^[\s:\-–—()]+/, '').trim();
+            if (after.length >= 3 && after.length <= 90 && !/^\d+$/.test(after)) {
+              meta.paperName = after.split(/\s{2,}|Date:|Shift:/i)[0].trim();
+            }
+          }
+        }
+
+        // Semester
+        const semMatch = joined.match(/\b(1st|2nd|3rd|4th|5th|6th|7th|8th|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth)\s+Sem(?:ester)?\b/i)
+          || joined.match(/Sem(?:ester)?\s*[:\-]?\s*([1-8]|I{1,3}V?|V?I{0,3})\b/i);
+        if (semMatch) meta.semester = normalizeSemester(semMatch[1]);
+
+        // Exam Date
+        const dateMatch = joined.match(/(?:exam\s*)?date\s*[:\-]?\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}-\d{2}-\d{2})/i)
+          || joined.match(/\b(\d{2}[\/\-]\d{2}[\/\-]20\d{2})\b/);
+        if (dateMatch) meta.examDate = normalizeIsoDate(dateMatch[1]);
+
+        // Shift
+        if (/\b(afternoon|evening|01:30|1:30\s*pm|02:00|2:00\s*pm)\b/i.test(joined)) {
+          meta.shift = 'Afternoon';
+        } else if (/\b(morning|forenoon|09:00|9:00\s*am|09:30|10:00)\b/i.test(joined)) {
+          meta.shift = 'Morning';
+        }
+
+        // Candidate type
+        if (/\blateral\b/i.test(joined)) meta.candType = 'Lateral';
+        else if (/\barrear\b/i.test(joined)) meta.candType = 'Arrear';
+        else if (/\bbacklog\b/i.test(joined)) meta.candType = 'Backlog';
+        else if (/\bregular\b/i.test(joined)) meta.candType = 'Regular';
+
+        return meta;
+      }
+
+      async function extractPagesFromPdf(file) {
+        if (!window.pdfjsLib) {
+          throw new Error('PDF.js library could not load (check internet connection or use CSV/Paste mode).');
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const allVisualRows = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const lineBuckets = [];
+
+          content.items.forEach(function (item) {
+            const text = String(item.str || '').trim();
+            if (!text) return;
+            const x = item.transform[4];
+            const y = item.transform[5];
+            const w = item.width || 0;
+
+            let bucket = lineBuckets.find(function (b) { return Math.abs(b.y - y) <= 3.8; });
+            if (!bucket) {
+              bucket = { page: p, y: y, items: [] };
+              lineBuckets.push(bucket);
+            }
+            bucket.items.push({ text: text, x: x, w: w });
+          });
+
+          // Top to bottom on the page
+          lineBuckets.sort(function (a, b) { return b.y - a.y; });
+
+          lineBuckets.forEach(function (b) {
+            b.items.sort(function (a, c) { return a.x - c.x; });
+            // Merge adjacent fragments into column cells when X-gap is small
+            const cells = [];
+            b.items.forEach(function (it) {
+              const prev = cells[cells.length - 1];
+              if (prev && (it.x - prev.endX) < 10) {
+                prev.text += ' ' + it.text;
+                prev.endX = Math.max(prev.endX, it.x + it.w);
+              } else {
+                cells.push({ text: it.text, x: it.x, endX: it.x + it.w });
+              }
+            });
+            allVisualRows.push({
+              page: p,
+              y: b.y,
+              cells: cells,
+              lineText: cells.map(function (c) { return c.text; }).join('  ')
+            });
+          });
+        }
+        return allVisualRows;
+      }
+
+      function detectColumnLayout(visualRows) {
+        for (let i = 0; i < Math.min(visualRows.length, 45); i++) {
+          const lower = visualRows[i].lineText.toLowerCase();
+          if (lower.indexOf('roll') !== -1 && (lower.indexOf('name') !== -1 || lower.indexOf('reg') !== -1)) {
+            const cols = {};
+            visualRows[i].cells.forEach(function (c) {
+              const t = c.text.toLowerCase();
+              if (/^sl\.?\s*no|^s\.?\s*no|^sr\.?/i.test(t)) cols.sl = c.x;
+              else if (t.indexOf('roll') !== -1) cols.roll = c.x;
+              else if (t.indexOf('reg') !== -1 || t.indexOf('enrol') !== -1) cols.reg = c.x;
+              else if (t.indexOf('name') !== -1 || t.indexOf('candidate') !== -1) cols.name = c.x;
+              else if (t.indexOf('seat') !== -1) cols.seat = c.x;
+              else if (t.indexOf('type') !== -1 || t.indexOf('cat') !== -1) cols.type = c.x;
+              else if (t.indexOf('sign') !== -1 || t.indexOf('booklet') !== -1 || t.indexOf('script') !== -1 || t.indexOf('photo') !== -1 || t.indexOf('remark') !== -1) {
+                if (cols.ignoreAfter === undefined || c.x < cols.ignoreAfter) cols.ignoreAfter = c.x;
+              }
+            });
+            if (cols.roll !== undefined && cols.name !== undefined) {
+              return { headerIdx: i, cols: cols };
+            }
+          }
+        }
+        return null;
+      }
+
+      function parseStudentsFromVisualRows(visualRows, defaults) {
+        const students = [];
+        const layout = detectColumnLayout(visualRows);
+        const startIdx = layout ? layout.headerIdx + 1 : 0;
+
+        for (let i = startIdx; i < visualRows.length; i++) {
+          const row = visualRows[i];
+          const text = row.lineText.trim();
+          if (!text) continue;
+
+          // Skip repeated headers & footers
+          const lower = text.toLowerCase();
+          if (
+            (lower.indexOf('roll no') !== -1 && lower.indexOf('name') !== -1) ||
+            lower.indexOf('signature of invigilator') !== -1 ||
+            lower.indexOf('total present') !== -1 ||
+            lower.indexOf('page ') === 0
+          ) {
+            continue;
+          }
+
+          let rollNo = '';
+          let regNo = '';
+          let studentName = '';
+          let seatNo = '';
+          let candType = defaults.candType || 'Regular';
+          let status = 'Present';
+
+          if (/\babsent\b/i.test(text)) status = 'Absent';
+          if (/\barrear\b/i.test(text)) candType = 'Arrear';
+          else if (/\blateral\b/i.test(text)) candType = 'Lateral';
+          else if (/\bbacklog\b/i.test(text)) candType = 'Backlog';
+
+          if (layout) {
+            const colEntries = Object.keys(layout.cols)
+              .filter(function (k) { return k !== 'ignoreAfter'; })
+              .map(function (k) { return { key: k, x: layout.cols[k] }; })
+              .sort(function (a, b) { return a.x - b.x; });
+
+            const bucket = { sl: [], roll: [], reg: [], name: [], seat: [], type: [] };
+            row.cells.forEach(function (c) {
+              if (layout.cols.ignoreAfter !== undefined && c.x >= layout.cols.ignoreAfter - 12) return;
+              // Match cell to nearest column header (preferring header at or slightly left of cell)
+              let best = colEntries[0];
+              let bestDist = Infinity;
+              colEntries.forEach(function (col) {
+                const dist = Math.abs(c.x - col.x);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  best = col;
+                }
+              });
+              if (best && bucket[best.key]) {
+                bucket[best.key].push(c.text.trim());
+              }
+            });
+
+            rollNo = bucket.roll.join(' ').trim();
+            regNo = bucket.reg.join(' ').trim();
+            studentName = cleanStudentName(bucket.name.join(' '));
+            seatNo = bucket.seat.join(' ').trim();
+            if (bucket.type.length) {
+              const tVal = bucket.type.join(' ');
+              if (/arrear/i.test(tVal)) candType = 'Arrear';
+              else if (/lateral/i.test(tVal)) candType = 'Lateral';
+              else if (/backlog/i.test(tVal)) candType = 'Backlog';
+              else if (/regular/i.test(tVal)) candType = 'Regular';
+            }
+
+            // If Roll No wasn't cleanly in roll column, check if it spilled into sl/reg
+            if (!isLikelyRollNo(rollNo)) {
+              const allTexts = row.cells.map(function (c) { return c.text.trim(); });
+              const foundRoll = allTexts.find(isLikelyRollNo);
+              if (foundRoll) rollNo = foundRoll;
+            }
+          }
+
+          // Fallback heuristic if layout wasn't detected or yielded incomplete row
+          if (!rollNo || !isLikelyRollNo(rollNo)) {
+            const cells = row.cells.map(function (c) { return c.text.trim(); }).filter(Boolean);
+            const idCandidates = [];
+            const nameCandidates = [];
+
+            cells.forEach(function (c, idx) {
+              // Skip leading Sl No (1 to 9999)
+              if (idx === 0 && /^\d{1,4}\.?$/.test(c)) return;
+              if (isLikelyRollNo(c) || isLikelyRegNo(c)) {
+                idCandidates.push(c);
+              } else if (isLikelyName(c)) {
+                nameCandidates.push(c);
+              }
+            });
+
+            // Also scan space-separated tokens if cells were merged on one line
+            if (idCandidates.length === 0) {
+              const tokens = text.split(/\s+/);
+              tokens.forEach(function (tk, idx) {
+                if (idx === 0 && /^\d{1,4}\.?$/.test(tk)) return;
+                if (isLikelyRollNo(tk)) idCandidates.push(tk);
+              });
+            }
+
+            if (idCandidates.length > 0) {
+              const guRoll = idCandidates.find(function (x) { return /^[A-Z]{2,4}[-/]/i.test(x); });
+              rollNo = guRoll || idCandidates[0];
+              const otherId = idCandidates.find(function (x) { return x !== rollNo; });
+              if (otherId && !regNo) regNo = otherId;
+
+              if (!studentName) {
+                if (nameCandidates.length > 0) {
+                  studentName = cleanStudentName(nameCandidates.join(' '));
+                } else {
+                  // Strip roll, reg, and leading Sl No from raw line
+                  let leftover = text.replace(/^\d{1,4}\.?\s+/, '');
+                  leftover = leftover.replace(rollNo, '');
+                  if (regNo) leftover = leftover.replace(regNo, '');
+                  leftover = leftover.replace(/\b\d{1,4}\b/g, '').trim();
+                  if (isLikelyName(leftover)) studentName = cleanStudentName(leftover);
+                }
+              }
+            }
+          }
+
+          if (rollNo && isLikelyRollNo(rollNo) && studentName && isLikelyName(studentName)) {
+            students.push({
+              Roll_No: rollNo,
+              Reg_No: regNo,
+              Student_Name: studentName,
+              Seat_No: seatNo,
+              Candidate_Type: candType,
+              Exam_Date: defaults.examDate || '',
+              Shift: defaults.shift || 'Morning',
+              Attendance_Status: status
+            });
+          }
+        }
+
+        return students;
+      }
+
+      async function handlePdfFiles(fileList) {
+        const files = Array.from(fileList || []).filter(function (f) {
+          return /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+        });
+        if (files.length === 0) {
+          showAlert('global-alert', 'error', 'Please select one or more PDF files.');
+          return;
+        }
+
+        showAlert('global-alert', '', '');
+        const hint = document.getElementById('pdf-status-hint');
+        hint.textContent = 'Reading ' + files.length + ' PDF file(s) locally in browser...';
+
+        let allExtracted = [];
+        let rawDebugBlocks = [];
+        let firstMeta = null;
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            const visualRows = await extractPagesFromPdf(f);
+            const linesText = visualRows.map(function (r) { return r.lineText; });
+            const meta = detectMetadataFromLines(linesText);
+            if (!firstMeta) firstMeta = meta;
+
+            const defaults = {
+              candType: meta.candType || document.getElementById('meta-cand-type').value || 'Regular',
+              examDate: meta.examDate || document.getElementById('meta-exam-date').value || '',
+              shift: meta.shift || document.getElementById('meta-shift').value || 'Morning'
+            };
+
+            const parsed = parseStudentsFromVisualRows(visualRows, defaults);
+            allExtracted = allExtracted.concat(parsed);
+            rawDebugBlocks.push(
+              '=== ' + f.name + ' (' + parsed.length + ' student rows detected) ===\n' +
+              linesText.slice(0, 80).join('\n')
+            );
+          }
+
+          // Apply detected metadata to Step B form if fields are currently empty
+          if (firstMeta) {
+            if (firstMeta.paperCode && !document.getElementById('meta-paper-code').value.trim()) {
+              document.getElementById('meta-paper-code').value = firstMeta.paperCode;
+              applyMasterPaperLookup(firstMeta.paperCode);
+            }
+            if (firstMeta.paperName && !document.getElementById('meta-paper-name').value.trim()) {
+              document.getElementById('meta-paper-name').value = firstMeta.paperName;
+            }
+            if (firstMeta.semester && !document.getElementById('meta-semester').value) {
+              document.getElementById('meta-semester').value = firstMeta.semester;
+            }
+            if (firstMeta.examDate && !document.getElementById('meta-exam-date').value) {
+              document.getElementById('meta-exam-date').value = firstMeta.examDate;
+            }
+            if (firstMeta.shift) {
+              document.getElementById('meta-shift').value = firstMeta.shift;
+            }
+            if (firstMeta.candType) {
+              document.getElementById('meta-cand-type').value = firstMeta.candType;
+            }
+          }
+
+          document.getElementById('raw-debug-pre').textContent = rawDebugBlocks.join('\n\n');
+          document.getElementById('raw-debug-details').style.display = 'block';
+
+          if (allExtracted.length === 0) {
+            hint.textContent = 'Finished reading PDF, but no student rows matched automatically.';
+            showAlert(
+              'global-alert',
+              'error',
+              '0 student rows were detected automatically (this happens if the PDF is a scanned image rather than a text PDF, or uses an unusual table layout). Expand "Inspect Raw Extracted PDF Text" below or use CSV / Paste mode.'
+            );
+            return;
+          }
+
+          stagedRows = stagedRows.concat(allExtracted);
+          renderStagingTable();
+          hint.textContent = 'Extracted ' + allExtracted.length + ' row(s) from ' + files.length + ' PDF file(s). Review below before saving.';
+          showAlert('global-alert', 'success', 'Extracted ' + allExtracted.length + ' student row(s) locally. Verify Paper Metadata and rows below, then click "Save to Google Sheet".');
+        } catch (err) {
+          hint.textContent = 'Extraction failed.';
+          showAlert('global-alert', 'error', err.message || 'Could not parse PDF file.');
+        } finally {
+          document.getElementById('pdf-file-input').value = '';
+        }
+      }
+
+      document.getElementById('pdf-pick-btn').addEventListener('click', function () {
+        document.getElementById('pdf-file-input').click();
+      });
+      document.getElementById('pdf-file-input').addEventListener('change', function () {
+        if (this.files && this.files.length) handlePdfFiles(this.files);
+      });
+
+      const dropZone = document.getElementById('pdf-drop-zone');
+      dropZone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+      dropZone.addEventListener('dragleave', function () {
+        dropZone.classList.remove('dragover');
+      });
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files) handlePdfFiles(e.dataTransfer.files);
+      });
+
+      /* ---------- CSV & Paste Parser ---------- */
+      function splitDelimitedLine(line, delim) {
+        if (delim === '\t') return line.split('\t').map(function (s) { return s.trim(); });
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function parseDelimitedText(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        if (lines.length === 0) return [];
+        const delim = lines[0].indexOf('\t') !== -1 ? '\t' : ',';
+        const rows = lines.map(function (l) { return splitDelimitedLine(l, delim); });
+
+        // Detect header row
+        const firstLower = rows[0].map(function (c) { return c.toLowerCase(); });
+        const hasHeader = firstLower.some(function (c) {
+          return c.indexOf('roll') !== -1 || c.indexOf('name') !== -1 || c.indexOf('reg') !== -1;
+        });
+
+        let idxRoll = 0, idxReg = 1, idxName = 2, idxSeat = 3, idxType = -1, idxDate = -1, idxShift = -1, idxStatus = -1;
+        let start = 0;
+
+        if (hasHeader) {
+          start = 1;
+          idxRoll = firstLower.findIndex(function (c) { return c.indexOf('roll') !== -1; });
+          idxReg = firstLower.findIndex(function (c) { return c.indexOf('reg') !== -1 || c.indexOf('enrol') !== -1; });
+          idxName = firstLower.findIndex(function (c) { return c.indexOf('name') !== -1 || c.indexOf('student') !== -1 || c.indexOf('candidate') !== -1; });
+          idxSeat = firstLower.findIndex(function (c) { return c.indexOf('seat') !== -1; });
+          idxType = firstLower.findIndex(function (c) { return c.indexOf('type') !== -1; });
+          idxDate = firstLower.findIndex(function (c) { return c.indexOf('date') !== -1; });
+          idxShift = firstLower.findIndex(function (c) { return c.indexOf('shift') !== -1; });
+          idxStatus = firstLower.findIndex(function (c) { return c.indexOf('status') !== -1 || c.indexOf('attend') !== -1; });
+        }
+
+        const defType = document.getElementById('meta-cand-type').value || 'Regular';
+        const defDate = document.getElementById('meta-exam-date').value || '';
+        const defShift = document.getElementById('meta-shift').value || 'Morning';
+
+        const parsed = [];
+        for (let i = start; i < rows.length; i++) {
+          const cols = rows[i];
+          const roll = idxRoll >= 0 ? String(cols[idxRoll] || '').trim() : '';
+          const reg = idxReg >= 0 ? String(cols[idxReg] || '').trim() : '';
+          const name = idxName >= 0 ? String(cols[idxName] || '').trim() : '';
+          if (!roll && !name) continue;
+          parsed.push({
+            Roll_No: roll,
+            Reg_No: reg,
+            Student_Name: name,
+            Seat_No: idxSeat >= 0 ? String(cols[idxSeat] || '').trim() : '',
+            Candidate_Type: (idxType >= 0 && cols[idxType]) ? cols[idxType].trim() : defType,
+            Exam_Date: (idxDate >= 0 && cols[idxDate]) ? (normalizeIsoDate(cols[idxDate]) || cols[idxDate].trim()) : defDate,
+            Shift: (idxShift >= 0 && cols[idxShift]) ? cols[idxShift].trim() : defShift,
+            Attendance_Status: (idxStatus >= 0 && /absent/i.test(cols[idxStatus] || '')) ? 'Absent' : 'Present'
+          });
+        }
+        return parsed;
+      }
+
+      document.getElementById('csv-pick-btn').addEventListener('click', function () {
+        document.getElementById('csv-file-input').click();
+      });
+      document.getElementById('csv-file-input').addEventListener('change', async function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = parseDelimitedText(text);
+          if (parsed.length === 0) {
+            showAlert('global-alert', 'error', 'No rows found in CSV file.');
+          } else {
+            stagedRows = stagedRows.concat(parsed);
+            renderStagingTable();
+            showAlert('global-alert', 'success', 'Loaded ' + parsed.length + ' row(s) from ' + file.name + '.');
+          }
+        } catch (err) {
+          showAlert('global-alert', 'error', 'Could not read CSV file.');
+        } finally {
+          this.value = '';
+        }
+      });
+
+      document.getElementById('parse-paste-btn').addEventListener('click', function () {
+        const raw = document.getElementById('paste-textarea').value;
+        const parsed = parseDelimitedText(raw);
+        if (parsed.length === 0) {
+          showAlert('global-alert', 'error', 'No valid rows detected in the pasted text.');
+          return;
+        }
+        stagedRows = stagedRows.concat(parsed);
+        renderStagingTable();
+        showAlert('global-alert', 'success', 'Added ' + parsed.length + ' pasted row(s) to staging table.');
+      });
+      document.getElementById('clear-paste-btn').addEventListener('click', function () {
+        document.getElementById('paste-textarea').value = '';
+      });
+
+      /* ---------- Staging Table & Actions ---------- */
+      function renderStagingTable() {
+        const tbody = document.getElementById('staging-tbody');
+        const saveBtn = document.getElementById('save-staging-btn');
+        const hint = document.getElementById('staging-summary-hint');
+
+        if (stagedRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Staged student rows will appear here for review and inline editing.</td></tr>';
+          saveBtn.disabled = true;
+          hint.textContent = 'No rows staged yet. Load a PDF/CSV above or add rows manually.';
+          return;
+        }
+
+        // Count duplicate Roll Nos
+        const rollCounts = {};
+        stagedRows.forEach(function (r) {
+          const k = String(r.Roll_No || '').trim().toUpperCase();
+          if (k) rollCounts[k] = (rollCounts[k] || 0) + 1;
+        });
+        let dupCount = 0;
+
+        tbody.innerHTML = stagedRows.map(function (r, idx) {
+          const rk = String(r.Roll_No || '').trim().toUpperCase();
+          const isDup = rk && rollCounts[rk] > 1;
+          if (isDup) dupCount++;
+          return (
+            '<tr data-stage-idx="' + idx + '" class="' + (isDup ? 'dup-row' : '') + '">' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td><input type="text" class="cell-input" data-f="Roll_No" value="' + esc(r.Roll_No) + '"></td>' +
+              '<td><input type="text" class="cell-input" data-f="Reg_No" value="' + esc(r.Reg_No) + '"></td>' +
+              '<td><input type="text" class="cell-input wide" data-f="Student_Name" value="' + esc(r.Student_Name) + '"></td>' +
+              '<td><input type="text" class="cell-input narrow" data-f="Seat_No" value="' + esc(r.Seat_No) + '"></td>' +
+              '<td>' +
+                '<select class="cell-input" data-f="Candidate_Type">' +
+                  ['Regular', 'Arrear', 'Lateral', 'Backlog'].map(function (t) {
+                    return '<option value="' + t + '"' + (r.Candidate_Type === t ? ' selected' : '') + '>' + t + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</td>' +
+              '<td><input type="date" class="cell-input" data-f="Exam_Date" value="' + esc(r.Exam_Date) + '"></td>' +
+              '<td>' +
+                '<select class="cell-input" data-f="Shift">' +
+                  ['Morning', 'Afternoon', ''].map(function (s) {
+                    return '<option value="' + s + '"' + (r.Shift === s ? ' selected' : '') + '>' + (s || '—') + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</td>' +
+              '<td>' +
+                '<select class="cell-input" data-f="Attendance_Status">' +
+                  '<option value="Present"' + (r.Attendance_Status !== 'Absent' ? ' selected' : '') + '>Present</option>' +
+                  '<option value="Absent"' + (r.Attendance_Status === 'Absent' ? ' selected' : '') + '>Absent</option>' +
+                '</select>' +
+              '</td>' +
+              '<td><button type="button" class="btn btn-sm btn-danger" data-stage-del="' + idx + '" title="Remove row">&times;</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        saveBtn.disabled = false;
+        hint.textContent = stagedRows.length + ' row(s) staged' +
+          (dupCount > 0 ? ' · Warning: ' + dupCount + ' duplicate Roll No row(s) highlighted in amber.' : ' · Ready to save.');
+      }
+
+      document.getElementById('staging-tbody').addEventListener('input', function (e) {
+        const el = e.target;
+        const tr = el.closest('tr[data-stage-idx]');
+        if (!tr) return;
+        const idx = parseInt(tr.getAttribute('data-stage-idx'), 10);
+        const field = el.getAttribute('data-f');
+        if (stagedRows[idx] && field) {
+          stagedRows[idx][field] = el.value;
+        }
+      });
+
+      document.getElementById('staging-tbody').addEventListener('change', function (e) {
+        const el = e.target;
+        const tr = el.closest('tr[data-stage-idx]');
+        if (!tr) return;
+        const idx = parseInt(tr.getAttribute('data-stage-idx'), 10);
+        const field = el.getAttribute('data-f');
+        if (stagedRows[idx] && field) {
+          stagedRows[idx][field] = el.value;
+          if (field === 'Roll_No') renderStagingTable();
+        }
+      });
+
+      document.getElementById('staging-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-stage-del]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-stage-del'), 10);
+        stagedRows.splice(idx, 1);
+        renderStagingTable();
+      });
+
+      document.getElementById('stage-add-row-btn').addEventListener('click', function () {
+        stagedRows.push({
+          Roll_No: '',
+          Reg_No: '',
+          Student_Name: '',
+          Seat_No: '',
+          Candidate_Type: document.getElementById('meta-cand-type').value || 'Regular',
+          Exam_Date: document.getElementById('meta-exam-date').value || '',
+          Shift: document.getElementById('meta-shift').value || 'Morning',
+          Attendance_Status: 'Present'
+        });
+        renderStagingTable();
+      });
+
+      document.getElementById('apply-meta-all-btn').addEventListener('click', function () {
+        if (stagedRows.length === 0) return;
+        const cType = document.getElementById('meta-cand-type').value || 'Regular';
+        const eDate = document.getElementById('meta-exam-date').value || '';
+        const shift = document.getElementById('meta-shift').value || '';
+        stagedRows.forEach(function (r) {
+          r.Candidate_Type = cType;
+          r.Exam_Date = eDate;
+          r.Shift = shift;
+        });
+        renderStagingTable();
+        showAlert('global-alert', 'info', 'Applied Candidate Type, Exam Date, and Shift to all ' + stagedRows.length + ' staged row(s).');
+      });
+
+      document.getElementById('stage-dedupe-btn').addEventListener('click', function () {
+        const seen = {};
+        const before = stagedRows.length;
+        stagedRows = stagedRows.filter(function (r) {
+          const k = String(r.Roll_No || '').trim().toUpperCase();
+          if (!k) return true;
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        });
+        renderStagingTable();
+        showAlert('global-alert', 'info', 'Removed ' + (before - stagedRows.length) + ' duplicate Roll No row(s).');
+      });
+
+      document.getElementById('stage-sort-btn').addEventListener('click', function () {
+        stagedRows.sort(function (a, b) {
+          return String(a.Roll_No || '').localeCompare(String(b.Roll_No || ''), undefined, { numeric: true });
+        });
+        renderStagingTable();
+      });
+
+      document.getElementById('stage-clear-btn').addEventListener('click', function () {
+        if (stagedRows.length > 0 && !window.confirm('Clear all staged rows? (Saved Google Sheet data is not affected.)')) return;
+        stagedRows = [];
+        renderStagingTable();
+      });
+
+      document.querySelectorAll('input[name="save-mode"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          document.getElementById('scope-type-wrap').style.display =
+            this.value === 'replacescope' ? 'inline-flex' : 'none';
+        });
+      });
+
+      /* ---------- Save Staged Rows to Google Sheet ---------- */
+      document.getElementById('save-staging-btn').addEventListener('click', async function () {
+        showAlert('global-alert', '', '');
+
+        const sessionVal = String(document.getElementById('meta-session').value || '').trim();
+        const paperCode = String(document.getElementById('meta-paper-code').value || '').trim().toUpperCase();
+        const paperName = String(document.getElementById('meta-paper-name').value || '').trim();
+        const paperType = document.getElementById('meta-paper-type').value || 'Major';
+        const dept = getMetaDepartment();
+        const semester = document.getElementById('meta-semester').value;
+
+        if (!sessionVal || !paperCode || !dept || !semester) {
+          showAlert('global-alert', 'error', 'Please fill Session, Paper Code, Department, and Semester in Step B before saving.');
+          return;
+        }
+        if (stagedRows.length === 0) {
+          showAlert('global-alert', 'error', 'No rows to save.');
+          return;
+        }
+
+        const cleanRows = [];
+        for (let i = 0; i < stagedRows.length; i++) {
+          const r = stagedRows[i];
+          const roll = String(r.Roll_No || '').trim();
+          const name = String(r.Student_Name || '').trim();
+          if (!roll || !name) {
+            showAlert('global-alert', 'error', 'Row #' + (i + 1) + ' is missing Roll No or Student Name.');
+            return;
+          }
+          cleanRows.push({
+            Session: sessionVal,
+            Semester: semester,
+            Department: dept,
+            Paper_Code: paperCode,
+            Roll_No: roll,
+            Reg_No: String(r.Reg_No || '').trim(),
+            Student_Name: name,
+            Seat_No: String(r.Seat_No || '').trim(),
+            Candidate_Type: String(r.Candidate_Type || 'Regular').trim(),
+            Exam_Date: String(r.Exam_Date || '').trim(),
+            Shift: String(r.Shift || '').trim(),
+            Attendance_Status: r.Attendance_Status === 'Absent' ? 'Absent' : 'Present'
+          });
+        }
+
+        const saveMode = document.querySelector('input[name="save-mode"]:checked').value;
+        const includeTypeInScope = document.getElementById('scope-include-candtype').checked;
+        const registerNewPaper = document.getElementById('meta-register-paper').checked;
+
+        if (saveMode === 'replacescope') {
+          const typeSet = Array.from(new Set(cleanRows.map(function (r) { return r.Candidate_Type; })));
+          if (includeTypeInScope && typeSet.length > 1) {
+            showAlert('global-alert', 'error', 'Staged rows contain multiple Candidate Types (' + typeSet.join(', ') + '). Uncheck "narrow replacement scope by Candidate Type" or keep one type per batch.');
+            return;
+          }
+        }
+
+        const btn = document.getElementById('save-staging-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving ' + cleanRows.length + ' row(s)...';
+
+        try {
+          let resultMsg = '';
+          if (saveMode === 'replacescope') {
+            const scope = { Session: sessionVal, Paper_Code: paperCode };
+            if (includeTypeInScope) scope.Candidate_Type = cleanRows[0].Candidate_Type;
+            const res = await OfficeSuite.apiCall('replacescope', {
+              tab: 'Student_Attendance',
+              scope: scope,
+              rows: cleanRows
+            });
+            resultMsg = 'Saved ' + res.insertedCount + ' row(s) for ' + paperCode + ' (replaced ' + res.removedCount + ' prior row(s)).';
+          } else {
+            const res = await OfficeSuite.apiCall('append', {
+              tab: 'Student_Attendance',
+              rows: cleanRows
+            });
+            resultMsg = 'Appended ' + res.insertedCount + ' row(s) for ' + paperCode + '.';
+          }
+
+          // Optional auto-registration in Master_Papers if new
+          if (registerNewPaper && !matchMasterPaperByCode(paperCode)) {
+            await OfficeSuite.apiCall('append', {
+              tab: 'Master_Papers',
+              data: {
+                Paper_Code: paperCode,
+                Paper_Name: paperName || paperCode,
+                Department: dept,
+                Semester: semester,
+                Paper_Type: paperType,
+                Full_Marks: '',
+                Theory_Marks: '',
+                Practical_Marks: '',
+                Internal_Marks: ''
+              }
+            });
+            resultMsg += ' Also added ' + paperCode + ' to Master_Papers.';
+            await loadMasterPapers();
+          }
+
+          stagedRows = [];
+          renderStagingTable();
+          savedLoaded = false;
+          showAlert('global-alert', 'success', resultMsg);
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not save attendance data.');
+        } finally {
+          btn.disabled = stagedRows.length === 0;
+          btn.textContent = 'Save to Google Sheet';
+        }
+      });
+
+      /* =====================================================
+         TAB 2: MANAGE SAVED ATTENDANCE
+         ===================================================== */
+
+      function fillFilterDropdown(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        const prev = sel.value;
+        const unique = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          unique.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (unique.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      async function loadSavedAttendance() {
+        const tbody = document.getElementById('saved-tbody');
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Loading saved attendance records...</td></tr>';
+        selectedSavedIds.clear();
+        updateSelectedBtn();
+
+        try {
+          const res = await OfficeSuite.apiCall('read', { tab: 'Student_Attendance' });
+          savedRows = res.rows || [];
+          savedLoaded = true;
+
+          fillFilterDropdown('saved-filter-session', 'All Sessions', savedRows.map(function (r) { return r.Session; }));
+          fillFilterDropdown('saved-filter-dept', 'All Departments', savedRows.map(function (r) { return r.Department; }));
+          fillFilterDropdown('saved-filter-sem', 'All Semesters', savedRows.map(function (r) { return r.Semester; }));
+          fillFilterDropdown('saved-filter-paper', 'All Paper Codes', savedRows.map(function (r) { return r.Paper_Code; }));
+
+          renderSavedTable();
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="10" class="empty-state">' + esc(err.message || 'Failed to load attendance.') + '</td></tr>';
+        }
+      }
+
+      function getFilteredSavedRows() {
+        const q = String(document.getElementById('saved-search').value || '').trim().toLowerCase();
+        const fSes = document.getElementById('saved-filter-session').value;
+        const fDept = document.getElementById('saved-filter-dept').value;
+        const fSem = document.getElementById('saved-filter-sem').value;
+        const fPaper = document.getElementById('saved-filter-paper').value;
+        const fType = document.getElementById('saved-filter-type').value;
+        const fStat = document.getElementById('saved-filter-status').value;
+
+        return savedRows.filter(function (r) {
+          if (fSes && r.Session !== fSes) return false;
+          if (fDept && r.Department !== fDept) return false;
+          if (fSem && r.Semester !== fSem) return false;
+          if (fPaper && r.Paper_Code !== fPaper) return false;
+          if (fType && r.Candidate_Type !== fType) return false;
+          if (fStat && r.Attendance_Status !== fStat) return false;
+          if (q) {
+            const hay = [r.Roll_No, r.Reg_No, r.Student_Name, r.Seat_No, r.Paper_Code, r.Department, r.Session]
+              .join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateSelectedBtn() {
+        const btn = document.getElementById('saved-delete-selected-btn');
+        btn.textContent = 'Delete Selected (' + selectedSavedIds.size + ')';
+        btn.disabled = selectedSavedIds.size === 0;
+      }
+
+      function renderSavedTable() {
+        const filtered = getFilteredSavedRows();
+        const tbody = document.getElementById('saved-tbody');
+
+        // Stats strip
+        const uniquePapers = new Set(filtered.map(function (r) { return r.Paper_Code; }).filter(Boolean)).size;
+        const presentCnt = filtered.filter(function (r) { return r.Attendance_Status !== 'Absent'; }).length;
+        const absentCnt = filtered.length - presentCnt;
+        const arrearCnt = filtered.filter(function (r) { return r.Candidate_Type && r.Candidate_Type !== 'Regular'; }).length;
+
+        document.getElementById('saved-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Matching Rows</div><div class="mini-stat-val">' + filtered.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Papers</div><div class="mini-stat-val">' + uniquePapers + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Present / Absent</div><div class="mini-stat-val">' + presentCnt + ' / ' + absentCnt + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Arrear / Lateral</div><div class="mini-stat-val">' + arrearCnt + '</div></div>';
+
+        document.getElementById('saved-count-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + savedRows.length + ' total record(s).';
+
+        document.getElementById('saved-select-all').checked = false;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" class="empty-state">No matching attendance records found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (r) {
+          const isAbsent = r.Attendance_Status === 'Absent';
+          const checked = selectedSavedIds.has(r.Record_ID) ? ' checked' : '';
+          return (
+            '<tr>' +
+              '<td><input type="checkbox" class="saved-row-cb" value="' + esc(r.Record_ID) + '"' + checked + '></td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(r.Paper_Code) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(r.Department) + (r.Semester ? ' · ' + esc(r.Semester) : '') + '</div>' +
+              '</td>' +
+              '<td style="font-weight:600;white-space:nowrap;">' + esc(r.Roll_No) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(r.Reg_No || '—') + '</td>' +
+              '<td>' + esc(r.Student_Name) + '</td>' +
+              '<td>' + esc(r.Seat_No || '—') + '</td>' +
+              '<td><span class="chip">' + esc(r.Candidate_Type || 'Regular') + '</span></td>' +
+              '<td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">' +
+                esc(r.Exam_Date || '—') + (r.Shift ? '<br>' + esc(r.Shift) : '') +
+              '</td>' +
+              '<td>' +
+                '<button type="button" class="badge ' + (isAbsent ? 'badge-red' : 'badge-green') + '" style="border:none;cursor:pointer;" data-saved-act="toggle" data-id="' + esc(r.Record_ID) + '" title="Click to toggle Present/Absent">' +
+                  esc(isAbsent ? 'Absent' : 'Present') +
+                '</button>' +
+              '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-saved-act="edit" data-id="' + esc(r.Record_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-saved-act="delete" data-id="' + esc(r.Record_ID) + '">Del</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['saved-search', 'saved-filter-session', 'saved-filter-dept', 'saved-filter-sem', 'saved-filter-paper', 'saved-filter-type', 'saved-filter-status']
+        .forEach(function (id) {
+          const ev = id === 'saved-search' ? 'input' : 'change';
+          document.getElementById(id).addEventListener(ev, renderSavedTable);
+        });
+
+      document.getElementById('saved-refresh-btn').addEventListener('click', loadSavedAttendance);
+
+      document.getElementById('saved-select-all').addEventListener('change', function () {
+        const isChecked = this.checked;
+        document.querySelectorAll('.saved-row-cb').forEach(function (cb) {
+          cb.checked = isChecked;
+          if (isChecked) selectedSavedIds.add(cb.value);
+          else selectedSavedIds.delete(cb.value);
+        });
+        updateSelectedBtn();
+      });
+
+      document.getElementById('saved-tbody').addEventListener('change', function (e) {
+        if (!e.target.classList.contains('saved-row-cb')) return;
+        if (e.target.checked) selectedSavedIds.add(e.target.value);
+        else selectedSavedIds.delete(e.target.value);
+        updateSelectedBtn();
+      });
+
+      document.getElementById('saved-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-saved-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-saved-act');
+        const id = btn.getAttribute('data-id');
+        const row = savedRows.find(function (r) { return r.Record_ID === id; });
+        if (!row) return;
+
+        if (act === 'edit') {
+          openAttModal(row);
+        } else if (act === 'toggle') {
+          const nextStatus = row.Attendance_Status === 'Absent' ? 'Present' : 'Absent';
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Student_Attendance',
+              matchKey: 'Record_ID',
+              matchValue: id,
+              data: { Attendance_Status: nextStatus }
+            });
+            row.Attendance_Status = nextStatus;
+            renderSavedTable();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not toggle status.');
+            btn.disabled = false;
+          }
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete attendance row for ' + row.Student_Name + ' (' + row.Roll_No + ')?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', {
+              tab: 'Student_Attendance',
+              matchKey: 'Record_ID',
+              matchValue: id
+            });
+            selectedSavedIds.delete(id);
+            savedRows = savedRows.filter(function (r) { return r.Record_ID !== id; });
+            updateSelectedBtn();
+            renderSavedTable();
+            showAlert('global-alert', 'success', 'Deleted record for ' + row.Roll_No + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      document.getElementById('saved-delete-selected-btn').addEventListener('click', async function () {
+        const ids = Array.from(selectedSavedIds);
+        if (ids.length === 0) return;
+        if (!window.confirm('Permanently delete ' + ids.length + ' selected attendance record(s)?')) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+        try {
+          await OfficeSuite.apiCall('deletemany', {
+            tab: 'Student_Attendance',
+            matchKey: 'Record_ID',
+            matchValues: ids
+          });
+          showAlert('global-alert', 'success', 'Deleted ' + ids.length + ' attendance record(s).');
+          await loadSavedAttendance();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Bulk delete failed.');
+          updateSelectedBtn();
+        }
+      });
+
+      document.getElementById('saved-export-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredSavedRows();
+        if (rows.length === 0) {
+          showAlert('global-alert', 'info', 'No rows to export.');
+          return;
+        }
+        const cols = ['Session', 'Semester', 'Department', 'Paper_Code', 'Roll_No', 'Reg_No', 'Student_Name', 'Seat_No', 'Candidate_Type', 'Exam_Date', 'Shift', 'Attendance_Status'];
+        const csvLines = [cols.join(',')].concat(rows.map(function (r) {
+          return cols.map(function (c) {
+            const v = String(r[c] === undefined || r[c] === null ? '' : r[c]).replace(/"/g, '""');
+            return '"' + v + '"';
+          }).join(',');
+        }));
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Attendance_Export.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      /* ---------- Single Attendance Add/Edit Modal ---------- */
+      function openAttModal(existing) {
+        editingAttId = existing ? existing.Record_ID : null;
+        showAlert('att-modal-alert', '', '');
+        document.getElementById('att-modal-title').textContent = existing ? 'Edit Student Attendance' : 'Add Single Student Attendance';
+        document.getElementById('m-session').value = existing ? existing.Session : (document.getElementById('saved-filter-session').value || serverCfg.CURRENT_SESSION || '');
+        document.getElementById('m-paper').value = existing ? existing.Paper_Code : (document.getElementById('saved-filter-paper').value || '');
+        document.getElementById('m-dept').value = existing ? existing.Department : (document.getElementById('saved-filter-dept').value || '');
+        document.getElementById('m-sem').value = existing ? (existing.Semester || '1st Semester') : (document.getElementById('saved-filter-sem').value || '1st Semester');
+        document.getElementById('m-roll').value = existing ? existing.Roll_No : '';
+        document.getElementById('m-reg').value = existing ? existing.Reg_No : '';
+        document.getElementById('m-name').value = existing ? existing.Student_Name : '';
+        document.getElementById('m-seat').value = existing ? existing.Seat_No : '';
+        document.getElementById('m-type').value = existing ? (existing.Candidate_Type || 'Regular') : 'Regular';
+        document.getElementById('m-date').value = existing ? (normalizeIsoDate(existing.Exam_Date) || existing.Exam_Date || '') : '';
+        document.getElementById('m-shift').value = existing ? (existing.Shift || '') : 'Morning';
+        document.getElementById('m-status').value = existing ? (existing.Attendance_Status || 'Present') : 'Present';
+        document.getElementById('att-modal').classList.add('open');
+      }
+
+      document.getElementById('saved-add-one-btn').addEventListener('click', function () { openAttModal(null); });
+      document.getElementById('att-modal-cancel').addEventListener('click', function () {
+        document.getElementById('att-modal').classList.remove('open');
+      });
+      document.getElementById('att-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('att-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('att-modal-alert', '', '');
+        const payloadData = {
+          Session: String(document.getElementById('m-session').value || '').trim(),
+          Paper_Code: String(document.getElementById('m-paper').value || '').trim().toUpperCase(),
+          Department: String(document.getElementById('m-dept').value || '').trim(),
+          Semester: document.getElementById('m-sem').value,
+          Roll_No: String(document.getElementById('m-roll').value || '').trim(),
+          Reg_No: String(document.getElementById('m-reg').value || '').trim(),
+          Student_Name: String(document.getElementById('m-name').value || '').trim(),
+          Seat_No: String(document.getElementById('m-seat').value || '').trim(),
+          Candidate_Type: document.getElementById('m-type').value,
+          Exam_Date: document.getElementById('m-date').value,
+          Shift: document.getElementById('m-shift').value,
+          Attendance_Status: document.getElementById('m-status').value
+        };
+        const btn = document.getElementById('att-modal-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          if (editingAttId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Student_Attendance',
+              matchKey: 'Record_ID',
+              matchValue: editingAttId,
+              data: payloadData
+            });
+            showAlert('global-alert', 'success', 'Updated attendance record for ' + payloadData.Roll_No + '.');
+          } else {
+            await OfficeSuite.apiCall('append', {
+              tab: 'Student_Attendance',
+              data: payloadData
+            });
+            showAlert('global-alert', 'success', 'Added student ' + payloadData.Roll_No + '.');
+          }
+          document.getElementById('att-modal').classList.remove('open');
+          await loadSavedAttendance();
+        } catch (err) {
+          showAlert('att-modal-alert', 'error', err.message || 'Could not save record.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Record';
+        }
+      });
+
+      /* =====================================================
+         TAB 3: MASTER PAPERS CATALOG
+         ===================================================== */
+
+      function renderPapersTable() {
+        fillFilterDropdown('papers-filter-dept', 'All Departments', masterPapers.map(function (p) { return p.Department; }));
+        fillFilterDropdown('papers-filter-sem', 'All Semesters', masterPapers.map(function (p) { return p.Semester; }));
+
+        const q = String(document.getElementById('papers-search').value || '').trim().toLowerCase();
+        const fDept = document.getElementById('papers-filter-dept').value;
+        const fSem = document.getElementById('papers-filter-sem').value;
+
+        const filtered = masterPapers.filter(function (p) {
+          if (fDept && p.Department !== fDept) return false;
+          if (fSem && p.Semester !== fSem) return false;
+          if (q) {
+            const hay = [p.Paper_Code, p.Paper_Name, p.Department, p.Semester, p.Paper_Type].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('papers-count-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + masterPapers.length + ' master paper(s).';
+
+        const tbody = document.getElementById('papers-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No papers in Master_Papers yet. Click "+ Add Paper" or import attendance with auto-register enabled.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (p) {
+          const marks = [p.Full_Marks || '—', p.Theory_Marks || '—', p.Practical_Marks || '—', p.Internal_Marks || '—'].join(' / ');
+          return (
+            '<tr>' +
+              '<td style="font-weight:700;white-space:nowrap;">' + esc(p.Paper_Code) + '</td>' +
+              '<td>' + esc(p.Paper_Name) + '</td>' +
+              '<td>' + esc(p.Department) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(p.Semester) + '</td>' +
+              '<td><span class="chip">' + esc(p.Paper_Type || '—') + '</span></td>' +
+              '<td style="white-space:nowrap;font-size:0.8rem;">' + esc(marks) + '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-paper-act="edit" data-code="' + esc(p.Paper_Code) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-paper-act="delete" data-code="' + esc(p.Paper_Code) + '">Delete</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('papers-search').addEventListener('input', renderPapersTable);
+      document.getElementById('papers-filter-dept').addEventListener('change', renderPapersTable);
+      document.getElementById('papers-filter-sem').addEventListener('change', renderPapersTable);
+      document.getElementById('papers-refresh-btn').addEventListener('click', loadMasterPapers);
+
+      function openPaperModal(existing) {
+        editingPaperCode = existing ? existing.Paper_Code : null;
+        showAlert('paper-modal-alert', '', '');
+        document.getElementById('paper-modal-title').textContent = existing ? 'Edit Paper: ' + existing.Paper_Code : 'Add Master Paper';
+        document.getElementById('p-code').value = existing ? existing.Paper_Code : '';
+        document.getElementById('p-name').value = existing ? existing.Paper_Name : '';
+        document.getElementById('p-dept').value = existing ? existing.Department : '';
+        document.getElementById('p-sem').value = existing ? (existing.Semester || '1st Semester') : '1st Semester';
+        document.getElementById('p-type').value = existing ? (existing.Paper_Type || 'Major') : 'Major';
+        document.getElementById('p-full').value = existing ? existing.Full_Marks : '';
+        document.getElementById('p-th').value = existing ? existing.Theory_Marks : '';
+        document.getElementById('p-pr').value = existing ? existing.Practical_Marks : '';
+        document.getElementById('p-int').value = existing ? existing.Internal_Marks : '';
+        document.getElementById('paper-modal').classList.add('open');
+      }
+
+      document.getElementById('papers-add-btn').addEventListener('click', function () { openPaperModal(null); });
+      document.getElementById('paper-modal-cancel').addEventListener('click', function () {
+        document.getElementById('paper-modal').classList.remove('open');
+      });
+      document.getElementById('paper-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('papers-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-paper-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-paper-act');
+        const code = btn.getAttribute('data-code');
+        const paper = masterPapers.find(function (p) { return p.Paper_Code === code; });
+        if (!paper) return;
+
+        if (act === 'edit') {
+          openPaperModal(paper);
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete paper "' + paper.Paper_Code + ' - ' + paper.Paper_Name + '" from Master_Papers?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', {
+              tab: 'Master_Papers',
+              matchKey: 'Paper_Code',
+              matchValue: code
+            });
+            showAlert('global-alert', 'success', 'Deleted paper ' + code + '.');
+            await loadMasterPapers();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      document.getElementById('paper-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('paper-modal-alert', '', '');
+        const pData = {
+          Paper_Code: String(document.getElementById('p-code').value || '').trim().toUpperCase(),
+          Paper_Name: String(document.getElementById('p-name').value || '').trim(),
+          Department: String(document.getElementById('p-dept').value || '').trim(),
+          Semester: document.getElementById('p-sem').value,
+          Paper_Type: document.getElementById('p-type').value,
+          Full_Marks: String(document.getElementById('p-full').value || '').trim(),
+          Theory_Marks: String(document.getElementById('p-th').value || '').trim(),
+          Practical_Marks: String(document.getElementById('p-pr').value || '').trim(),
+          Internal_Marks: String(document.getElementById('p-int').value || '').trim()
+        };
+
+        if (!editingPaperCode && matchMasterPaperByCode(pData.Paper_Code)) {
+          showAlert('paper-modal-alert', 'error', 'Paper Code "' + pData.Paper_Code + '" already exists. Edit it instead.');
+          return;
+        }
+
+        const btn = document.getElementById('paper-modal-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          if (editingPaperCode) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Master_Papers',
+              matchKey: 'Paper_Code',
+              matchValue: editingPaperCode,
+              data: pData
+            });
+            showAlert('global-alert', 'success', 'Updated paper ' + pData.Paper_Code + '.');
+          } else {
+            await OfficeSuite.apiCall('append', {
+              tab: 'Master_Papers',
+              data: pData
+            });
+            showAlert('global-alert', 'success', 'Added paper ' + pData.Paper_Code + ' to Master_Papers.');
+          }
+          document.getElementById('paper-modal').classList.remove('open');
+          await loadMasterPapers();
+        } catch (err) {
+          showAlert('paper-modal-alert', 'error', err.message || 'Could not save paper.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Paper';
+        }
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      document.getElementById('meta-session').value = serverCfg.CURRENT_SESSION || '';
+      populateDeptSelect('meta-dept-select', 'meta-dept-custom', 'ALL');
+      loadMasterPapers();
+    })();
+  </script>
+</body>
+</html>
