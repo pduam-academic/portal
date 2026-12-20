@@ -114,6 +114,14 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
+  id: 'faculty',
+  title: 'Faculty Directory',
+  subtitle: 'Manage 40 teaching staff, invigilation pool & DOB login resets',
+  href: 'tools/admin-faculty.html',
+  icon: 'users',
+  adminOnly: true
+},
+    {
       id: 'public-uploads',
       title: 'Public Documents',
       subtitle: 'Upload & manage Downloads, Notices, Curriculum & Class Routines',
