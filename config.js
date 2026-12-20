@@ -158,7 +158,8 @@ window.APP_CONFIG = {
       subtitle: 'Sessional, practical, common paper foils & compact practical attendance (PDF)',
       href: 'marks-foil.html',
       icon: 'file',
-      permission: 'DOWNLOAD_FOIL'
+      permission: 'DOWNLOAD_FOIL',
+      status: 'Ready'
     },
     {
       id: 'top-sheet',
