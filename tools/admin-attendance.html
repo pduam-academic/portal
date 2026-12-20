@@ -1023,6 +1023,36 @@
         return candidates[0] || 'ALL';
       }
 
+      function cleanEnglishPaperName(raw) {
+        let s = String(raw || '')
+          .replace(/[\u2013\u2014]/g, '-')
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/\u00A0/g, ' ');
+        // Strip non-ASCII characters (Assamese/Bengali/Devanagari/broken font glyphs)
+        s = s.replace(/[^\x20-\x7E]+/g, ' ');
+        // Remove empty brackets left behind after stripping Assamese text inside () / [] / {}
+        for (let i = 0; i < 3; i++) {
+          s = s.replace(/\(\s*[-\/:;,.|]*\s*\)/g, ' ');
+          s = s.replace(/\[\s*[-\/:;,.|]*\s*\]/g, ' ');
+          s = s.replace(/\{\s*[-\/:;,.|]*\s*\}/g, ' ');
+        }
+        s = s.replace(/\s+/g, ' ').trim();
+        s = s.replace(/^[\s\-\/:;,|.]+/, '').replace(/[\s\-\/:;,|.]+$/, '');
+        // Unwrap single outer parentheses if the entire remaining English title was in parens
+        if (s.startsWith('(') && s.endsWith(')') && (s.match(/\(/g) || []).length === 1 && (s.match(/\)/g) || []).length === 1) {
+          s = s.slice(1, -1).trim();
+        }
+        // Clean stray duplicate separators or colon directly before '('
+        s = s.replace(/\s*([\/:|])\s*(?=[\/:|]|$)/g, ' ');
+        s = s.replace(/\s*:\s*(?=\()/g, ' ');
+        s = s.replace(/\s+/g, ' ').trim();
+        s = s.replace(/^[\s\-\/:;,|.]+/, '').replace(/[\s\-\/:;,|.]+$/, '');
+        // If no English letters remain (pure Assamese/Indic title), leave blank so admin can type it once
+        if (!/[A-Za-z]/.test(s)) return '';
+        return s;
+      }
+
       function detectPaperType(code) {
         const c = String(code || '').trim().toUpperCase();
         if (/MJ$/.test(c)) return 'Major';
@@ -1285,7 +1315,7 @@
           const subjMatch = raw.match(/Subject\s*:\s*([A-Z0-9\/_-]{4,20})\s*:\s*([\s\S]*?)(?=Date\s+of\s+Examination|Exam\s+Type\s*:|Semester\s*:|S\.?\s*No\.?)/i);
           if (subjMatch) {
             const code = subjMatch[1].trim().toUpperCase();
-            const rawPaperName = subjMatch[2].replace(/\s+/g, ' ').trim();
+            const rawPaperName = cleanEnglishPaperName(subjMatch[2]);
 
             const examMatch = raw.match(/Name\s+Of\s+Examination\s*:\s*([^\n\r]+)/i);
             const semMatch = raw.match(/Semester\s*:\s*([^\n\r]+)/i);
@@ -1303,9 +1333,10 @@
 
             if (!papersByCode[code]) {
               const existingMaster = matchMasterPaperByCode(code);
+              const masterCleanName = (existingMaster && existingMaster.Paper_Name) ? cleanEnglishPaperName(existingMaster.Paper_Name) : '';
               const pObj = {
                 code: code,
-                name: (existingMaster && existingMaster.Paper_Name) ? existingMaster.Paper_Name : rawPaperName,
+                name: masterCleanName || rawPaperName,
                 paperType: (existingMaster && existingMaster.Paper_Type) ? existingMaster.Paper_Type : detectPaperType(code),
                 department: inferDepartment(code, rawPaperName, detectedMeta.program || document.getElementById('batch-program').value),
                 selected: true
@@ -1560,9 +1591,10 @@
 
           if (!papersByCode[code]) {
             const existingMaster = matchMasterPaperByCode(code);
+            const masterCleanName = (existingMaster && existingMaster.Paper_Name) ? cleanEnglishPaperName(existingMaster.Paper_Name) : '';
             const pObj = {
               code: code,
-              name: (existingMaster && existingMaster.Paper_Name) ? existingMaster.Paper_Name : pName,
+              name: masterCleanName || cleanEnglishPaperName(pName),
               paperType: (existingMaster && existingMaster.Paper_Type) ? existingMaster.Paper_Type : detectPaperType(code),
               department: inferDepartment(code, pName, prog),
               selected: true
@@ -1669,11 +1701,14 @@
         });
 
         let unassignedCount = 0;
+        let missingNameCount = 0;
 
         tbody.innerHTML = stagedPapers.map(function (p, idx) {
           const c = countsMap[p.code] || { reg: 0, lat: 0, arr: 0, total: 0 };
           const isUnassigned = !p.department || p.department === 'ALL';
+          const isNameMissing = !String(p.name || '').trim();
           if (isUnassigned && p.selected) unassignedCount++;
+          if (isNameMissing && p.selected) missingNameCount++;
 
           const deptInList = depts.some(function (d) { return d === p.department; });
           const deptOpts = depts.map(function (d) {
@@ -1684,13 +1719,13 @@
             return '<option value="' + esc(t) + '"' + (p.paperType === t ? ' selected' : '') + '>' + esc(t) + '</option>';
           }).join('');
 
-          const rowCls = (activeFilterCode === p.code) ? 'active-paper-row' : (isUnassigned ? 'warn-row' : '');
+          const rowCls = (activeFilterCode === p.code) ? 'active-paper-row' : ((isUnassigned || isNameMissing) ? 'warn-row' : '');
 
           return (
             '<tr data-pidx="' + idx + '" class="' + rowCls + '">' +
               '<td><input type="checkbox" class="stage-paper-cb"' + (p.selected ? ' checked' : '') + '></td>' +
               '<td style="font-weight:700;white-space:nowrap;">' + esc(p.code) + '</td>' +
-              '<td><input type="text" class="cell-input wide" data-pf="name" value="' + esc(p.name) + '"></td>' +
+              '<td><input type="text" class="cell-input wide' + (isNameMissing ? ' dept-warn' : '') + '" data-pf="name" value="' + esc(p.name) + '" placeholder="Enter English paper name"></td>' +
               '<td><select class="cell-input" data-pf="paperType">' + typeOpts + '</select></td>' +
               '<td><select class="cell-input' + (isUnassigned ? ' dept-warn' : '') + '" data-pf="department">' + deptOpts + '</select></td>' +
               '<td style="white-space:nowrap;">' +
@@ -1702,9 +1737,16 @@
           );
         }).join('');
 
-        document.getElementById('papers-stage-hint').textContent = unassignedCount > 0
-          ? unassignedCount + ' paper(s) currently set to ALL (highlighted in yellow) — pick their responsible Department or keep ALL for college-wide visibility.'
-          : 'All selected papers have an assigned Department. Mappings will sync to Master_Papers on save.';
+        const hintParts = [];
+        if (missingNameCount > 0) {
+          hintParts.push(missingNameCount + ' paper(s) had non-English titles stripped — type their English Paper Name once (saved to Master_Papers for future imports)');
+        }
+        if (unassignedCount > 0) {
+          hintParts.push(unassignedCount + ' paper(s) currently set to ALL — pick their responsible Department or keep ALL for college-wide visibility');
+        }
+        document.getElementById('papers-stage-hint').textContent = hintParts.length > 0
+          ? hintParts.join(' · ') + '.'
+          : 'All selected papers have clean English names and assigned Departments. Mappings will sync to Master_Papers on save.';
       }
 
       function syncStagePaperFilterDropdown() {
@@ -1732,7 +1774,10 @@
         const field = e.target.getAttribute('data-pf');
         if (field) {
           stagedPapers[idx][field] = e.target.value;
-          if (field === 'department') renderStagedPapersTable();
+          if (field === 'department' || field === 'name') {
+            renderStagedPapersTable();
+            if (field === 'name') syncStagePaperFilterDropdown();
+          }
         }
       });
 
@@ -1929,6 +1974,16 @@
         const selectedPapers = stagedPapers.filter(function (p) { return p.selected; });
         if (selectedPapers.length === 0) {
           showAlert('global-alert', 'error', 'Tick at least one paper in Step B to save.');
+          return;
+        }
+
+        const unnamedPapers = selectedPapers.filter(function (p) { return !String(p.name || '').trim(); });
+        if (unnamedPapers.length > 0) {
+          showAlert(
+            'global-alert',
+            'error',
+            'Please enter an English Paper Name in Step B for: ' + unnamedPapers.map(function (p) { return p.code; }).join(', ') + '.'
+          );
           return;
         }
 
