@@ -154,12 +154,12 @@ window.APP_CONFIG = {
     },
     {
       id: 'marks-foil',
-      title: 'Marks Foils',
-      subtitle: 'Theory, practical, sessional, arrear & lateral foils (PDF)',
-      href: 'marks-foil.html',
+      title: 'Marks Foils & Practical Attendance',
+      subtitle: 'Sessional, practical, common paper foils & compact practical attendance (PDF)',
+      href: 'tools/marks-foil.html',
       icon: 'file',
       permission: 'DOWNLOAD_FOIL',
-      status: 'Upcoming'
+      status: 'Live'
     },
     {
       id: 'top-sheet',
