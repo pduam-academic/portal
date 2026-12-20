@@ -156,7 +156,7 @@ window.APP_CONFIG = {
       id: 'marks-foil',
       title: 'Marks Foils & Practical Attendance',
       subtitle: 'Sessional, practical, common paper foils & compact practical attendance (PDF)',
-      href: 'tools/marks-foil.html',
+      href: 'marks-foil.html',
       icon: 'file',
       permission: 'DOWNLOAD_FOIL'
     },
