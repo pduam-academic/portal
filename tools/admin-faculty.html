@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Directory &amp; Logins — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 140px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+    table.data-table tbody tr.inactive-row { opacity: 0.62; background: #f8fafc; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-purple {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    .badge-red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .toggle-pill {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .toggle-pill:hover { opacity: 0.85; }
+    .toggle-pill.yes { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .toggle-pill.no  { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+    }
+
+    .modal-box.modal-wide {
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .pwd-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 14px 0;
+    }
+
+    .pwd-divider::before,
+    .pwd-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .toolbar .form-control, .toolbar .search-input { width: 100%; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span>Faculty Directory · Invigilation Pool &amp; Email/DOB Login Provisioning</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="stats-strip" id="stats-strip"></div>
+
+    <section class="panel-card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="f-search" type="search" class="form-control search-input" placeholder="Search name, email, phone, initials...">
+          <select id="f-dept" class="form-control"><option value="">All Departments</option></select>
+          <select id="f-invig" class="form-control">
+            <option value="">All Invigilation</option>
+            <option value="Yes">Eligible Only</option>
+            <option value="No">Excluded Only</option>
+          </select>
+          <select id="f-status" class="form-control">
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+          <select id="f-login" class="form-control">
+            <option value="">All Login States</option>
+            <option value="provisioned">Login Ready</option>
+            <option value="missing">Missing Login</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:10px;">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary btn-sm" id="add-faculty-btn">+ Add Faculty</button>
+          <button type="button" class="btn btn-sm" id="sync-logins-btn">Sync Missing Logins</button>
+          <button type="button" class="btn btn-sm" id="toggle-dob-btn">Show DOBs</button>
+          <button type="button" class="btn btn-sm" id="export-csv-btn">Export CSV</button>
+        </div>
+        <div class="toolbar-group" style="flex:0 0 auto;">
+          <button type="button" class="btn btn-sm" id="refresh-btn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:92px;">ID / Init</th>
+              <th>Faculty Name &amp; Designation</th>
+              <th>Department</th>
+              <th>Official Email (Username) &amp; Mobile</th>
+              <th style="width:96px;">DOB</th>
+              <th style="width:110px;">Invigilation</th>
+              <th style="width:105px;">Portal Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="faculty-tbody">
+            <tr><td colspan="8" class="empty-state">Loading Faculty Directory...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-hint" id="table-hint" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT FACULTY MODAL -->
+  <div id="faculty-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="faculty-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="faculty-modal-title">Add Faculty Member</h3>
+      <div id="faculty-modal-alert" class="alert"></div>
+      <form id="faculty-form">
+        <input type="hidden" id="m-fid">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-fullname">Full Name (with Salutation) *</label>
+            <input id="m-fullname" type="text" class="form-control" required placeholder="e.g., Dr. Hari Prasad Goutam">
+          </div>
+          <div class="form-group">
+            <label for="m-designation">Designation *</label>
+            <input id="m-designation" type="text" class="form-control" required value="Assistant Professor">
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="m-dept">Department *</label>
+            <input id="m-dept" type="text" class="form-control" list="departments-datalist" required placeholder="e.g., Physics">
+            <datalist id="departments-datalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="m-short">Short Name / Initials</label>
+            <input id="m-short" type="text" class="form-control" placeholder="e.g., HPG">
+          </div>
+          <div class="form-group">
+            <label for="m-phone">Mobile Number</label>
+            <input id="m-phone" type="text" class="form-control" placeholder="10-digit mobile">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="m-email">Official Email (Login Username) *</label>
+            <input id="m-email" type="email" class="form-control" required placeholder="name@gmail.com">
+          </div>
+          <div class="form-group">
+            <label for="m-dob">DOB in DDMMYYYY (Initial Password)</label>
+            <input id="m-dob" type="text" class="form-control" maxlength="8" placeholder="e.g., 01011989">
+            <div class="field-hint">8 digits (DDMMYYYY). Used as default password for new logins.</div>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="m-invig">Invigilation Eligible</label>
+            <select id="m-invig" class="form-control">
+              <option value="Yes">Yes (Include in Roster)</option>
+              <option value="No">No (Exclude / AOC / Leave)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-hod">Department HoD?</label>
+            <select id="m-hod" class="form-control">
+              <option value="No">No</option>
+              <option value="Yes">Yes (HoD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-status">Status</label>
+            <select id="m-status" class="form-control">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;margin:8px 0 12px;">
+          <label class="check-inline">
+            <input type="checkbox" id="m-sync-user" checked>
+            <span>Auto-sync portal login in <code>Users</code> tab (creates with DOB password if new; preserves existing passwords)</span>
+          </label>
+          <label class="check-inline" id="m-hod-perms-wrap" style="display:none;">
+            <input type="checkbox" id="m-grant-hod-perms" checked>
+            <span>Grant HoD permissions (<code>DOWNLOAD_FOIL, SUBMIT_EXAMINER</code>) if marked as HoD</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="faculty-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="faculty-modal-save">Save Faculty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PASSWORD RESET MODAL -->
+  <div id="pwd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 id="pwd-modal-title">Manage Faculty Password</h3>
+      <div id="pwd-modal-alert" class="alert"></div>
+      <p id="pwd-modal-desc" style="font-size:0.86rem;color:var(--muted);margin-top:0;"></p>
+
+      <div style="background:#f5f9ff;border:1px solid #cfe0f5;border-radius:9px;padding:12px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--brand-dark);margin-bottom:6px;">Option 1: One-Click Reset to DOB</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;" id="pwd-dob-hint">Resets password back to their 8-digit DOB (DDMMYYYY) and creates the login if missing.</div>
+        <button type="button" class="btn btn-primary btn-sm" id="pwd-reset-dob-btn">Reset Password to DOB</button>
+      </div>
+
+      <div class="pwd-divider">OR SET A CUSTOM PASSWORD</div>
+
+      <form id="pwd-custom-form">
+        <div class="form-group">
+          <label for="pwd-new-input">New Custom Password (min 6 characters)</label>
+          <input id="pwd-new-input" type="password" class="form-control" minlength="6" required placeholder="Enter new password">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="pwd-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pwd-custom-save">Set Custom Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      let facultyRows = [];
+      let usersByUsername = {};
+      let showDobs = false;
+      let activePwdFaculty = null;
+
+      document.title = 'Faculty Directory — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Faculty Directory & Account Sync';
+
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Faculty Directory',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) {
+          el.className = 'alert';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function populateDeptDatalist() {
+        const list = Array.isArray(cfg.DEPARTMENTS) && cfg.DEPARTMENTS.length > 0
+          ? cfg.DEPARTMENTS.filter(function (d) { return String(d).toUpperCase() !== 'ALL'; })
+          : ['Assamese', 'Botany', 'Chemistry', 'Computer Science', 'Economics', 'Education', 'English', 'History', 'Mathematics', 'Physics', 'Political Science', 'Sociology', 'Zoology'];
+        document.getElementById('departments-datalist').innerHTML = list.map(function (d) {
+          return '<option value="' + esc(d) + '">';
+        }).join('');
+      }
+
+      function autoInitials(fullName) {
+        const cleaned = String(fullName || '').trim().replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.)\s+/i, '');
+        return cleaned.split(/\s+/).filter(function (p) {
+          return p && !/^md\.?$/i.test(p);
+        }).map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+      }
+
+      function isYes(val) {
+        const s = String(val || '').trim().toUpperCase();
+        return s === 'YES' || s === 'TRUE' || s === '1';
+      }
+
+      function getUserForFaculty(fac) {
+        const em = String(fac.Email || '').trim().toLowerCase();
+        return em ? (usersByUsername[em] || null) : null;
+      }
+
+      /* ---------- Data Loading ---------- */
+      async function loadDirectory() {
+        showAlert('global-alert', '', '');
+        document.getElementById('faculty-tbody').innerHTML =
+          '<tr><td colspan="8" class="empty-state">Loading Faculty_List and Users status...</td></tr>';
+
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: ['Faculty_List', 'Users']
+          });
+          const results = (res && res.results) ? res.results : {};
+          if (results.Faculty_List && results.Faculty_List.ok === false) {
+            throw new Error(results.Faculty_List.error || 'Faculty_List tab not found. Run seedFacultyAndUsers() in Apps Script first.');
+          }
+
+          facultyRows = (results.Faculty_List && results.Faculty_List.rows) ? results.Faculty_List.rows : [];
+          usersByUsername = {};
+          const uRows = (results.Users && results.Users.rows) ? results.Users.rows : [];
+          uRows.forEach(function (u) {
+            const k = String(u.Username || '').trim().toLowerCase();
+            if (k) usersByUsername[k] = u;
+          });
+
+          // Populate department filter dropdown
+          const deptSel = document.getElementById('f-dept');
+          const prevDept = deptSel.value;
+          const uniqDepts = Array.from(new Set(facultyRows.map(function (r) { return r.Department; }).filter(Boolean))).sort();
+          deptSel.innerHTML = '<option value="">All Departments (' + uniqDepts.length + ')</option>' +
+            uniqDepts.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+          if (uniqDepts.indexOf(prevDept) !== -1) deptSel.value = prevDept;
+
+          renderTable();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load Faculty_List.');
+          document.getElementById('faculty-tbody').innerHTML =
+            '<tr><td colspan="8" class="empty-state">' + esc(err.message || 'Failed to load directory.') + '</td></tr>';
+        }
+      }
+
+      function getFilteredRows() {
+        const q = String(document.getElementById('f-search').value || '').trim().toLowerCase();
+        const fDept = document.getElementById('f-dept').value;
+        const fInvig = document.getElementById('f-invig').value;
+        const fStatus = document.getElementById('f-status').value;
+        const fLogin = document.getElementById('f-login').value;
+
+        return facultyRows.filter(function (r) {
+          if (fDept && r.Department !== fDept) return false;
+          const elig = isYes(r.Invigilation_Eligible) ? 'Yes' : 'No';
+          if (fInvig && elig !== fInvig) return false;
+          const st = String(r.Status || 'Active').trim();
+          if (fStatus && st.toLowerCase() !== fStatus.toLowerCase()) return false;
+          const linkedUser = getUserForFaculty(r);
+          if (fLogin === 'provisioned' && !linkedUser) return false;
+          if (fLogin === 'missing' && linkedUser) return false;
+          if (q) {
+            const hay = [r.Faculty_ID, r.Full_Name, r.Designation, r.Department, r.Short_Name, r.Email, r.Phone].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTable() {
+        const filtered = getFilteredRows();
+        const tbody = document.getElementById('faculty-tbody');
+
+        const activeCount = facultyRows.filter(function (r) { return String(r.Status || 'Active').toLowerCase() !== 'inactive'; }).length;
+        const invigCount = facultyRows.filter(function (r) { return String(r.Status || 'Active').toLowerCase() !== 'inactive' && isYes(r.Invigilation_Eligible); }).length;
+        const hodCount = facultyRows.filter(function (r) { return isYes(r.Is_HoD); }).length;
+        const loginReady = facultyRows.filter(function (r) { return !!getUserForFaculty(r); }).length;
+        const missingLogins = facultyRows.filter(function (r) { return String(r.Status || 'Active').toLowerCase() !== 'inactive' && !getUserForFaculty(r); }).length;
+
+        document.getElementById('stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Active Faculty</div><div class="mini-stat-val">' + activeCount + ' / ' + facultyRows.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Invigilation Pool</div><div class="mini-stat-val">' + invigCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Marked HoDs</div><div class="mini-stat-val">' + hodCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Portal Logins Ready</div><div class="mini-stat-val" style="color:' + (missingLogins > 0 ? '#b45309' : '#15803d') + ';">' + loginReady + ' / ' + facultyRows.length + '</div></div>';
+
+        document.getElementById('table-hint').textContent =
+          'Showing ' + filtered.length + ' of ' + facultyRows.length + ' faculty record(s). Click any green/red Invigilation pill to toggle roster eligibility immediately.';
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No faculty records match your filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (r) {
+          const isInactive = String(r.Status || 'Active').toLowerCase() === 'inactive';
+          const elig = isYes(r.Invigilation_Eligible);
+          const isHod = isYes(r.Is_HoD);
+          const u = getUserForFaculty(r);
+
+          let loginBadge = '<span class="badge badge-red">No Login</span>';
+          if (u) {
+            const uActive = String(u.Active || 'TRUE').toUpperCase() !== 'FALSE';
+            const uAdmin = String(u.Account_Type || '').toUpperCase() === 'ADMIN';
+            if (uAdmin) loginBadge = '<span class="badge badge-amber">ADMIN</span>';
+            else if (uActive) loginBadge = '<span class="badge badge-green">Active</span>';
+            else loginBadge = '<span class="badge badge-gray">Disabled</span>';
+          }
+
+          const dobCell = r.DOB
+            ? (showDobs ? '<code>' + esc(r.DOB) + '</code>' : '<span style="color:var(--muted);letter-spacing:1px;">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>')
+            : '<span style="color:var(--danger-text);font-size:0.76rem;">Missing</span>';
+
+          return (
+            '<tr class="' + (isInactive ? 'inactive-row' : '') + '">' +
+              '<td style="white-space:nowrap;">' +
+                '<strong>' + esc(r.Faculty_ID) + '</strong>' +
+                (r.Short_Name ? ' <span class="chip">' + esc(r.Short_Name) + '</span>' : '') +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(r.Full_Name) +
+                  (isHod ? ' <span class="badge badge-purple" style="margin-left:4px;">HoD</span>' : '') +
+                  (isInactive ? ' <span class="badge badge-gray" style="margin-left:4px;">Inactive</span>' : '') +
+                '</div>' +
+                '<div class="field-hint" style="margin:1px 0 0;">' + esc(r.Designation || 'Assistant Professor') + '</div>' +
+              '</td>' +
+              '<td style="white-space:nowrap;">' + esc(r.Department) + '</td>' +
+              '<td>' +
+                '<div style="font-weight:600;word-break:break-all;">' + esc(r.Email) + '</div>' +
+                '<div class="field-hint" style="margin:1px 0 0;">' + esc(r.Phone || '—') + '</div>' +
+              '</td>' +
+              '<td style="white-space:nowrap;">' + dobCell + '</td>' +
+              '<td>' +
+                '<button type="button" class="toggle-pill ' + (elig ? 'yes' : 'no') + '" data-act="toggle-invig" data-id="' + esc(r.Faculty_ID) + '" title="Click to toggle invigilation eligibility">' +
+                  (elig ? 'Eligible' : 'Excluded') +
+                '</button>' +
+              '</td>' +
+              '<td>' + loginBadge + '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-act="edit" data-id="' + esc(r.Faculty_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm" data-act="pwd" data-id="' + esc(r.Faculty_ID) + '">Password</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-act="delete" data-id="' + esc(r.Faculty_ID) + '">Del</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      /* ---------- Add / Edit Modal ---------- */
+      function openFacultyModal(existing) {
+        showAlert('faculty-modal-alert', '', '');
+        document.getElementById('faculty-modal-title').textContent = existing ? ('Edit Faculty: ' + existing.Faculty_ID) : 'Add Faculty Member';
+        document.getElementById('m-fid').value = existing ? existing.Faculty_ID : '';
+        document.getElementById('m-fullname').value = existing ? existing.Full_Name : '';
+        document.getElementById('m-designation').value = existing ? (existing.Designation || 'Assistant Professor') : 'Assistant Professor';
+        document.getElementById('m-dept').value = existing ? existing.Department : '';
+        document.getElementById('m-short').value = existing ? (existing.Short_Name || '') : '';
+        document.getElementById('m-phone').value = existing ? (existing.Phone || '') : '';
+        document.getElementById('m-email').value = existing ? (existing.Email || '') : '';
+        document.getElementById('m-dob').value = existing ? (existing.DOB || '') : '';
+        document.getElementById('m-invig').value = existing ? (isYes(existing.Invigilation_Eligible) ? 'Yes' : 'No') : 'Yes';
+        document.getElementById('m-hod').value = existing ? (isYes(existing.Is_HoD) ? 'Yes' : 'No') : 'No';
+        document.getElementById('m-status').value = existing ? (String(existing.Status || 'Active').toLowerCase() === 'inactive' ? 'Inactive' : 'Active') : 'Active';
+        document.getElementById('m-sync-user').checked = true;
+        document.getElementById('m-grant-hod-perms').checked = true;
+        syncHodPermsVisibility();
+        document.getElementById('faculty-modal').classList.add('open');
+      }
+
+      function syncHodPermsVisibility() {
+        const show = document.getElementById('m-hod').value === 'Yes' && document.getElementById('m-sync-user').checked;
+        document.getElementById('m-hod-perms-wrap').style.display = show ? 'inline-flex' : 'none';
+      }
+
+      document.getElementById('m-hod').addEventListener('change', syncHodPermsVisibility);
+      document.getElementById('m-sync-user').addEventListener('change', syncHodPermsVisibility);
+      document.getElementById('m-fullname').addEventListener('blur', function () {
+        const shortEl = document.getElementById('m-short');
+        if (!shortEl.value.trim() && this.value.trim()) {
+          shortEl.value = autoInitials(this.value);
+        }
+      });
+
+      document.getElementById('add-faculty-btn').addEventListener('click', function () { openFacultyModal(null); });
+      document.getElementById('faculty-modal-cancel').addEventListener('click', function () {
+        document.getElementById('faculty-modal').classList.remove('open');
+      });
+      document.getElementById('faculty-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('faculty-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('faculty-modal-alert', '', '');
+
+        const dobVal = String(document.getElementById('m-dob').value || '').trim();
+        if (dobVal && !/^\d{8}$/.test(dobVal)) {
+          showAlert('faculty-modal-alert', 'error', 'DOB must be exactly 8 digits in DDMMYYYY format (e.g., 01011989).');
+          return;
+        }
+
+        const btn = document.getElementById('faculty-modal-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const payload = {
+            facultyData: {
+              Faculty_ID: document.getElementById('m-fid').value.trim(),
+              Full_Name: document.getElementById('m-fullname').value.trim(),
+              Designation: document.getElementById('m-designation').value.trim(),
+              Department: document.getElementById('m-dept').value.trim(),
+              Short_Name: document.getElementById('m-short').value.trim() || autoInitials(document.getElementById('m-fullname').value),
+              Phone: document.getElementById('m-phone').value.trim(),
+              Email: document.getElementById('m-email').value.trim().toLowerCase(),
+              DOB: dobVal,
+              Invigilation_Eligible: document.getElementById('m-invig').value,
+              Is_HoD: document.getElementById('m-hod').value,
+              Status: document.getElementById('m-status').value
+            },
+            syncUser: document.getElementById('m-sync-user').checked,
+            grantHodPerms: document.getElementById('m-grant-hod-perms').checked
+          };
+
+          const res = await OfficeSuite.apiCall('upsertfaculty', payload);
+          document.getElementById('faculty-modal').classList.remove('open');
+          showAlert(
+            'global-alert',
+            'success',
+            (res.mode === 'created' ? 'Added ' : 'Updated ') + payload.facultyData.Full_Name +
+            ' (' + res.facultyId + ') · Portal login: ' + res.userSyncStatus + '.'
+          );
+          await loadDirectory();
+        } catch (err) {
+          showAlert('faculty-modal-alert', 'error', err.message || 'Could not save faculty record.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Faculty';
+        }
+      });
+
+      /* ---------- Password Reset Modal ---------- */
+      function openPwdModal(fac) {
+        activePwdFaculty = fac;
+        showAlert('pwd-modal-alert', '', '');
+        document.getElementById('pwd-modal-title').textContent = 'Password: ' + fac.Full_Name;
+        document.getElementById('pwd-modal-desc').textContent = 'Login username: ' + fac.Email;
+        document.getElementById('pwd-new-input').value = '';
+        const dobBtn = document.getElementById('pwd-reset-dob-btn');
+        if (fac.DOB && /^\d{8}$/.test(String(fac.DOB).trim())) {
+          dobBtn.disabled = false;
+          document.getElementById('pwd-dob-hint').textContent = 'Resets password back to their 8-digit DOB (DDMMYYYY) and creates the login if missing.';
+        } else {
+          dobBtn.disabled = true;
+          document.getElementById('pwd-dob-hint').textContent = 'No valid 8-digit DOB stored on this record. Edit the faculty record to add DOB first, or set a custom password below.';
+        }
+        document.getElementById('pwd-modal').classList.add('open');
+      }
+
+      document.getElementById('pwd-modal-cancel').addEventListener('click', function () {
+        document.getElementById('pwd-modal').classList.remove('open');
+      });
+      document.getElementById('pwd-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('pwd-reset-dob-btn').addEventListener('click', async function () {
+        if (!activePwdFaculty) return;
+        if (!window.confirm('Reset portal password for ' + activePwdFaculty.Full_Name + ' (' + activePwdFaculty.Email + ') back to their DOB (DDMMYYYY)?')) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Resetting...';
+        try {
+          const res = await OfficeSuite.apiCall('resetpasswordtodob', {
+            facultyId: activePwdFaculty.Faculty_ID,
+            email: activePwdFaculty.Email
+          });
+          document.getElementById('pwd-modal').classList.remove('open');
+          showAlert('global-alert', 'success', 'Password ' + (res.mode === 'created' ? 'created & set' : 'reset') + ' to DOB for ' + res.username + '.');
+          await loadDirectory();
+        } catch (err) {
+          showAlert('pwd-modal-alert', 'error', err.message || 'Could not reset password.');
+          btn.disabled = false;
+        } finally {
+          btn.textContent = 'Reset Password to DOB';
+        }
+      });
+
+      document.getElementById('pwd-custom-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!activePwdFaculty) return;
+        showAlert('pwd-modal-alert', '', '');
+        const newPwd = document.getElementById('pwd-new-input').value;
+        const btn = document.getElementById('pwd-custom-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const linked = getUserForFaculty(activePwdFaculty);
+          if (linked) {
+            await OfficeSuite.apiCall('resetpassword', {
+              username: activePwdFaculty.Email,
+              newPassword: newPwd
+            });
+          } else {
+            await OfficeSuite.apiCall('upsertuser', {
+              userData: {
+                Username: activePwdFaculty.Email,
+                Password: newPwd,
+                Account_Type: 'USER',
+                Department: activePwdFaculty.Department,
+                Permissions: isYes(activePwdFaculty.Is_HoD) ? 'DOWNLOAD_FOIL,SUBMIT_EXAMINER,VIEW_DUTY' : 'VIEW_DUTY',
+                Full_Name: activePwdFaculty.Full_Name,
+                Active: 'TRUE'
+              }
+            });
+          }
+          document.getElementById('pwd-modal').classList.remove('open');
+          showAlert('global-alert', 'success', 'Updated custom password for ' + activePwdFaculty.Email + '.');
+          await loadDirectory();
+        } catch (err) {
+          showAlert('pwd-modal-alert', 'error', err.message || 'Could not update password.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Set Custom Password';
+        }
+      });
+
+      /* ---------- Table Actions & Toolbar Events ---------- */
+      document.getElementById('faculty-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-act');
+        const id = btn.getAttribute('data-id');
+        const fac = facultyRows.find(function (r) { return r.Faculty_ID === id; });
+        if (!fac) return;
+
+        if (act === 'edit') {
+          openFacultyModal(fac);
+        } else if (act === 'pwd') {
+          openPwdModal(fac);
+        } else if (act === 'toggle-invig') {
+          const nextVal = isYes(fac.Invigilation_Eligible) ? 'No' : 'Yes';
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('upsertfaculty', {
+              facultyData: Object.assign({}, fac, { Invigilation_Eligible: nextVal }),
+              syncUser: false
+            });
+            fac.Invigilation_Eligible = nextVal;
+            renderTable();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Toggle failed.');
+            btn.disabled = false;
+          }
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete ' + fac.Full_Name + ' (' + fac.Faculty_ID + ') from Faculty_List?')) return;
+          const deact = window.confirm('Also deactivate their portal login (' + fac.Email + ') in Users tab?\n\nClick OK to deactivate login, or Cancel to keep login as-is.');
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('deletefaculty', {
+              facultyId: fac.Faculty_ID,
+              deactivateUser: deact
+            });
+            showAlert('global-alert', 'success', 'Removed ' + fac.Full_Name + ' from Faculty_List.');
+            await loadDirectory();
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      document.getElementById('sync-logins-btn').addEventListener('click', async function () {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+        try {
+          const res = await OfficeSuite.apiCall('syncfacultyusers', {});
+          showAlert(
+            'global-alert',
+            'success',
+            'Login sync complete: created ' + (res.created || 0) + ' new login(s), kept ' + (res.skippedExisting || 0) + ' existing account(s) untouched.'
+          );
+          await loadDirectory();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not sync logins.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sync Missing Logins';
+        }
+      });
+
+      document.getElementById('toggle-dob-btn').addEventListener('click', function () {
+        showDobs = !showDobs;
+        this.textContent = showDobs ? 'Hide DOBs' : 'Show DOBs';
+        renderTable();
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredRows();
+        if (rows.length === 0) return;
+        const cols = ['Faculty_ID', 'Full_Name', 'Designation', 'Department', 'Short_Name', 'Email', 'Phone', 'Invigilation_Eligible', 'Is_HoD', 'Status'];
+        const csvLines = [cols.join(',')].concat(rows.map(function (r) {
+          return cols.map(function (c) {
+            return '"' + String(r[c] === undefined || r[c] === null ? '' : r[c]).replace(/"/g, '""') + '"';
+          }).join(',');
+        }));
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Faculty_Directory.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      ['f-search', 'f-dept', 'f-invig', 'f-status', 'f-login'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderTable);
+      });
+      document.getElementById('refresh-btn').addEventListener('click', loadDirectory);
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      populateDeptDatalist();
+      loadDirectory();
+    })();
+  </script>
+</body>
+</html>
