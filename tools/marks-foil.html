@@ -56,7 +56,7 @@
 
     .options-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 1.8fr 0.9fr 1fr 1fr;
       gap: 10px;
       margin-top: 10px;
       padding-top: 12px;
@@ -343,6 +343,10 @@
             <label for="opt-centre">Name of the Centre (printed in header box)</label>
             <input id="opt-centre" type="text" class="form-control" value="183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga">
           </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="opt-session">Academic Session (PDF)</label>
+            <input id="opt-session" type="text" class="form-control" placeholder="Auto (e.g., 2026-27)">
+          </div>
           <div class="form-group" style="margin-bottom:0;" id="opt-total-marks-wrap">
             <label for="opt-total-marks">Total Marks (leave blank for handwritten)</label>
             <input id="opt-total-marks" type="text" class="form-control" placeholder="Auto / Blank (e.g., 20 or 40)">
@@ -509,9 +513,9 @@
       };
 
       const EXAM_NAME_BY_PROGRAM = {
-        BSc: 'GU-FoSBSC : Bachelor of Science(Science FoS) (EXAM FORM)',
-        BA: 'GU-FoSBA : Bachelor of Arts(Arts FoS) (EXAM FORM)',
-        BCom: 'GU-FoSBCOM : Bachelor of Commerce(Commerce FoS) (EXAM FORM)'
+        BSc: 'GU-FoSBSC : Bachelor of Science (Science FoS)',
+        BA: 'GU-FoSBA : Bachelor of Arts (Arts FoS)',
+        BCom: 'GU-FoSBCOM : Bachelor of Commerce (Commerce FoS)'
       };
 
       // State
@@ -657,7 +661,32 @@
       }
 
       function getExamNameForProgram(program) {
-        return EXAM_NAME_BY_PROGRAM[program] || (program + ' (EXAM FORM)');
+        return EXAM_NAME_BY_PROGRAM[program] || String(program || '').trim();
+      }
+
+      function formatSessionForFoil(rawSession) {
+        const s = String(rawSession || '').trim();
+        if (!s) return '';
+        // 2026-2027 or 2026/2027 -> 2026-27
+        const fullRange = s.match(/(\d{4})\s*[-\u2013/]\s*(\d{4})/);
+        if (fullRange) {
+          return fullRange[1] + '-' + fullRange[2].slice(-2);
+        }
+        // Already 2026-27 or 2026/27
+        const shortRange = s.match(/(\d{4})\s*[-\u2013/]\s*(\d{2})\b/);
+        if (shortRange) {
+          return shortRange[1] + '-' + shortRange[2];
+        }
+        // Single 4-digit year (e.g., "FYUGP ODD SEMESTER 2026" -> "2026-27"; "EVEN ... 2026" -> "2025-26")
+        const singleYr = s.match(/\b(20\d{2})\b/);
+        if (singleYr) {
+          const y = parseInt(singleYr[1], 10);
+          if (/\bEVEN\b/i.test(s)) {
+            return (y - 1) + '-' + String(y).slice(-2);
+          }
+          return y + '-' + String(y + 1).slice(-2);
+        }
+        return s;
       }
 
       function getCandidateTypeNormalized(row) {
@@ -1239,7 +1268,8 @@
 
         ty += 3;
         // 3-column bottom metadata line
-        doc.text('Academic Session: ' + (group.session || ''), x0 + padX, ty);
+        const sessionDisplay = String(document.getElementById('opt-session').value || '').trim() || formatSessionForFoil(group.session);
+        doc.text('Academic Session: ' + sessionDisplay, x0 + padX, ty);
         doc.text('Semester: ' + semDisplay, x0 + 204, ty);
         doc.text(meta.rightFieldLabel + (rightVal ? ' ' + rightVal : ''), x0 + 356, ty);
 
