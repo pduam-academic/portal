@@ -575,7 +575,7 @@
               </label>
             </div>
             <textarea id="sp-manual-rolls" rows="4" class="form-control" placeholder="Paste one Roll No. per line (or comma-separated), e.g.:&#10;UA-241-183-0014&#10;US-241-183-0008, Arrear"></textarea>
-            <div class="field-hint">Format: <code>Roll_No</code> or <code>Roll_No, Label/Dept</code>. Duplicates already in Attendance are skipped automatically.</div>
+            <div class="field-hint">Format: <code>Roll_No</code>, <code>Roll_No, Enrol_No</code>, or <code>Roll_No, Enrol_No, Dept</code>. Duplicates already in Attendance are skipped automatically.</div>
           </div>
         </details>
       </div>
@@ -661,7 +661,7 @@
           <div>
             <span class="badge badge-green" style="margin-bottom:6px;">16 Cards / Page · Scissor Cut Grid</span>
             <h4>2. 4×4 Desk Seat Labels PDF</h4>
-            <p>Prints crisp 4×4 cut-out desk labels with huge bold Roll Numbers, Room No., and Bench coordinates (<code>C1-R1</code>) for sticking onto exam benches.</p>
+            <p>Prints crisp 4×4 cut-out desk labels with bold Roll Numbers, Enrollment Numbers, Room No., and Bench coordinates (<code>C1-R1</code>) for sticking onto exam benches.</p>
             <div class="form-grid-2" style="margin-top:10px;">
               <div class="form-group" style="margin-bottom:0;">
                 <label for="exp-lbl-scope">Room Scope</label>
@@ -1102,9 +1102,11 @@
             if (candFilter === 'REGULAR' && isArr) return;
             if (candFilter === 'ARREAR_LATERAL' && !isArr) return;
 
+            const enrol = String(r.Enrol_No || '').trim();
             if (!byRoll[roll]) {
               byRoll[roll] = {
                 rollNo: roll,
+                enrolNo: enrol,
                 name: String(r.Student_Name || '').trim(),
                 department: String(r.Department || '').trim(),
                 program: String(r.Program || '').trim(),
@@ -1112,6 +1114,8 @@
                 candidateType: String(r.Candidate_Type || (isArr ? 'Arrear' : 'Regular')).trim(),
                 isArrear: isArr
               };
+            } else if (!byRoll[roll].enrolNo && enrol) {
+              byRoll[roll].enrolNo = enrol;
             }
           });
         }
@@ -1121,19 +1125,35 @@
         manualText.split(/\r?\n/).forEach(function (line) {
           const t = line.trim();
           if (!t) return;
-          // Support comma-separated roll numbers OR "Roll_No, Label"
+          // Support "Roll_No", "Roll_No, Enrol_No", "Roll_No, Dept", or "Roll_No, Enrol_No, Dept"
           const parts = t.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
-          if (parts.length === 2 && !/\d{3,}/.test(parts[1])) {
+          if (parts.length === 3) {
             const roll = parts[0];
             if (!byRoll[roll]) {
               byRoll[roll] = {
                 rollNo: roll,
+                enrolNo: parts[1],
                 name: '',
-                department: parts[1],
+                department: parts[2],
                 program: '',
                 semester: document.getElementById('sp-sem-label').value || '',
-                candidateType: /arrear|lateral/i.test(parts[1]) ? parts[1] : 'Manual',
-                isArrear: /arrear|lateral/i.test(parts[1])
+                candidateType: /arrear|lateral/i.test(parts[2]) ? parts[2] : 'Manual',
+                isArrear: /arrear|lateral/i.test(parts[2])
+              };
+            }
+          } else if (parts.length === 2 && !/^[A-Za-z]{1,4}[-/]\d/.test(parts[1])) {
+            const roll = parts[0];
+            const looksEnrol = /\d{5,}/.test(parts[1]);
+            if (!byRoll[roll]) {
+              byRoll[roll] = {
+                rollNo: roll,
+                enrolNo: looksEnrol ? parts[1] : '',
+                name: '',
+                department: looksEnrol ? '' : parts[1],
+                program: '',
+                semester: document.getElementById('sp-sem-label').value || '',
+                candidateType: (!looksEnrol && /arrear|lateral/i.test(parts[1])) ? parts[1] : 'Manual',
+                isArrear: !looksEnrol && /arrear|lateral/i.test(parts[1])
               };
             }
           } else {
@@ -1141,6 +1161,7 @@
               if (!roll || byRoll[roll]) return;
               byRoll[roll] = {
                 rollNo: roll,
+                enrolNo: '',
                 name: '',
                 department: '',
                 program: '',
@@ -1546,7 +1567,7 @@
             if (rm.seatsPerBench === 1) {
               const st = cell[0];
               const isSel = pendingSwap && pendingSwap.roomIdx === roomIdx && pendingSwap.r === r && pendingSwap.c === c && pendingSwap.s === 0;
-              const isHit = st && searchQ && ((st.rollNo + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
+              const isHit = st && searchQ && ((st.rollNo + ' ' + (st.enrolNo || '') + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
               const cls = 'seat-cell' + (!st ? ' empty-seat' : '') + (isSel ? ' swap-selected' : '') + (isHit ? ' search-hit' : '');
               tblHtml += '<td class="' + cls + '" data-seat="' + roomIdx + ',' + r + ',' + c + ',0">' +
                 (st
@@ -1560,7 +1581,7 @@
                 [0, 1].map(function (s) {
                   const st = cell[s];
                   const isSel = pendingSwap && pendingSwap.roomIdx === roomIdx && pendingSwap.r === r && pendingSwap.c === c && pendingSwap.s === s;
-                  const isHit = st && searchQ && ((st.rollNo + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
+                  const isHit = st && searchQ && ((st.rollNo + ' ' + (st.enrolNo || '') + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
                   const cls = 'seat-cell seat-sub' + (!st ? ' empty-seat' : '') + (isSel ? ' swap-selected' : '') + (isHit ? ' search-hit' : '');
                   return '<div class="' + cls + '" data-seat="' + roomIdx + ',' + r + ',' + c + ',' + s + '">' +
                     (st
@@ -1664,7 +1685,7 @@
               if (!cell) continue;
               for (let s = 0; s < cell.length; s++) {
                 const st = cell[s];
-                if (st && (st.rollNo + ' ' + st.name).toLowerCase().indexOf(q) !== -1) {
+                if (st && (st.rollNo + ' ' + (st.enrolNo || '') + ' ' + st.name).toLowerCase().indexOf(q) !== -1) {
                   found = { ri: ri, rm: rm, r: r, c: c, st: st };
                   break;
                 }
@@ -1692,6 +1713,7 @@
       function drawGuHeader(doc, guLogo, title, examLine, subLine, marginX) {
         const pw = doc.internal.pageSize.getWidth();
         const mx = marginX || 12;
+        const contentW = pw - mx * 2;
         let y = 11;
         doc.setFont('times', 'bold');
         doc.setFontSize(13.5);
@@ -1706,18 +1728,30 @@
         doc.setDrawColor(80, 80, 80);
         doc.setLineWidth(0.45);
         doc.line(mx, y, pw - mx, y);
-        y += 5.8;
+        y += 6;
 
+        // Line 1: Exam Name (left-aligned, bold)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        const examWrapped = doc.splitTextToSize(String(examLine || ''), contentW);
+        doc.text(examWrapped, mx, y);
+        y += examWrapped.length * 4.8 + 0.8;
+
+        // Line 2: Centre Name (separate line, left-aligned, bold)
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
-        doc.text(examLine, mx, y);
-        doc.text('Centre: ' + (serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw - mx, y, { align: 'right' });
-        y += 4.8;
+        const centreLine = 'Centre: ' + (serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga');
+        const centreWrapped = doc.splitTextToSize(centreLine, contentW);
+        doc.text(centreWrapped, mx, y);
+        y += centreWrapped.length * 4.7 + 1;
+
+        // Line 3: Optional subtitle (Semester / Total / Roll Ranges)
         if (subLine) {
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(9);
-          doc.text(subLine, mx, y);
-          y += 4.5;
+          const subWrapped = doc.splitTextToSize(String(subLine), contentW);
+          doc.text(subWrapped, mx, y);
+          y += subWrapped.length * 4.3 + 1;
         }
         return y;
       }
@@ -1873,6 +1907,14 @@
         const roomsToPrint = scope === 'ALL' ? generatedRooms : [generatedRooms[parseInt(scope, 10)]].filter(Boolean);
         const semLabel = document.getElementById('sp-sem-label').value.trim() || '';
 
+        // Fallback Enrol_No lookup from Student_Attendance (ensures previously saved plans also display Enrol No.)
+        const enrolByRoll = {};
+        attendanceRows.forEach(function (ar) {
+          const rNo = String(ar.Roll_No || '').trim();
+          const eNo = String(ar.Enrol_No || '').trim();
+          if (rNo && eNo && !enrolByRoll[rNo]) enrolByRoll[rNo] = eNo;
+        });
+
         // Build ordered label list (column-wise per room)
         const roomBatches = [];
         roomsToPrint.forEach(function (rm) {
@@ -1893,6 +1935,7 @@
                   roomNo: rm.roomNo,
                   coord: colLbl + '-R' + (r + 1) + (rm.seatsPerBench === 2 ? (s === 0 ? 'L' : 'R') : ''),
                   rollNo: st.rollNo,
+                  enrolNo: st.enrolNo || enrolByRoll[st.rollNo] || '',
                   name: st.name || '',
                   dept: st.department || '',
                   sem: st.semester || semLabel,
@@ -1954,21 +1997,29 @@
               doc.text('ROOM: ' + card.roomNo, x + 3, y + 5.7);
               doc.text(card.coord, x + cellW - 3, y + 5.7, { align: 'right' });
 
-              // Huge centered Roll Number
+              // Bold Roll Number + Enrollment Number
+              const isLand = (orient === 'landscape');
               doc.setTextColor(10, 10, 10);
               doc.setFont('helvetica', 'bold');
-              const baseSz = orient === 'landscape' ? 16 : 12;
+              const baseSz = isLand ? 15 : 11.5;
               const rollSz = card.rollNo.length > 16 ? (baseSz - 2.5) : (card.rollNo.length > 13 ? (baseSz - 1) : baseSz);
               doc.setFontSize(rollSz);
-              const rollY = y + cellH * 0.54;
-              doc.text(card.rollNo, x + cellW / 2, rollY, { align: 'center', maxWidth: cellW - 5 });
+              const rollY = y + (isLand ? (showName && card.name ? cellH * 0.41 : cellH * 0.45) : (showName && card.name ? cellH * 0.40 : cellH * 0.44));
+              doc.text(card.rollNo, x + cellW / 2, rollY, { align: 'center', maxWidth: cellW - 4 });
+
+              // Enrollment Number directly below Roll Number
+              const enrolY = rollY + (isLand ? 7.2 : 8.2);
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(isLand ? 10 : 8.5);
+              doc.setTextColor(30, 41, 59);
+              doc.text('Enrol: ' + (card.enrolNo || '—'), x + cellW / 2, enrolY, { align: 'center', maxWidth: cellW - 4 });
 
               // Optional Student Name
               if (showName && card.name) {
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(orient === 'landscape' ? 7.5 : 6.8);
+                doc.setFontSize(isLand ? 7.4 : 6.8);
                 doc.setTextColor(55, 65, 81);
-                doc.text(card.name.slice(0, 28), x + cellW / 2, rollY + 6.5, { align: 'center', maxWidth: cellW - 5 });
+                doc.text(card.name.slice(0, 28), x + cellW / 2, enrolY + (isLand ? 5.6 : 6.4), { align: 'center', maxWidth: cellW - 4 });
               }
 
               // Bottom footer line (College + Sem/Dept)
@@ -2049,7 +2100,7 @@
       // EXPORT 4: Room-Wise Student Allocation CSV
       document.getElementById('btn-export-csv').addEventListener('click', function () {
         if (generatedRooms.length === 0) { showAlert('global-alert', 'error', 'Generate a seat plan first.'); return; }
-        const lines = ['Room_No,Column,Row,Seat_Pos,Roll_No,Student_Name,Department,Semester,Candidate_Type'];
+        const lines = ['Room_No,Column,Row,Seat_Pos,Roll_No,Enrol_No,Student_Name,Department,Semester,Candidate_Type'];
         generatedRooms.forEach(function (rm) {
           for (let c = 0; c < rm.cols; c++) {
             const colLbl = getDisplayColLabel(rm, c);
@@ -2059,7 +2110,7 @@
               for (let s = 0; s < cell.length; s++) {
                 const st = cell[s];
                 if (!st) continue;
-                const row = [rm.roomNo, colLbl, r + 1, rm.seatsPerBench === 2 ? (s === 0 ? 'Left' : 'Right') : 'Single', st.rollNo, st.name, st.department, st.semester, st.candidateType];
+                const row = [rm.roomNo, colLbl, r + 1, rm.seatsPerBench === 2 ? (s === 0 ? 'Left' : 'Right') : 'Single', st.rollNo, st.enrolNo || '', st.name, st.department, st.semester, st.candidateType];
                 lines.push(row.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
               }
             }
