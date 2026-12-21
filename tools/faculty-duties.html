@@ -595,10 +595,10 @@
 
       function computeDutyHash(duties) {
         const canonical = duties.slice().sort(function (a, b) {
-          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Room_No) + '|' + String(a.Paper_Code))
-            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Room_No) + '|' + String(b.Paper_Code));
+          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Semester) + '|' + String(a.Paper_Code))
+            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Semester) + '|' + String(b.Paper_Code));
         }).map(function (d) {
-          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Room_No || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
+          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
         }).join(';;');
         let h = 2166136261;
         for (let i = 0; i < canonical.length; i++) {
@@ -638,6 +638,57 @@
         const w = h * ratio;
         doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
         return h;
+      }
+
+      function formatExamTitleLine(exam) {
+        const name = String(exam.Exam_Name || '').trim();
+        const sess = String(exam.Session || '').trim();
+        if (sess && name.toLowerCase().indexOf(sess.toLowerCase()) === -1) {
+          return name + ', ' + sess;
+        }
+        return name || ('Examination, ' + sess);
+      }
+
+      function drawGuSheetHeader(doc, guLogo, sheetTitle, exam, marginX) {
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = marginX || 12;
+        let y = 13;
+
+        // 1. GAUHATI UNIVERSITY above logo
+        doc.setFont('times', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(15, 15, 15);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2.5;
+
+        // 2. Centered GU Logo
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 15);
+        y += lh ? lh + 5.5 : 6;
+
+        // 3. Sheet Name (bold)
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text(sheetTitle, pw / 2, y, { align: 'center' });
+        y += 3.5;
+
+        // 4. Horizontal line
+        doc.setDrawColor(90, 90, 90);
+        doc.setLineWidth(0.45);
+        doc.line(mx, y, pw - mx, y);
+        y += 7;
+
+        // 5. Exam Name & Centre (left-aligned, bold)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(formatExamTitleLine(exam), mx, y);
+        y += 5.5;
+        doc.setFontSize(10);
+        const centreLine = 'Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga');
+        const centreWrapped = doc.splitTextToSize(centreLine, pw - mx * 2);
+        doc.text(centreWrapped, mx, y);
+        y += centreWrapped.length * 4.8 + 2.5;
+
+        return y;
       }
 
       function getActiveExam() {
@@ -1032,15 +1083,15 @@
 
           doc.autoTable({
             startY: y,
-            head: [['Sl.', 'Date', 'Shift', 'Semester', 'Room', 'Subject / Paper']],
+            head: [['Sl.', 'Date', 'Shift', 'Semester', 'Paper Code', 'Subject / Paper']],
             body: myDuties.map(function (d, i) {
               return [
                 String(i + 1),
                 formatDateDisplay(d.Exam_Date),
                 d.Shift || '',
                 d.Semester || '',
-                d.Room_No || '—',
-                (d.Paper_Name || '') + (d.Paper_Code ? ' (' + d.Paper_Code + ')' : '')
+                d.Paper_Code || '—',
+                d.Paper_Name || '—'
               ];
             }),
             theme: 'grid',
@@ -1049,10 +1100,10 @@
             headStyles: { fillColor: [238, 242, 248], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
             columnStyles: {
               0: { cellWidth: 10, halign: 'center' },
-              1: { cellWidth: 23, halign: 'center' },
-              2: { cellWidth: 42 },
-              3: { cellWidth: 24, halign: 'center' },
-              4: { cellWidth: 16, halign: 'center', fontStyle: 'bold' },
+              1: { cellWidth: 22, halign: 'center' },
+              2: { cellWidth: 40 },
+              3: { cellWidth: 22, halign: 'center' },
+              4: { cellWidth: 32, halign: 'center', fontStyle: 'bold' },
               5: { cellWidth: 'auto' }
             }
           });
@@ -1637,21 +1688,7 @@
           const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
           const pw = doc.internal.pageSize.getWidth();
 
-          let y = 10;
-          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
-          y += lh ? lh + 4 : 4;
-
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(12);
-          doc.text(String(serverCfg.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA').toUpperCase(), pw / 2, y, { align: 'center' });
-          y += 5;
-          doc.setFontSize(10.5);
-          doc.text('APPROVED INVIGILATION DUTY ROSTER', pw / 2, y, { align: 'center' });
-          y += 4.5;
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9.2);
-          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
-          y += 5;
+          const y = drawGuSheetHeader(doc, guLogo, 'Approved Invigilation Duty Roster', exam, 10);
 
           const rowMap = {};
           const keyOrder = [];

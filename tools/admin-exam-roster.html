@@ -844,9 +844,9 @@
         </div>
         <div class="form-grid-3">
           <div class="form-group">
-            <label for="rt-code">Paper Code</label>
-            <input id="rt-code" type="text" class="form-control" list="master-papers-dl" placeholder="e.g., PHY4300104MJ or ALL MAJOR">
-            <datalist id="master-papers-dl"></datalist>
+            <label for="rt-code">Paper Code *</label>
+            <input id="rt-code" type="text" class="form-control" required placeholder="e.g., XXX4300104MJ, XXX4300204MN, MDC03XXX03">
+            <div class="field-hint">Type generalized paper code manually (reflected on Appointment Letters &amp; Sign-In Sheets).</div>
           </div>
           <div class="form-group">
             <label for="rt-type">Paper Type</label>
@@ -863,12 +863,12 @@
           </div>
           <div class="form-group">
             <label for="rt-students">Total Students</label>
-            <input id="rt-students" type="number" min="0" class="form-control" placeholder="Auto or manual">
+            <input id="rt-students" type="number" min="0" class="form-control" placeholder="Optional">
           </div>
         </div>
         <div class="form-group">
           <label for="rt-name">Paper / Subject Name *</label>
-          <input id="rt-name" type="text" class="form-control" required placeholder="e.g., Major Paper 1 (All Arts &amp; Science) or Waves &amp; Optics">
+          <input id="rt-name" type="text" class="form-control" required placeholder="e.g., Major 3, Minor 2, MDC, AEC">
         </div>
 
         <div class="form-group" style="background:#f8fafd;border:1px solid var(--border);border-radius:9px;padding:12px;">
@@ -935,8 +935,6 @@
       let allRequests = [];
       let allLetterLog = [];
       let facultyList = [];
-      let masterPapers = [];
-      let attendanceCountsByCode = {};
 
       let activeExamId = '';
       let workingDuties = []; // editable copy for active exam
@@ -1026,10 +1024,10 @@
 
       function computeDutyHash(duties) {
         const canonical = duties.slice().sort(function (a, b) {
-          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Room_No) + '|' + String(a.Paper_Code))
-            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Room_No) + '|' + String(b.Paper_Code));
+          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Semester) + '|' + String(a.Paper_Code))
+            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Semester) + '|' + String(b.Paper_Code));
         }).map(function (d) {
-          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Room_No || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
+          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
         }).join(';;');
         // Lightweight deterministic FNV-1a hex hash (matches client & faculty page identically)
         let h = 2166136261;
@@ -1136,9 +1134,7 @@
               'Invigilation_Duties',
               'Duty_Requests',
               'Letter_Log',
-              'Faculty_List',
-              'Master_Papers',
-              'Student_Attendance'
+              'Faculty_List'
             ]
           });
           const R = (res && res.results) ? res.results : {};
@@ -1148,17 +1144,6 @@
           allRequests = (R.Duty_Requests && R.Duty_Requests.rows) ? R.Duty_Requests.rows : [];
           allLetterLog = (R.Letter_Log && R.Letter_Log.rows) ? R.Letter_Log.rows : [];
           facultyList = (R.Faculty_List && R.Faculty_List.rows) ? R.Faculty_List.rows : [];
-          masterPapers = (R.Master_Papers && R.Master_Papers.rows) ? R.Master_Papers.rows : [];
-
-          const attRows = (R.Student_Attendance && R.Student_Attendance.rows) ? R.Student_Attendance.rows : [];
-          attendanceCountsByCode = {};
-          attRows.forEach(function (r) {
-            const code = String(r.Paper_Code || '').trim().toUpperCase();
-            if (!code) return;
-            attendanceCountsByCode[code] = (attendanceCountsByCode[code] || 0) + 1;
-          });
-
-          syncMasterPapersDatalist();
           renderExamSelector(preserveExamId ? activeExamId : '');
           selectActiveExam(document.getElementById('exam-selector').value);
         } catch (err) {
@@ -1167,15 +1152,6 @@
           btn.disabled = false;
           btn.textContent = 'Refresh';
         }
-      }
-
-      function syncMasterPapersDatalist() {
-        const dl = document.getElementById('master-papers-dl');
-        dl.innerHTML = masterPapers.map(function (p) {
-          const cnt = attendanceCountsByCode[String(p.Paper_Code || '').toUpperCase()];
-          const info = (p.Paper_Name || '') + (cnt ? ' [' + cnt + ' students]' : '');
-          return '<option value="' + esc(p.Paper_Code) + '">' + esc(info) + '</option>';
-        }).join('');
       }
 
       function renderExamSelector(preferredId) {
@@ -1496,19 +1472,6 @@
 
       document.getElementById('rt-shift').addEventListener('change', function () {
         document.getElementById('rt-custom-shift-wrap').style.display = this.value === 'CUSTOM' ? 'block' : 'none';
-      });
-
-      document.getElementById('rt-code').addEventListener('change', function () {
-        const code = String(this.value || '').trim().toUpperCase();
-        const mp = masterPapers.find(function (p) { return String(p.Paper_Code || '').trim().toUpperCase() === code; });
-        if (mp) {
-          if (mp.Paper_Name) document.getElementById('rt-name').value = mp.Paper_Name;
-          if (mp.Paper_Type) document.getElementById('rt-type').value = mp.Paper_Type;
-          if (mp.Semester) document.getElementById('rt-sem').value = mp.Semester;
-        }
-        if (attendanceCountsByCode[code]) {
-          document.getElementById('rt-students').value = attendanceCountsByCode[code];
-        }
       });
 
       function openRoutineModal(existing) {
@@ -2388,6 +2351,57 @@
         return h;
       }
 
+      function formatExamTitleLine(exam) {
+        const name = String(exam.Exam_Name || '').trim();
+        const sess = String(exam.Session || '').trim();
+        if (sess && name.toLowerCase().indexOf(sess.toLowerCase()) === -1) {
+          return name + ', ' + sess;
+        }
+        return name || ('Examination, ' + sess);
+      }
+
+      function drawGuSheetHeader(doc, guLogo, sheetTitle, exam, marginX) {
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = marginX || 12;
+        let y = 13;
+
+        // 1. GAUHATI UNIVERSITY above logo
+        doc.setFont('times', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(15, 15, 15);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2.5;
+
+        // 2. Centered GU Logo
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 15);
+        y += lh ? lh + 5.5 : 6;
+
+        // 3. Sheet Name (bold)
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text(sheetTitle, pw / 2, y, { align: 'center' });
+        y += 3.5;
+
+        // 4. Horizontal line
+        doc.setDrawColor(90, 90, 90);
+        doc.setLineWidth(0.45);
+        doc.line(mx, y, pw - mx, y);
+        y += 7;
+
+        // 5. Exam Name & Centre (left-aligned, bold)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(formatExamTitleLine(exam), mx, y);
+        y += 5.5;
+        doc.setFontSize(10);
+        const centreLine = 'Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga');
+        const centreWrapped = doc.splitTextToSize(centreLine, pw - mx * 2);
+        doc.text(centreWrapped, mx, y);
+        y += centreWrapped.length * 4.8 + 2.5;
+
+        return y;
+      }
+
       // EXPORT 1: 4-Column A4 Portrait Duty Roster
       document.getElementById('btn-export-roster-pdf').addEventListener('click', async function () {
         const exam = getActiveExam();
@@ -2410,24 +2424,7 @@
           const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
           const pw = doc.internal.pageSize.getWidth();
 
-          let y = 10;
-          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
-          y += lh ? lh + 4 : 4;
-
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(12);
-          doc.text(String(serverCfg.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA').toUpperCase(), pw / 2, y, { align: 'center' });
-          y += 5;
-          doc.setFontSize(10.5);
-          doc.text('INVIGILATION DUTY ROSTER', pw / 2, y, { align: 'center' });
-          y += 4.5;
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9.2);
-          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
-          y += 4.2;
-          doc.setFontSize(8.4);
-          doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
-          y += 5;
+          const y = drawGuSheetHeader(doc, guLogo, 'Invigilation Duty Roster', exam, 10);
 
           // Group by (Exam_Date, Semester) — splitting same-date exams across different semesters into separate rows
           const rowMap = {};
@@ -2647,18 +2644,18 @@
             doc.text(bodyLines, 18, y);
             y += bodyLines.length * 5 + 3.5;
 
-            // Duty Schedule Table
+            // Duty Schedule Table (No Room No.; includes generalized Paper Code & Subject/Paper Name)
             doc.autoTable({
               startY: y,
-              head: [['Sl.', 'Date', 'Shift', 'Semester', 'Room', 'Subject / Paper']],
+              head: [['Sl.', 'Date', 'Shift', 'Semester', 'Paper Code', 'Subject / Paper']],
               body: list.map(function (d, i) {
                 return [
                   String(i + 1),
                   formatDateDisplay(d.Exam_Date),
                   d.Shift || '',
                   d.Semester || '',
-                  d.Room_No || '—',
-                  (d.Paper_Name || '') + (d.Paper_Code ? ' (' + d.Paper_Code + ')' : '')
+                  d.Paper_Code || '—',
+                  d.Paper_Name || '—'
                 ];
               }),
               theme: 'grid',
@@ -2667,10 +2664,10 @@
               headStyles: { fillColor: [238, 242, 248], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
               columnStyles: {
                 0: { cellWidth: 10, halign: 'center' },
-                1: { cellWidth: 23, halign: 'center' },
-                2: { cellWidth: 42 },
-                3: { cellWidth: 24, halign: 'center' },
-                4: { cellWidth: 16, halign: 'center', fontStyle: 'bold' },
+                1: { cellWidth: 22, halign: 'center' },
+                2: { cellWidth: 40 },
+                3: { cellWidth: 22, halign: 'center' },
+                4: { cellWidth: 32, halign: 'center', fontStyle: 'bold' },
                 5: { cellWidth: 'auto' }
               }
             });
@@ -2779,45 +2776,46 @@
               return rc !== 0 ? rc : String(a.Faculty_Name || '').localeCompare(String(b.Faculty_Name || ''));
             });
 
-            let y = 10;
-            const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
-            y += lh ? lh + 4 : 4;
+            const mx = 12;
+            let y = drawGuSheetHeader(doc, guLogo, 'Invigilator Attendance / Sign-In Register', exam, mx);
 
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11.5);
-            doc.text('INVIGILATOR ATTENDANCE / SIGN-IN REGISTER', pw / 2, y, { align: 'center' });
-            y += 5;
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
-            y += 4.5;
-            doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
-            y += 6;
+            // Unique Paper Names (Sub) and Paper Codes (Paper) for this Date & Shift
+            const paperNames = Array.from(new Set(rows.map(function (r) { return String(r.Paper_Name || '').trim(); }).filter(Boolean)));
+            const paperCodes = Array.from(new Set(rows.map(function (r) { return String(r.Paper_Code || '').trim(); }).filter(Boolean)));
+            const colRightX = pw / 2 + 2;
+            const halfW = (pw - mx * 2) / 2 - 4;
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9.5);
-            doc.text('Date: ' + formatDateDisplay(parts[0]), 14, y);
-            doc.text('Shift: ' + parts[1], pw - 14, y, { align: 'right' });
-            y += 4;
+            doc.text('Date: ' + formatDateDisplay(parts[0]), mx, y);
+            const shiftLines = doc.splitTextToSize('Shift: ' + parts[1], halfW + 2);
+            doc.text(shiftLines, colRightX, y);
+            y += Math.max(1, shiftLines.length) * 4.8 + 1.5;
+
+            const subLines = doc.splitTextToSize('Sub: ' + (paperNames.length ? paperNames.join(', ') : '—'), halfW);
+            const codeLines = doc.splitTextToSize('Paper: ' + (paperCodes.length ? paperCodes.join(', ') : '—'), halfW + 2);
+            doc.text(subLines, mx, y);
+            doc.text(codeLines, colRightX, y);
+            y += Math.max(subLines.length, codeLines.length) * 4.8 + 3;
 
             doc.autoTable({
               startY: y,
-              head: [['Sl.', 'Room No.', 'Invigilator Name', 'Department', 'Reporting Time', 'Signature', 'Remarks']],
+              head: [['Sl. No', 'Faculty Name', 'Designation', 'Room No.', 'Signature', 'Remarks']],
               body: rows.map(function (r, i) {
-                return [String(i + 1), r.Room_No || '—', r.Faculty_Name || '', r.Department || '', '', '', ''];
+                const desig = (r.Designation || 'Assistant Professor') + (r.Department ? '\n(' + r.Department + ')' : '');
+                return [String(i + 1), r.Faculty_Name || '', desig, r.Room_No || '—', '', ''];
               }),
               theme: 'grid',
-              margin: { left: 12, right: 12 },
-              styles: { fontSize: 8.8, cellPadding: 3.4, minCellHeight: 10, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2, valign: 'middle' },
-              headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+              margin: { left: mx, right: mx },
+              styles: { fontSize: 8.8, cellPadding: 3.2, minCellHeight: 11, textColor: [20, 20, 20], lineColor: [70, 70, 70], lineWidth: 0.25, valign: 'middle' },
+              headStyles: { fillColor: [242, 245, 250], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'left' },
               columnStyles: {
-                0: { cellWidth: 10, halign: 'center' },
-                1: { cellWidth: 18, halign: 'center', fontStyle: 'bold' },
-                2: { cellWidth: 46 },
-                3: { cellWidth: 32 },
-                4: { cellWidth: 24 },
-                5: { cellWidth: 34 },
-                6: { cellWidth: 22 }
+                0: { cellWidth: 12, halign: 'center' },
+                1: { cellWidth: 48, fontStyle: 'bold' },
+                2: { cellWidth: 40 },
+                3: { cellWidth: 19, halign: 'center', fontStyle: 'bold' },
+                4: { cellWidth: 38 },
+                5: { cellWidth: 29 }
               }
             });
 
@@ -2904,20 +2902,7 @@
           const pw = doc.internal.pageSize.getWidth();
           const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
 
-          let y = 10;
-          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
-          y += lh ? lh + 4 : 4;
-
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(11.5);
-          doc.text('APPOINTMENT LETTER ACKNOWLEDGEMENT REGISTER', pw / 2, y, { align: 'center' });
-          y += 5;
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9.5);
-          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
-          y += 4.5;
-          doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
-          y += 5;
+          const y = drawGuSheetHeader(doc, guLogo, 'Appointment Letter Acknowledgement Register', exam, 10);
 
           doc.autoTable({
             startY: y,
