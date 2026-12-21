@@ -18,6 +18,7 @@ window.APP_CONFIG = {
   // Local image paths (stored in assets/ to avoid CORS issues in jsPDF)
   COLLEGE_LOGO: 'assets/college_logo.png',
   GU_LOGO: 'assets/gu_logo.png',
+  GOVT_LOGO: 'assets/govt_logo.png',
 
   // Optional slim pale-yellow highlight bar on index.html (set enabled: false to hide)
   PUBLIC_BANNER: {
@@ -56,15 +57,16 @@ window.APP_CONFIG = {
     }
   ],
 
-  // Permission Tags Catalog (used by Admin Settings checkboxes in Step 3)
+  // Permission Tags Catalog (used by Admin Settings checkboxes)
   PERMISSIONS_CATALOG: [
-    { tag: 'SUBMIT_EXAMINER', label: 'Submit Examiners', group: 'Examinations' },
+    { tag: 'VIEW_DUTY', label: 'View Exam Duties & Exchanges', group: 'Examinations' },
+    { tag: 'SUBMIT_EXAMINER', label: 'Submit Practical Examiners', group: 'Examinations' },
+    { tag: 'SUBMIT_QP', label: 'Submit Common Course QPs', group: 'Examinations' },
     { tag: 'DOWNLOAD_FOIL', label: 'Download Marks Foils', group: 'Examinations' },
     { tag: 'DOWNLOAD_TOPSHEET', label: 'Download Top Sheets', group: 'Examinations' },
     { tag: 'DOWNLOAD_DISPATCH', label: 'Download Dispatch Registers', group: 'Examinations' },
     { tag: 'DOWNLOAD_LETTER', label: 'Download Appointment Letters', group: 'Examinations' },
     { tag: 'DOWNLOAD_EXAM_DOCS', label: 'Internal, Final & Zone Docs', group: 'Examinations' }
-    // Future modules: add a tag here (e.g., { tag: 'ACADEMIC_FEEDBACK', label: 'Academic Feedback', group: 'Academic' })
   ],
 
   // Editable department list used in Admin Settings & dropdowns
@@ -84,7 +86,6 @@ window.APP_CONFIG = {
     'Political Science',
     'Sociology',
     'Zoology'
-    // Add your remaining college departments here
   ],
 
   // Top-level Office Suite Dashboard Cards (shown after login on portal.html)
@@ -92,18 +93,36 @@ window.APP_CONFIG = {
     {
       id: 'examinations',
       title: 'Examinations',
-      subtitle: 'Marks foils, top sheets, dispatch registers, letters & examiner nominations',
+      subtitle: 'Marks foils, practical examiners, common course QPs, top sheets & dispatch',
       href: 'tools/examinations.html',
       icon: 'exam',
       adminOnly: false,
       anyPermissions: [
         'SUBMIT_EXAMINER',
+        'SUBMIT_QP',
         'DOWNLOAD_FOIL',
         'DOWNLOAD_TOPSHEET',
         'DOWNLOAD_DISPATCH',
         'DOWNLOAD_LETTER',
         'DOWNLOAD_EXAM_DOCS'
       ]
+    },
+    {
+      id: 'faculty-duties',
+      title: 'My Exam Duties',
+      subtitle: 'View approved invigilation & practical duties, request swaps & download letters',
+      href: 'tools/faculty-duties.html',
+      icon: 'clipboard',
+      adminOnly: false,
+      anyPermissions: ['VIEW_DUTY']
+    },
+    {
+      id: 'exam-roster',
+      title: 'Exam Routine & Roster',
+      subtitle: 'Schedule exam shifts, auto-allocate invigilators, approve swaps & export PDFs',
+      href: 'tools/admin-exam-roster.html',
+      icon: 'calendar',
+      adminOnly: true
     },
     {
       id: 'attendance',
@@ -114,13 +133,13 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
-  id: 'faculty',
-  title: 'Faculty Directory',
-  subtitle: 'Manage 40 teaching staff, invigilation pool & DOB login resets',
-  href: 'tools/admin-faculty.html',
-  icon: 'users',
-  adminOnly: true
-},
+      id: 'faculty',
+      title: 'Faculty Directory',
+      subtitle: 'Manage 40 teaching staff, invigilation pool & DOB login resets',
+      href: 'tools/admin-faculty.html',
+      icon: 'users',
+      adminOnly: true
+    },
     {
       id: 'public-uploads',
       title: 'Public Documents',
@@ -137,28 +156,18 @@ window.APP_CONFIG = {
       icon: 'settings',
       adminOnly: true
     }
-    // Plug in future Office Suite modules below:
-    // {
-    //   id: 'feedback',
-    //   title: 'Academic Feedback',
-    //   subtitle: 'Department feedback collection & summaries',
-    //   href: 'tools/academic-feedback.html',
-    //   icon: 'clipboard',
-    //   adminOnly: false,
-    //   anyPermissions: ['ACADEMIC_FEEDBACK']
-    // }
   ],
 
   // Sub-tools displayed inside tools/examinations.html (filtered by permission tag)
   EXAM_TOOLS: [
     {
-      id: 'submit-examiner',
-      title: 'Submit Examiners',
-      subtitle: 'Nominate external/internal practical examiners & optional scan upload',
-      href: 'submit-examiner.html',
-      icon: 'users',
-      permission: 'SUBMIT_EXAMINER',
-      status: 'Upcoming'
+      id: 'faculty-duties-sub',
+      title: 'My Exam Duties & Exchanges',
+      subtitle: 'Approved invigilation/practical duties, peer swaps & official appointment letters',
+      href: 'faculty-duties.html',
+      icon: 'clipboard',
+      permission: 'VIEW_DUTY',
+      status: 'Ready'
     },
     {
       id: 'marks-foil',
@@ -168,6 +177,24 @@ window.APP_CONFIG = {
       icon: 'file',
       permission: 'DOWNLOAD_FOIL',
       status: 'Ready'
+    },
+    {
+      id: 'submit-examiner',
+      title: 'Practical Examination & Examiners',
+      subtitle: 'Nominate external/internal practical examiners & generate appointment letters',
+      href: 'submit-examiner.html',
+      icon: 'users',
+      permission: 'SUBMIT_EXAMINER',
+      status: 'Upcoming'
+    },
+    {
+      id: 'submit-qp',
+      title: 'Common Course Question Papers',
+      subtitle: 'HoD private upload for AEC, MDC, SEC & VAC question papers',
+      href: 'submit-qp.html',
+      icon: 'upload',
+      permission: 'SUBMIT_QP',
+      status: 'Upcoming'
     },
     {
       id: 'top-sheet',
@@ -181,19 +208,10 @@ window.APP_CONFIG = {
     {
       id: 'dispatch-register',
       title: 'Dispatch Registers',
-      subtitle: 'Packet & answer script dispatch registers (PDF)',
+      subtitle: 'Packet labels, dispatch registers & end-of-exam absentee list (PDF)',
       href: 'dispatch-register.html',
       icon: 'list',
       permission: 'DOWNLOAD_DISPATCH',
-      status: 'Upcoming'
-    },
-    {
-      id: 'appointment-letter',
-      title: 'Appointment Letters',
-      subtitle: 'Practical examiner appointment letters (direct PC download)',
-      href: 'appointment-letter.html',
-      icon: 'mail',
-      permission: 'DOWNLOAD_LETTER',
       status: 'Upcoming'
     },
     {
