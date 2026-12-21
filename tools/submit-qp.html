@@ -1119,23 +1119,31 @@
         return s === 'APPROVED' || s === 'LOCKED' || s === 'RECEIVED';
       }
 
-      function isCommonType(paperType, paperCode) {
+      function isCommonType(paperType, paperCode, deptName) {
         const t = String(paperType || '').toUpperCase();
         const c = String(paperCode || '').toUpperCase();
-        return /AEC|MDC|SEC|VAC|IDC|ABILITY|MULTIDISCIPLINARY|SKILL|VALUE/.test(t) || /^(AEC|MDC|SEC|VAC|IDC)/.test(c);
+        const d = String(deptName || '').trim().toUpperCase();
+        if (/AEC|AECC|MDC|SEC|VAC|IDC|COMMON|ABILITY|MULTIDISCIPLINARY|SKILL|VALUE|MIL/.test(t)) return true;
+        if (/^(AEC|AECC|MDC|SEC|VAC|IDC|VAC)/.test(c) || /(AEC|MDC|SEC|VAC|IDC)$/.test(c)) return true;
+        if (deptName !== undefined && (d === '' || d === 'ALL' || d === 'COMMON' || d === 'COMMON COURSE' || d === 'GENERAL')) return true;
+        return false;
       }
 
       function normalizeSemNumber(semStr) {
         const s = String(semStr || '').trim().toLowerCase();
         if (!s) return '';
-        if (/\b(1|1st|i|first)\b/.test(s)) return '1';
-        if (/\b(2|2nd|ii|second)\b/.test(s)) return '2';
-        if (/\b(3|3rd|iii|third)\b/.test(s)) return '3';
-        if (/\b(4|4th|iv|fourth)\b/.test(s)) return '4';
-        if (/\b(5|5th|v|fifth)\b/.test(s)) return '5';
-        if (/\b(6|6th|vi|sixth)\b/.test(s)) return '6';
-        if (/\b(7|7th|vii|seventh)\b/.test(s)) return '7';
-        if (/\b(8|8th|viii|eighth)\b/.test(s)) return '8';
+        const dm = s.match(/\b([1-8])(?:st|nd|rd|th)?\b/);
+        if (dm) return dm[1];
+        const sm = s.match(/(?:sem|semester)[_\-\s]*([1-8])/);
+        if (sm) return sm[1];
+        if (/\b(first|i)\b/.test(s)) return '1';
+        if (/\b(second|ii)\b/.test(s)) return '2';
+        if (/\b(third|iii)\b/.test(s)) return '3';
+        if (/\b(fourth|iv)\b/.test(s)) return '4';
+        if (/\b(fifth|v)\b/.test(s)) return '5';
+        if (/\b(sixth|vi)\b/.test(s)) return '6';
+        if (/\b(seventh|vii)\b/.test(s)) return '7';
+        if (/\b(eighth|viii)\b/.test(s)) return '8';
         return s;
       }
 
@@ -2756,7 +2764,7 @@
           const rDept = String(r.Department || '').trim().toLowerCase();
           const code = String(r.Paper_Code || '').trim().toUpperCase();
           if (!code) return;
-          if (rDept === deptLower && !isCommonType(r.Paper_Type, code)) {
+          if (rDept === deptLower && !isCommonType(r.Paper_Type, code, r.Department)) {
             if (!deptPapersMap[code]) {
               deptPapersMap[code] = {
                 code: code,
@@ -2774,7 +2782,7 @@
           const mDept = String(m.Department || '').trim().toLowerCase();
           const code = String(m.Paper_Code || '').trim().toUpperCase();
           if (!code || deptPapersMap[code]) return;
-          if (mDept === deptLower && !isCommonType(m.Paper_Type, code)) {
+          if (mDept === deptLower && !isCommonType(m.Paper_Type, code, m.Department)) {
             deptPapersMap[code] = {
               code: code,
               name: String(m.Paper_Name || '').trim(),
@@ -2785,9 +2793,17 @@
           }
         });
 
-        // Group 2: Common Course Papers (Assigned Dept papers first; or all common from Attendance + Catalog)
-        const assignedForDept = getAssignedPaperCodesForDept(sessVal, deptVal);
-        const hasAssigned = Object.keys(assignedForDept).length > 0;
+        // Group 2: Common Course Papers
+        // Scope department assignments strictly to THIS semester so assigning a 1st-Sem paper never hides 3rd-Sem common papers
+        const assignedAllSess = getAssignedPaperCodesForDept(sessVal, deptVal);
+        const assignedInSem = {};
+        Object.keys(assignedAllSess).forEach(function (c) {
+          const a = assignedAllSess[c];
+          if (!semNum || normalizeSemNumber(a.Semester) === semNum) {
+            assignedInSem[c] = a;
+          }
+        });
+        const hasAssigned = Object.keys(assignedInSem).length > 0;
         const showAllCommon = document.getElementById('mf-show-all-chk').checked;
         document.getElementById('mf-show-all-wrap').style.display = hasAssigned ? 'block' : 'none';
 
@@ -2795,7 +2811,7 @@
         const addCommon = function (code, name, type, program, source) {
           const c = String(code || '').trim().toUpperCase();
           if (!c || deptPapersMap[c] || commonPapersMap[c]) return;
-          if (hasAssigned && !showAllCommon && !assignedForDept[c]) return;
+          if (hasAssigned && !showAllCommon && !assignedInSem[c]) return;
           commonPapersMap[c] = {
             code: c,
             name: String(name || '').trim(),
@@ -2805,30 +2821,45 @@
           };
         };
 
-        // Add explicitly assigned papers first
-        Object.keys(assignedForDept).forEach(function (c) {
-          const a = assignedForDept[c];
-          if (!semNum || normalizeSemNumber(a.Semester) === semNum) {
-            addCommon(a.Paper_Code, a.Paper_Name, a.Paper_Type, '', 'Assigned');
-          }
+        // 2a. Explicitly assigned common papers for this dept + semester
+        Object.keys(assignedInSem).forEach(function (c) {
+          const a = assignedInSem[c];
+          addCommon(a.Paper_Code, a.Paper_Name, a.Paper_Type, '', 'Assigned');
         });
 
-        // Add Attendance common papers (Department = ALL or AEC/MDC/SEC/VAC)
+        // 2b. Common papers from Student_Attendance (visible rows for HoD or all rows for Admin)
         attendanceRows.forEach(function (r) {
           if (sessVal && String(r.Session || '').trim() !== sessVal) return;
           if (semNum && normalizeSemNumber(r.Semester) !== semNum) return;
-          const rDept = String(r.Department || '').trim().toLowerCase();
           const code = String(r.Paper_Code || '').trim().toUpperCase();
-          if (rDept === 'all' || isCommonType(r.Paper_Type, code)) {
+          if (!code) return;
+          if (isCommonType(r.Paper_Type, code, r.Department)) {
             addCommon(code, r.Paper_Name, r.Paper_Type, r.Program, 'Attendance');
           }
         });
 
-        // Add Common_Course_Papers catalog
-        catalogPapers.forEach(function (p) {
-          if (sessVal && String(p.Session || '').trim() !== sessVal) return;
-          if (semNum && normalizeSemNumber(p.Semester) !== semNum) return;
-          addCommon(p.Paper_Code, p.Paper_Name, p.Paper_Type, '', 'Catalog');
+        // 2c. Common papers from Master_Papers (SHARED_READ_TABS — always 100% readable by HoDs even when Student_Attendance Department is COMMON/blank)
+        masterPapers.forEach(function (m) {
+          if (semNum && normalizeSemNumber(m.Semester) !== semNum) return;
+          const code = String(m.Paper_Code || '').trim().toUpperCase();
+          if (!code) return;
+          if (isCommonType(m.Paper_Type, code, m.Department)) {
+            addCommon(code, m.Paper_Name, m.Paper_Type, '', 'Master Papers');
+          }
+        });
+
+        // 2d. Common papers from Common_Course_Papers catalog (exact Session first; fallback to any active catalog entry for this semester if Session labels differ)
+        const exactSessCatalog = catalogPapers.filter(function (p) {
+          return (!sessVal || String(p.Session || '').trim().toLowerCase() === sessVal.toLowerCase()) &&
+            (!semNum || normalizeSemNumber(p.Semester) === semNum);
+        });
+        const catalogPool = exactSessCatalog.length > 0
+          ? exactSessCatalog
+          : catalogPapers.filter(function (p) {
+              return isPaperActive(p) && (!semNum || normalizeSemNumber(p.Semester) === semNum);
+            });
+        catalogPool.forEach(function (p) {
+          addCommon(p.Paper_Code, p.Paper_Name, p.Paper_Type, '', 'Common Catalog');
         });
 
         const deptList = Object.keys(deptPapersMap).sort().map(function (k) { mfPaperLookup[k] = deptPapersMap[k]; return deptPapersMap[k]; });
@@ -2915,7 +2946,14 @@
         cascadeMfPapers(true);
         renderMyMfTable();
       });
-      document.getElementById('mf-paper').addEventListener('change', updateMfStatusWarning);
+      document.getElementById('mf-paper').addEventListener('change', function () {
+        const pInfo = mfPaperLookup[this.value];
+        const ftSel = document.getElementById('mf-foil-type');
+        if (pInfo && isCommonType(pInfo.type, pInfo.code) && ftSel.value === 'Internal / Sessional') {
+          ftSel.value = 'Common Course';
+        }
+        updateMfStatusWarning();
+      });
       document.getElementById('mf-foil-type').addEventListener('change', updateMfStatusWarning);
       document.getElementById('mf-show-all-chk').addEventListener('change', function () { cascadeMfPapers(true); });
 
