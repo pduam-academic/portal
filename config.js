@@ -195,7 +195,7 @@ window.APP_CONFIG = {
       href: 'submit-qp.html',
       icon: 'upload',
       permission: 'SUBMIT_QP',
-      status: 'Ready'
+      status: 'Ready' 
     },
     {
       id: 'top-sheet',
