@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Sheet, Dispatch Register &amp; Absentees — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 175px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .sub-block {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .sub-block-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 125px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 190px;
+      max-width: 260px;
+    }
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .edit-banner.show { display: flex; }
+
+    .roll-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .roll-chip {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #14532d;
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.1s ease;
+    }
+
+    .roll-chip:hover {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .roll-chip.state-absent {
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #9a3412;
+    }
+
+    .roll-chip.state-expelled {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    .roll-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 0.81rem;
+    }
+
+    .roll-chip-name {
+      font-size: 0.7rem;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .state-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .prefix-group-hdr {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      background: #eef4fc;
+      border: 1px solid #d2e1f4;
+      border-radius: 6px;
+      padding: 4px 10px;
+      margin: 10px 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prefix-summary-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .export-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f5f9ff;
+      border: 1px solid #cfe0f5;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .subtab-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #eef2f7;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: #fff;
+      color: var(--brand-dark);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .zone-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zone-card.inactive {
+      opacity: 0.65;
+      background: #f8fafc;
+    }
+
+    .zone-addr {
+      white-space: pre-line;
+      font-size: 0.82rem;
+      color: #334155;
+      background: #f8fafd;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+    }
+
+    .modal-box.modal-wide {
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 860px) {
+      .form-grid-4, .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; }
+      .toolbar .form-control, .toolbar .search-input { width: 100%; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span>Form No. 10 Top Sheet · Packet Labels · Script Dispatch Register · Absentee Statement</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Dispatch & Top Sheet Workspace">
+      <button type="button" class="tab-btn active" data-tab="entry">1. Daily Entry &amp; Top Sheet</button>
+      <button type="button" class="tab-btn" data-tab="dispatch">
+        2. Dispatch Register &amp; Labels <span id="dispatch-count-pill" class="tab-pill" style="display:none;background:#155da8;">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="absentees">
+        3. Absentee Statement <span id="absent-count-pill" class="tab-pill" style="display:none;">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="zones">4. Evaluation Zones</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: DAILY SCRIPT ENTRY & FORM NO. 10 TOP SHEET
+         ===================================================== -->
+    <section id="pane-entry" class="tab-pane active">
+      <div id="edit-banner" class="edit-banner">
+        <span id="edit-banner-text">Editing saved dispatch record</span>
+        <button type="button" class="btn btn-sm" id="cancel-edit-btn">Cancel Edit &amp; New Entry</button>
+      </div>
+
+      <div class="stats-strip" id="entry-stats"></div>
+
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>1. Packet &amp; Paper Selection</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Select Paper Code to load all enrolled students (Regular + Lateral Entry combined) from <code>Student_Attendance</code>.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="refresh-all-btn">Refresh Data</button>
+            <button type="button" class="btn btn-sm" id="reset-entry-btn">Reset Form</button>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="en-session">Academic Session *</label>
+              <select id="en-session" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="en-date">Exam Date *</label>
+              <input id="en-date" type="date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="en-shift">Shift *</label>
+              <select id="en-shift" class="form-control">
+                <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                <option value="Morning (9:00 AM - 11:30 AM)">Morning (9:00 AM - 11:30 AM)</option>
+                <option value="Afternoon (1:30 PM - 4:30 PM)">Afternoon (1:30 PM - 4:30 PM)</option>
+                <option value="Afternoon (1:30 PM - 4:00 PM)">Afternoon (1:30 PM - 4:00 PM)</option>
+                <option value="CUSTOM">Custom Shift...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="en-exam-title">Exam Heading (for PDFs)</label>
+              <input id="en-exam-title" type="text" class="form-control" placeholder="FYUGP Odd Semester Examination, 2026-27">
+            </div>
+          </div>
+
+          <div class="form-group" id="en-custom-shift-wrap" style="display:none;">
+            <label for="en-custom-shift">Custom Shift Label *</label>
+            <input id="en-custom-shift" type="text" class="form-control" placeholder="e.g., Morning (10:00 AM - 1:00 PM)">
+          </div>
+
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="en-sem">Semester *</label>
+              <select id="en-sem" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="en-prog">Program / Stream</label>
+              <select id="en-prog" class="form-control"><option value="">All Programs</option></select>
+            </div>
+            <div class="form-group">
+              <label for="en-cand-group">Candidate Group *</label>
+              <select id="en-cand-group" class="form-control">
+                <option value="Regular + Lateral">Regular + Lateral (Combined Top Sheet)</option>
+                <option value="Regular">Regular Only</option>
+                <option value="Lateral">Lateral Entry Only</option>
+                <option value="Arrear">Arrear Only</option>
+                <option value="All Candidates">All Candidates (Regular + Lateral + Arrear)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="en-dept">Department Filter</label>
+              <select id="en-dept" class="form-control"><option value="">All Departments</option></select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="en-paper">Paper Code &amp; Paper Name *</label>
+              <select id="en-paper" class="form-control">
+                <option value="">-- Select Semester first --</option>
+              </select>
+              <div class="field-hint" id="en-paper-hint"></div>
+            </div>
+            <div class="form-group">
+              <label for="en-zone">Evaluation Zone / Destination *</label>
+              <select id="en-zone" class="form-control">
+                <option value="">-- Select Evaluation Zone --</option>
+              </select>
+              <div class="field-hint">Manage evaluation zone addresses in Tab 4.</div>
+            </div>
+          </div>
+
+          <div class="form-grid-4">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="en-pkt">Packet No. *</label>
+              <input id="en-pkt" type="text" class="form-control" placeholder="e.g., 1, 7, PHY-01">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="en-subpkt">Sub-Packet (Optional)</label>
+              <input id="en-subpkt" type="text" class="form-control" placeholder="e.g., A, B (or blank)">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="en-subj-lbl">Subject / Course Label</label>
+              <input id="en-subj-lbl" type="text" class="form-control" placeholder="e.g., Major 3 / Physics / AEC">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="en-remarks">Remarks (Optional)</label>
+              <input id="en-remarks" type="text" class="form-control" placeholder="e.g., Sealed &amp; handed over">
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Marking Grid -->
+        <div class="sub-block" style="margin-bottom:14px;">
+          <div class="sub-block-title">
+            <span>2. Mark Absent &amp; Expelled Candidates (Click chip: Present &rarr; Absent &rarr; Expelled)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="mark-all-present-btn">All Present</button>
+              <button type="button" class="btn btn-sm" id="add-manual-roll-btn">+ Add Manual Roll</button>
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-bottom:10px;">
+            <div class="toolbar-group">
+              <input id="quick-absent-input" type="text" class="form-control" style="flex:1 1 250px;" placeholder="Quick-mark Absent by last 4 digits (e.g., 0014, 0042, 0107)">
+              <button type="button" class="btn btn-sm" id="apply-quick-absent-btn">Mark Absent</button>
+              <button type="button" class="btn btn-sm btn-danger" id="apply-quick-expel-btn">Mark Expelled</button>
+            </div>
+            <div class="toolbar-group" style="flex:0 0 auto;">
+              <input id="roll-search-input" type="search" class="form-control" style="width:180px;" placeholder="Filter rolls / name...">
+            </div>
+          </div>
+
+          <div id="roll-marking-container">
+            <div class="empty-state">Select a Semester and Paper Code above to load enrolled candidates.</div>
+          </div>
+        </div>
+
+        <!-- Live Multi-Prefix Top Sheet Summary -->
+        <div id="prefix-summary-wrap" class="prefix-summary-box" style="display:none;margin-bottom:14px;"></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary" id="save-dispatch-btn">Save to Dispatch Register</button>
+          <button type="button" class="btn btn-primary" id="download-topsheet-btn" style="background:#0f766e;border-color:#0f766e;">Download Form No. 10 Top Sheet PDF</button>
+          <button type="button" class="btn" id="download-single-label-btn">Download Packet Label PDF</button>
+          <label class="check-inline" style="margin-left:6px;">
+            <input type="checkbox" id="opt-compact-ranges">
+            <span>Compact roll ranges (e.g. 0001–0025) on Top Sheet</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: DISPATCH REGISTER & PACKET LABELS
+         ===================================================== -->
+    <section id="pane-dispatch" class="tab-pane">
+      <div class="stats-strip" id="dispatch-stats"></div>
+
+      <div class="export-bar">
+        <strong style="font-size:0.84rem;color:var(--brand-dark);">Batch Exports (Filtered Rows):</strong>
+        <button type="button" class="btn btn-primary btn-sm" id="batch-dispatch-pdf-btn">Dispatch Register PDF</button>
+        <button type="button" class="btn btn-primary btn-sm" id="batch-labels-pdf-btn" style="background:#0f766e;border-color:#0f766e;">Packet Labels PDF</button>
+        <select id="label-layout-sel" class="form-control" style="width:auto;padding:5px 9px;font-size:0.82rem;">
+          <option value="2">2 Labels / A4 Page (Large)</option>
+          <option value="4">4 Labels / A4 Page (Compact)</option>
+          <option value="1">1 Label / A4 Page (Oversized)</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="batch-topsheets-pdf-btn">Combined Top Sheets PDF</button>
+        <button type="button" class="btn btn-sm" id="dispatch-csv-btn">Export CSV</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="dsp-search" type="search" class="form-control search-input" placeholder="Search packet, paper, dept, zone...">
+            <select id="dsp-session" class="form-control"><option value="">All Sessions</option></select>
+            <select id="dsp-date" class="form-control"><option value="">All Dates</option></select>
+            <select id="dsp-shift" class="form-control"><option value="">All Shifts</option></select>
+            <select id="dsp-sem" class="form-control"><option value="">All Semesters</option></select>
+            <select id="dsp-zone" class="form-control"><option value="">All Zones</option></select>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm" id="dsp-refresh-btn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Packet</th>
+                <th>Date &amp; Shift</th>
+                <th>Sem &amp; Group</th>
+                <th>Paper Code &amp; Name</th>
+                <th>Scripts (P / A / E)</th>
+                <th>Evaluation Zone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dispatch-tbody">
+              <tr><td colspan="7" class="empty-state">No script dispatch entries saved yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="dispatch-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: END-OF-EXAM ABSENTEE STATEMENT
+         ===================================================== -->
+    <section id="pane-absentees" class="tab-pane">
+      <div class="stats-strip" id="absent-stats"></div>
+
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div class="subtab-switch" role="tablist">
+            <button type="button" class="subtab-btn active" data-abs-view="paper">Date &amp; Paper-Wise Statement</button>
+            <button type="button" class="subtab-btn" data-abs-view="student">Student-Wise Summary</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="abs-pdf-btn">Download Absentee Statement PDF</button>
+            <button type="button" class="btn btn-sm" id="abs-doc-btn">Download Word (.doc)</button>
+            <button type="button" class="btn btn-sm" id="abs-csv-btn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="abs-search" type="search" class="form-control search-input" placeholder="Search roll no, paper code, dept...">
+            <select id="abs-session" class="form-control"><option value="">All Sessions</option></select>
+            <select id="abs-sem" class="form-control"><option value="">All Semesters</option></select>
+            <select id="abs-prog" class="form-control"><option value="">All Programs</option></select>
+            <select id="abs-date" class="form-control"><option value="">All Dates</option></select>
+          </div>
+        </div>
+
+        <div id="abs-view-paper">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sl.</th>
+                  <th>Date &amp; Shift</th>
+                  <th>Semester</th>
+                  <th>Paper Code &amp; Name</th>
+                  <th>Absent Roll Number(s)</th>
+                  <th>Total Absent</th>
+                  <th>Expelled</th>
+                </tr>
+              </thead>
+              <tbody id="abs-paper-tbody">
+                <tr><td colspan="7" class="empty-state">No absentees recorded in saved dispatch entries yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="abs-view-student" style="display:none;">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sl.</th>
+                  <th>Roll No.</th>
+                  <th>Student Name</th>
+                  <th>Semester &amp; Dept</th>
+                  <th>Status</th>
+                  <th>Missed Paper(s) &amp; Date(s)</th>
+                </tr>
+              </thead>
+              <tbody id="abs-student-tbody">
+                <tr><td colspan="6" class="empty-state">No absentee students found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="field-hint" id="abs-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 4: EVALUATION ZONES & ADDRESS BOOK
+         ===================================================== -->
+    <section id="pane-zones" class="tab-pane">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>Evaluation Zones &amp; Dispatch Addresses (<code>Dispatch_Zones</code>)</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Maintain reusable GU Evaluation Zone &amp; Controller of Examinations addresses for Packet Labels and Dispatch Registers.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="seed-zones-btn">Add Default GU Zones</button>
+            <button type="button" class="btn btn-primary btn-sm" id="add-zone-btn">+ Add Evaluation Zone</button>
+          </div>
+        </div>
+
+        <div id="zones-grid" class="zone-grid">
+          <div class="empty-state">No evaluation zones configured yet. Click "Add Default GU Zones" or "+ Add Evaluation Zone".</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD / EDIT EVALUATION ZONE -->
+  <div id="zone-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="zone-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="zone-modal-title">Add Evaluation Zone</h3>
+      <div id="zone-modal-alert" class="alert"></div>
+      <form id="zone-form">
+        <div class="form-group">
+          <label for="zm-name">Zone / Destination Short Name *</label>
+          <input id="zm-name" type="text" class="form-control" required placeholder="e.g., Goalpara College Evaluation Zone (Science)">
+        </div>
+        <div class="form-group">
+          <label for="zm-addr">Full Postal Address Lines (One line per row — printed on Packet Labels) *</label>
+          <textarea id="zm-addr" rows="5" class="form-control" required placeholder="The Zonal Officer&#10;Gauhati University Evaluation Zone&#10;Goalpara College, Goalpara&#10;Assam - 783101"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="zm-active">Status</label>
+          <select id="zm-active" class="form-control">
+            <option value="TRUE">Active</option>
+            <option value="FALSE">Inactive</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="zm-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="zm-save">Save Zone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      let attendanceRows = [];
+      let dispatchZones = [];
+      let scriptDispatches = [];
+
+      // Tab 1 working state
+      let editingRecordId = null;
+      let editingZoneId = null;
+      let paperLookup = {}; // paperCode -> { code, name, dept, type, program, students: [...] }
+      let workingStudents = []; // [{ rollNo, enrolNo, name, department, candidateType, candKind, state: 'P'|'A'|'E' }]
+      let activeAbsView = 'paper';
+      const logoCache = {};
+
+      document.title = 'Top Sheet, Dispatch Register & Absentees — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Answer Script Dispatch Control';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function normalizeSemNumber(semStr) {
+        const s = String(semStr || '').trim().toLowerCase();
+        if (!s) return '';
+        const dm = s.match(/\b([1-8])(?:st|nd|rd|th)?\b/);
+        if (dm) return dm[1];
+        const sm = s.match(/(?:sem|semester)[_\-\s]*([1-8])/);
+        if (sm) return sm[1];
+        if (/\b(first|i)\b/.test(s)) return '1';
+        if (/\b(second|ii)\b/.test(s)) return '2';
+        if (/\b(third|iii)\b/.test(s)) return '3';
+        if (/\b(fourth|iv)\b/.test(s)) return '4';
+        if (/\b(fifth|v)\b/.test(s)) return '5';
+        if (/\b(sixth|vi)\b/.test(s)) return '6';
+        if (/\b(seventh|vii)\b/.test(s)) return '7';
+        if (/\b(eighth|viii)\b/.test(s)) return '8';
+        return s;
+      }
+
+      function semDisplayLabel(semStr) {
+        const n = normalizeSemNumber(semStr);
+        const map = { '1': '1st Semester', '2': '2nd Semester', '3': '3rd Semester', '4': '4th Semester', '5': '5th Semester', '6': '6th Semester', '7': '7th Semester', '8': '8th Semester' };
+        return map[n] || String(semStr || '').trim();
+      }
+
+      function formatDateDisplay(isoDate) {
+        const s = String(isoDate || '').trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return s || '—';
+      }
+
+      function classifyCandidateType(candType, rollNo) {
+        const ct = String(candType || '').toLowerCase();
+        if (/arrear|backlog|repeat|\bex\b/.test(ct)) return 'ARREAR';
+        if (/lateral/.test(ct)) return 'LATERAL';
+        const r = String(rollNo || '').trim();
+        const homeCode = String(serverCfg.COLLEGE_CODE || '183').trim();
+        const m = r.match(/^[A-Za-z]{2}-\d{3}-(\d{3})-\d+$/);
+        if (m && homeCode && m[1] !== homeCode && !/regular/.test(ct)) return 'LATERAL';
+        return 'REGULAR';
+      }
+
+      function naturalRollCompare(a, b) {
+        return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+      }
+
+      function splitRollPrefix(roll) {
+        const s = String(roll || '').trim();
+        const m = s.match(/^(.*[-/])(\d+)$/);
+        if (m) return { prefix: m[1].replace(/[-/]$/, ''), sep: m[1].slice(-1), tail: m[2] };
+        const m2 = s.match(/^([A-Za-z]+)(\d+)$/);
+        if (m2) return { prefix: m2[1], sep: '', tail: m2[2] };
+        return { prefix: 'OTHER', sep: '', tail: s };
+      }
+
+      function compressTails(tails) {
+        if (tails.length === 0) return '';
+        const nums = tails.map(function (t) { return { raw: t, n: parseInt(t, 10) }; });
+        if (nums.some(function (x) { return isNaN(x.n); })) return tails.join(', ');
+        const ranges = [];
+        let start = nums[0], prev = nums[0];
+        for (let i = 1; i < nums.length; i++) {
+          if (nums[i].n === prev.n + 1) {
+            prev = nums[i];
+          } else {
+            ranges.push(start.n === prev.n ? start.raw : (start.raw + '–' + prev.raw));
+            start = nums[i];
+            prev = nums[i];
+          }
+        }
+        ranges.push(start.n === prev.n ? start.raw : (start.raw + '–' + prev.raw));
+        return ranges.join(', ');
+      }
+
+      function groupRollsByPrefix(rollArr, compactMode) {
+        const sorted = (rollArr || []).filter(Boolean).slice().sort(naturalRollCompare);
+        const groups = {};
+        const order = [];
+        sorted.forEach(function (r) {
+          const sp = splitRollPrefix(r);
+          if (!groups[sp.prefix]) { groups[sp.prefix] = []; order.push(sp.prefix); }
+          groups[sp.prefix].push(sp.tail);
+        });
+        return order.map(function (pref) {
+          const tails = groups[pref];
+          const body = compactMode ? compressTails(tails) : tails.join(', ');
+          return { prefix: pref, count: tails.length, tails: tails, formatted: (pref === 'OTHER' ? body : (pref + ': ' + body)) };
+        });
+      }
+
+      function formatGroupedRollsInline(rollArr, compactMode) {
+        if (!rollArr || rollArr.length === 0) return 'NIL';
+        return groupRollsByPrefix(rollArr, compactMode).map(function (g) {
+          return g.formatted + ' (' + g.count + ')';
+        }).join('  |  ');
+      }
+
+      function parseJsonArray(str) {
+        try {
+          const arr = JSON.parse(String(str || '[]'));
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function isZoneActive(z) {
+        const s = String(z.Active === undefined || z.Active === null ? 'TRUE' : z.Active).trim().toUpperCase();
+        return s !== 'FALSE' && s !== 'NO' && s !== '0';
+      }
+
+      function fillSelect(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const uniq = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          uniq.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (uniq.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      function getZoneById(zoneId) {
+        return dispatchZones.find(function (z) { return z.Zone_ID === zoneId; }) || null;
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              canvas.getContext('2d').drawImage(img, 0, 0);
+              logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () { logoCache[src] = null; resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      function drawGuStandardHeader(doc, guLogo, sheetTitle, examTitle, marginX) {
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = marginX || 12;
+        const contentW = pw - mx * 2;
+        let y = 12;
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(13.5);
+        doc.setTextColor(15, 15, 15);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2;
+
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
+        y += lh ? lh + 4.8 : 5;
+
+        doc.setFontSize(11.5);
+        doc.text(sheetTitle, pw / 2, y, { align: 'center' });
+        y += 2.8;
+
+        doc.setDrawColor(80, 80, 80);
+        doc.setLineWidth(0.45);
+        doc.line(mx, y, pw - mx, y);
+        y += 5.8;
+
+        // Line 1: Exam Name (separate line)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        const examWrapped = doc.splitTextToSize(String(examTitle || serverCfg.EXAM_TITLE || 'FYUGP Examination'), contentW);
+        doc.text(examWrapped, mx, y);
+        y += examWrapped.length * 4.6 + 0.8;
+
+        // Line 2: Centre Name (separate line)
+        doc.setFontSize(9.6);
+        const centreLine = 'Centre: ' + (serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga');
+        const centreWrapped = doc.splitTextToSize(centreLine, contentW);
+        doc.text(centreWrapped, mx, y);
+        y += centreWrapped.length * 4.5 + 1.5;
+
+        return y;
+      }
+
+      function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      }
+
+      /* ---------- Chrome & Tabs ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Top Sheet & Script Dispatch',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<a href="admin-seat-plan.html" class="btn btn-sm">Seat Plan</a>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        showAlert('global-alert', '', '');
+        if (tabName === 'dispatch') renderDispatchTab();
+        if (tabName === 'absentees') renderAbsenteesTab();
+        if (tabName === 'zones') renderZonesTab();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+      });
+
+      document.querySelectorAll('[data-abs-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeAbsView = btn.getAttribute('data-abs-view');
+          document.querySelectorAll('[data-abs-view]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('abs-view-paper').style.display = activeAbsView === 'paper' ? 'block' : 'none';
+          document.getElementById('abs-view-student').style.display = activeAbsView === 'student' ? 'block' : 'none';
+          renderAbsenteesTab();
+        });
+      });
+
+      /* ---------- Data Loading ---------- */
+      async function loadAllData() {
+        showAlert('global-alert', '', '');
+        const btn = document.getElementById('refresh-all-btn');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: ['Student_Attendance', 'Dispatch_Zones', 'Script_Dispatch']
+          });
+          const R = (res && res.results) ? res.results : {};
+          attendanceRows = (R.Student_Attendance && R.Student_Attendance.ok && R.Student_Attendance.rows) ? R.Student_Attendance.rows : [];
+          dispatchZones = (R.Dispatch_Zones && R.Dispatch_Zones.ok && R.Dispatch_Zones.rows) ? R.Dispatch_Zones.rows : [];
+          scriptDispatches = (R.Script_Dispatch && R.Script_Dispatch.ok && R.Script_Dispatch.rows) ? R.Script_Dispatch.rows : [];
+
+          populateEntryCascades(true);
+          populateZoneDropdown(true);
+          updateTopPills();
+          renderDispatchTab();
+          renderAbsenteesTab();
+          renderZonesTab();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load dispatch data.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Refresh Data';
+        }
+      }
+
+      document.getElementById('refresh-all-btn').addEventListener('click', loadAllData);
+      document.getElementById('dsp-refresh-btn').addEventListener('click', loadAllData);
+
+      function updateTopPills() {
+        const dp = document.getElementById('dispatch-count-pill');
+        dp.textContent = scriptDispatches.length;
+        dp.style.display = scriptDispatches.length > 0 ? 'inline-flex' : 'none';
+
+        let totalAbs = 0;
+        scriptDispatches.forEach(function (r) { totalAbs += (parseInt(r.Absent_Count, 10) || 0); });
+        const ap = document.getElementById('absent-count-pill');
+        ap.textContent = totalAbs;
+        ap.style.display = totalAbs > 0 ? 'inline-flex' : 'none';
+      }
+
+      /* =====================================================
+         TAB 1: DAILY ENTRY & FORM NO. 10 TOP SHEET
+         ===================================================== */
+      function populateEntryCascades(preserve) {
+        const sessSel = document.getElementById('en-session');
+        const prevSess = preserve ? sessSel.value : '';
+        const sessSet = new Set();
+        attendanceRows.forEach(function (r) { if (r.Session) sessSet.add(String(r.Session).trim()); });
+        scriptDispatches.forEach(function (d) { if (d.Session) sessSet.add(String(d.Session).trim()); });
+        if (serverCfg.CURRENT_SESSION) sessSet.add(String(serverCfg.CURRENT_SESSION).trim());
+        const sessions = Array.from(sessSet).filter(Boolean).sort().reverse();
+        sessSel.innerHTML = sessions.length
+          ? sessions.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('')
+          : '<option value="2026-27">2026-27</option>';
+
+        if (prevSess && sessions.indexOf(prevSess) !== -1) sessSel.value = prevSess;
+        else if (serverCfg.CURRENT_SESSION && sessions.indexOf(serverCfg.CURRENT_SESSION) !== -1) sessSel.value = serverCfg.CURRENT_SESSION;
+
+        if (!document.getElementById('en-exam-title').value) {
+          document.getElementById('en-exam-title').value = serverCfg.EXAM_TITLE || ('FYUGP Examination, ' + sessSel.value);
+        }
+        if (!document.getElementById('en-date').value) {
+          const today = new Date();
+          const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+          document.getElementById('en-date').value = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+        }
+
+        cascadeEntrySemesters(preserve);
+      }
+
+      function populateZoneDropdown(preserve) {
+        const zSel = document.getElementById('en-zone');
+        const prev = preserve ? zSel.value : '';
+        const activeZones = dispatchZones.filter(isZoneActive);
+        zSel.innerHTML = '<option value="">-- Select Evaluation Zone --</option>' +
+          activeZones.map(function (z) {
+            return '<option value="' + esc(z.Zone_ID) + '">' + esc(z.Zone_Name) + '</option>';
+          }).join('');
+        if (prev && activeZones.some(function (z) { return z.Zone_ID === prev; })) zSel.value = prev;
+      }
+
+      function cascadeEntrySemesters(preserve) {
+        const sessVal = document.getElementById('en-session').value;
+        const rows = attendanceRows.filter(function (r) { return !sessVal || String(r.Session || '').trim() === sessVal; });
+
+        const sems = Array.from(new Set(rows.map(function (r) { return semDisplayLabel(r.Semester); }).filter(Boolean))).sort();
+        const progs = Array.from(new Set(rows.map(function (r) { return String(r.Program || '').trim(); }).filter(Boolean))).sort();
+        const depts = Array.from(new Set(rows.map(function (r) { return String(r.Department || '').trim(); }).filter(Boolean))).sort();
+
+        const semSel = document.getElementById('en-sem');
+        const prevSem = preserve ? semSel.value : '';
+        semSel.innerHTML = '<option value="">-- Select Semester --</option>' +
+          sems.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+        if (prevSem && sems.indexOf(prevSem) !== -1) semSel.value = prevSem;
+
+        fillSelect('en-prog', 'All Programs', progs);
+        fillSelect('en-dept', 'All Departments', depts);
+
+        cascadeEntryPapers(preserve);
+      }
+
+      function cascadeEntryPapers(preserve) {
+        const sessVal = document.getElementById('en-session').value;
+        const semVal = document.getElementById('en-sem').value;
+        const semNum = normalizeSemNumber(semVal);
+        const progVal = document.getElementById('en-prog').value;
+        const deptVal = document.getElementById('en-dept').value;
+        const candGroup = document.getElementById('en-cand-group').value;
+        const paperSel = document.getElementById('en-paper');
+        const prevPaper = preserve ? paperSel.value : '';
+
+        paperLookup = {};
+        if (!semVal) {
+          paperSel.innerHTML = '<option value="">-- Select Semester first --</option>';
+          if (!editingRecordId) { workingStudents = []; renderRollMarkingGrid(); }
+          return;
+        }
+
+        attendanceRows.forEach(function (r) {
+          if (sessVal && String(r.Session || '').trim() !== sessVal) return;
+          if (semNum && normalizeSemNumber(r.Semester) !== semNum) return;
+          if (progVal && String(r.Program || '').trim() !== progVal) return;
+          if (deptVal && String(r.Department || '').trim() !== deptVal) return;
+
+          const code = String(r.Paper_Code || '').trim().toUpperCase();
+          const roll = String(r.Roll_No || '').trim();
+          if (!code || !roll) return;
+
+          const cKind = classifyCandidateType(r.Candidate_Type, roll);
+          if (candGroup === 'Regular + Lateral' && cKind === 'ARREAR') return;
+          if (candGroup === 'Regular' && cKind !== 'REGULAR') return;
+          if (candGroup === 'Lateral' && cKind !== 'LATERAL') return;
+          if (candGroup === 'Arrear' && cKind !== 'ARREAR') return;
+
+          if (!paperLookup[code]) {
+            paperLookup[code] = {
+              code: code,
+              name: String(r.Paper_Name || '').trim(),
+              dept: String(r.Department || '').trim(),
+              type: String(r.Paper_Type || '').trim(),
+              program: String(r.Program || '').trim(),
+              byRoll: {}
+            };
+          }
+          if (!paperLookup[code].byRoll[roll]) {
+            paperLookup[code].byRoll[roll] = {
+              rollNo: roll,
+              enrolNo: String(r.Enrol_No || '').trim(),
+              name: String(r.Student_Name || '').trim(),
+              department: String(r.Department || '').trim(),
+              candidateType: String(r.Candidate_Type || cKind).trim(),
+              candKind: cKind,
+              state: 'P'
+            };
+          }
+        });
+
+        const codes = Object.keys(paperLookup).sort();
+        if (codes.length === 0) {
+          paperSel.innerHTML = '<option value="">No papers found for this filter</option>';
+          if (!editingRecordId) { workingStudents = []; renderRollMarkingGrid(); }
+          return;
+        }
+
+        paperSel.innerHTML = '<option value="">-- Select Paper Code &amp; Name (' + codes.length + ') --</option>' +
+          codes.map(function (c) {
+            const p = paperLookup[c];
+            const cnt = Object.keys(p.byRoll).length;
+            return '<option value="' + esc(c) + '">' + esc(c + ' — ' + p.name + ' [' + cnt + ']') + '</option>';
+          }).join('');
+
+        if (prevPaper && paperLookup[prevPaper]) {
+          paperSel.value = prevPaper;
+          if (!editingRecordId) loadSelectedPaperStudents();
+        } else if (!editingRecordId) {
+          workingStudents = [];
+          renderRollMarkingGrid();
+        }
+      }
+
+      function suggestNextPacketNo() {
+        const sessVal = document.getElementById('en-session').value;
+        const semVal = document.getElementById('en-sem').value;
+        let maxPkt = 0;
+        scriptDispatches.forEach(function (d) {
+          if (sessVal && d.Session !== sessVal) return;
+          if (semVal && normalizeSemNumber(d.Semester) !== normalizeSemNumber(semVal)) return;
+          const m = String(d.Packet_No || '').match(/(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (!isNaN(n) && n > maxPkt) maxPkt = n;
+          }
+        });
+        return String(maxPkt + 1);
+      }
+
+      function loadSelectedPaperStudents() {
+        const code = document.getElementById('en-paper').value;
+        const hint = document.getElementById('en-paper-hint');
+        const p = paperLookup[code];
+        if (!p) {
+          hint.textContent = '';
+          workingStudents = [];
+          renderRollMarkingGrid();
+          return;
+        }
+        hint.textContent = [p.dept, p.type, p.program].filter(Boolean).join(' · ');
+        if (!editingRecordId) {
+          document.getElementById('en-subj-lbl').value = (p.dept && p.dept.toUpperCase() !== 'ALL' ? p.dept : p.type) || p.name;
+          if (!document.getElementById('en-pkt').value) {
+            document.getElementById('en-pkt').value = suggestNextPacketNo();
+          }
+        }
+        workingStudents = Object.keys(p.byRoll).map(function (r) {
+          return Object.assign({}, p.byRoll[r], { state: 'P' });
+        }).sort(function (a, b) {
+          return naturalRollCompare(a.rollNo, b.rollNo);
+        });
+        renderRollMarkingGrid();
+      }
+
+      document.getElementById('en-session').addEventListener('change', function () { cascadeEntrySemesters(false); });
+      document.getElementById('en-sem').addEventListener('change', function () { cascadeEntryPapers(false); });
+      document.getElementById('en-prog').addEventListener('change', function () { cascadeEntryPapers(true); });
+      document.getElementById('en-dept').addEventListener('change', function () { cascadeEntryPapers(true); });
+      document.getElementById('en-cand-group').addEventListener('change', function () { cascadeEntryPapers(true); });
+      document.getElementById('en-paper').addEventListener('change', loadSelectedPaperStudents);
+      document.getElementById('en-shift').addEventListener('change', function () {
+        document.getElementById('en-custom-shift-wrap').style.display = this.value === 'CUSTOM' ? 'block' : 'none';
+      });
+      document.getElementById('opt-compact-ranges').addEventListener('change', renderRollSummaryBox);
+
+      function getActiveShiftValue() {
+        const v = document.getElementById('en-shift').value;
+        return v === 'CUSTOM' ? document.getElementById('en-custom-shift').value.trim() : v;
+      }
+
+      function renderRollMarkingGrid() {
+        const container = document.getElementById('roll-marking-container');
+        const q = String(document.getElementById('roll-search-input').value || '').trim().toLowerCase();
+
+        const present = workingStudents.filter(function (s) { return s.state === 'P'; });
+        const absent = workingStudents.filter(function (s) { return s.state === 'A'; });
+        const expelled = workingStudents.filter(function (s) { return s.state === 'E'; });
+
+        document.getElementById('entry-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Total Enrolled</div><div class="mini-stat-val">' + workingStudents.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Present (Scripts)</div><div class="mini-stat-val" style="color:#15803d;">' + present.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Absent</div><div class="mini-stat-val" style="color:' + (absent.length > 0 ? '#d97706' : '#64748b') + ';">' + absent.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Expelled</div><div class="mini-stat-val" style="color:' + (expelled.length > 0 ? '#dc2626' : '#64748b') + ';">' + expelled.length + '</div></div>';
+
+        if (workingStudents.length === 0) {
+          container.innerHTML = '<div class="empty-state">Select a Semester and Paper Code above (or click "+ Add Manual Roll") to mark attendance.</div>';
+          renderRollSummaryBox();
+          return;
+        }
+
+        // Group visually by Roll Prefix (clearly separating Regular vs Lateral Entry prefixes)
+        const groups = {};
+        const groupOrder = [];
+        workingStudents.forEach(function (st, idx) {
+          if (q && (st.rollNo + ' ' + st.name + ' ' + st.enrolNo).toLowerCase().indexOf(q) === -1) return;
+          const pref = splitRollPrefix(st.rollNo).prefix;
+          if (!groups[pref]) { groups[pref] = []; groupOrder.push(pref); }
+          groups[pref].push({ st: st, idx: idx });
+        });
+
+        if (groupOrder.length === 0) {
+          container.innerHTML = '<div class="empty-state">No roll numbers match your search.</div>';
+          renderRollSummaryBox();
+          return;
+        }
+
+        const homeCode = String(serverCfg.COLLEGE_CODE || '183').trim();
+        container.innerHTML = groupOrder.map(function (pref) {
+          const items = groups[pref];
+          const isLateralGroup = pref !== 'OTHER' && homeCode && pref.indexOf('-' + homeCode) === -1 && /-\d{3}$/.test(pref);
+          const pCnt = items.filter(function (x) { return x.st.state === 'P'; }).length;
+          const aCnt = items.filter(function (x) { return x.st.state === 'A'; }).length;
+          const eCnt = items.filter(function (x) { return x.st.state === 'E'; }).length;
+
+          return (
+            '<div class="prefix-group-hdr">' +
+              '<span>Prefix: <strong>' + esc(pref) + '</strong>' + (isLateralGroup ? ' <span class="badge badge-purple">Lateral Entry</span>' : '') + '</span>' +
+              '<span>Present: ' + pCnt + ' · Absent: ' + aCnt + (eCnt ? (' · Expelled: ' + eCnt) : '') + '</span>' +
+            '</div>' +
+            '<div class="roll-grid">' +
+              items.map(function (item) {
+                const s = item.st;
+                const cls = 'roll-chip' + (s.state === 'A' ? ' state-absent' : (s.state === 'E' ? ' state-expelled' : ''));
+                const lbl = s.state === 'P' ? 'P' : (s.state === 'A' ? 'ABS' : 'EXP');
+                return (
+                  '<div class="' + cls + '" data-ridx="' + item.idx + '" title="Click to toggle Present → Absent → Expelled">' +
+                    '<div class="roll-chip-top"><span>' + esc(s.rollNo) + '</span><span class="state-tag">' + lbl + '</span></div>' +
+                    '<div class="roll-chip-name">' + esc(s.name || s.candidateType || '—') + '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>'
+          );
+        }).join('');
+
+        renderRollSummaryBox();
+      }
+
+      function renderRollSummaryBox() {
+        const box = document.getElementById('prefix-summary-wrap');
+        if (workingStudents.length === 0) { box.style.display = 'none'; return; }
+        const compact = document.getElementById('opt-compact-ranges').checked;
+        const pRolls = workingStudents.filter(function (s) { return s.state === 'P'; }).map(function (s) { return s.rollNo; });
+        const aRolls = workingStudents.filter(function (s) { return s.state === 'A'; }).map(function (s) { return s.rollNo; });
+        const eRolls = workingStudents.filter(function (s) { return s.state === 'E'; }).map(function (s) { return s.rollNo; });
+
+        box.style.display = 'block';
+        box.innerHTML =
+          '<div><strong style="color:#166534;">Present (' + pRolls.length + '):</strong> ' + esc(formatGroupedRollsInline(pRolls, compact)) + '</div>' +
+          '<div><strong style="color:#b45309;">Absent (' + aRolls.length + '):</strong> ' + esc(formatGroupedRollsInline(aRolls, false)) + '</div>' +
+          (eRolls.length ? '<div><strong style="color:#dc2626;">Expelled (' + eRolls.length + '):</strong> ' + esc(formatGroupedRollsInline(eRolls, false)) + '</div>' : '');
+      }
+
+      document.getElementById('roll-marking-container').addEventListener('click', function (e) {
+        const chip = e.target.closest('[data-ridx]');
+        if (!chip) return;
+        const idx = parseInt(chip.getAttribute('data-ridx'), 10);
+        const st = workingStudents[idx];
+        if (!st) return;
+        st.state = st.state === 'P' ? 'A' : (st.state === 'A' ? 'E' : 'P');
+        renderRollMarkingGrid();
+      });
+
+      document.getElementById('roll-search-input').addEventListener('input', renderRollMarkingGrid);
+
+      document.getElementById('mark-all-present-btn').addEventListener('click', function () {
+        workingStudents.forEach(function (s) { s.state = 'P'; });
+        renderRollMarkingGrid();
+      });
+
+      function applyQuickMark(targetState) {
+        const raw = String(document.getElementById('quick-absent-input').value || '').trim();
+        if (!raw) return;
+        const tokens = raw.split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+        let matched = 0;
+        const notFound = [];
+        tokens.forEach(function (tok) {
+          let hit = false;
+          workingStudents.forEach(function (st) {
+            const full = st.rollNo.toLowerCase();
+            const tail = splitRollPrefix(st.rollNo).tail.toLowerCase();
+            if (full === tok || tail === tok || tail.replace(/^0+/, '') === tok.replace(/^0+/, '')) {
+              st.state = targetState;
+              hit = true;
+              matched++;
+            }
+          });
+          if (!hit) notFound.push(tok);
+        });
+        document.getElementById('quick-absent-input').value = '';
+        renderRollMarkingGrid();
+        showAlert(
+          'global-alert',
+          notFound.length ? 'info' : 'success',
+          'Marked ' + matched + ' candidate(s) as ' + (targetState === 'A' ? 'Absent' : 'Expelled') +
+          (notFound.length ? '. Not matched: ' + notFound.join(', ') : '.')
+        );
+      }
+
+      document.getElementById('apply-quick-absent-btn').addEventListener('click', function () { applyQuickMark('A'); });
+      document.getElementById('apply-quick-expel-btn').addEventListener('click', function () { applyQuickMark('E'); });
+      document.getElementById('quick-absent-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); applyQuickMark('A'); }
+      });
+
+      document.getElementById('add-manual-roll-btn').addEventListener('click', function () {
+        const roll = window.prompt('Enter full Roll Number to add to this paper (e.g., UA-251-099-0045):');
+        if (!roll || !roll.trim()) return;
+        const clean = roll.trim();
+        if (workingStudents.some(function (s) { return s.rollNo.toLowerCase() === clean.toLowerCase(); })) {
+          showAlert('global-alert', 'info', 'Roll number ' + clean + ' is already in the list.');
+          return;
+        }
+        const name = window.prompt('Student Name (optional):', '') || '';
+        workingStudents.push({
+          rollNo: clean,
+          enrolNo: '',
+          name: name.trim(),
+          department: '',
+          candidateType: classifyCandidateType('', clean),
+          candKind: classifyCandidateType('', clean),
+          state: 'P'
+        });
+        workingStudents.sort(function (a, b) { return naturalRollCompare(a.rollNo, b.rollNo); });
+        renderRollMarkingGrid();
+      });
+
+      function buildCurrentDispatchPayload() {
+        const sessVal = document.getElementById('en-session').value;
+        const examDate = document.getElementById('en-date').value;
+        const shiftVal = getActiveShiftValue();
+        const semVal = document.getElementById('en-sem').value;
+        const code = document.getElementById('en-paper').value;
+        const pInfo = paperLookup[code] || {};
+        const pktNo = document.getElementById('en-pkt').value.trim();
+        const subPkt = document.getElementById('en-subpkt').value.trim().toUpperCase();
+        const zoneId = document.getElementById('en-zone').value;
+        const zoneObj = getZoneById(zoneId);
+
+        if (!examDate || !shiftVal || !semVal || !code || !pktNo) {
+          throw new Error('Exam Date, Shift, Semester, Paper Code, and Packet No. are required.');
+        }
+
+        const pRolls = workingStudents.filter(function (s) { return s.state === 'P'; }).map(function (s) { return s.rollNo; });
+        const aRolls = workingStudents.filter(function (s) { return s.state === 'A'; }).map(function (s) { return s.rollNo; });
+        const eRolls = workingStudents.filter(function (s) { return s.state === 'E'; }).map(function (s) { return s.rollNo; });
+
+        return {
+          Session: sessVal,
+          Program: document.getElementById('en-prog').value || pInfo.program || 'All',
+          Semester: semVal,
+          Candidate_Group: document.getElementById('en-cand-group').value,
+          Exam_Date: examDate,
+          Shift: shiftVal,
+          Subject_Label: document.getElementById('en-subj-lbl').value.trim() || pInfo.dept || pInfo.type || '',
+          Packet_No: pktNo,
+          Sub_Packet: subPkt,
+          Paper_Code: code,
+          Paper_Name: pInfo.name || code,
+          Department: document.getElementById('en-dept').value || pInfo.dept || 'ALL',
+          Present_Count: String(pRolls.length),
+          Absent_Count: String(aRolls.length),
+          Expelled_Count: String(eRolls.length),
+          Present_Rolls_JSON: JSON.stringify(pRolls),
+          Absent_Rolls_JSON: JSON.stringify(aRolls),
+          Expelled_Rolls_JSON: JSON.stringify(eRolls),
+          Zone_ID: zoneId || '',
+          Zone_Name: zoneObj ? zoneObj.Zone_Name : '',
+          Status: 'Saved',
+          Remarks: document.getElementById('en-remarks').value.trim()
+        };
+      }
+
+      function resetEntryForm() {
+        editingRecordId = null;
+        document.getElementById('edit-banner').classList.remove('show');
+        document.getElementById('save-dispatch-btn').textContent = 'Save to Dispatch Register';
+        document.getElementById('en-pkt').value = '';
+        document.getElementById('en-subpkt').value = '';
+        document.getElementById('en-remarks').value = '';
+        document.getElementById('en-paper').value = '';
+        document.getElementById('en-paper-hint').textContent = '';
+        workingStudents = [];
+        renderRollMarkingGrid();
+      }
+
+      document.getElementById('reset-entry-btn').addEventListener('click', resetEntryForm);
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetEntryForm);
+
+      document.getElementById('save-dispatch-btn').addEventListener('click', async function () {
+        showAlert('global-alert', '', '');
+        let payloadData;
+        try {
+          payloadData = buildCurrentDispatchPayload();
+        } catch (e) {
+          showAlert('global-alert', 'error', e.message);
+          return;
+        }
+
+        const btn = this;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Saving...';
+        try {
+          if (editingRecordId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Script_Dispatch',
+              matchKey: 'Record_ID',
+              matchValue: editingRecordId,
+              data: payloadData
+            });
+          } else {
+            await OfficeSuite.apiCall('append', { tab: 'Script_Dispatch', data: payloadData });
+          }
+          const wasEdit = !!editingRecordId;
+          await loadAllData();
+          if (wasEdit) resetEntryForm();
+          else document.getElementById('en-pkt').value = suggestNextPacketNo();
+          showAlert('global-alert', 'success', (wasEdit ? 'Updated' : 'Saved') + ' Packet ' + payloadData.Packet_No + (payloadData.Sub_Packet || '') + ' (' + payloadData.Paper_Code + ' · ' + payloadData.Present_Count + ' scripts) to Script_Dispatch.');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not save dispatch entry.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      /* =====================================================
+         PDF GENERATORS: FORM NO. 10 TOP SHEET & PACKET LABELS
+         ===================================================== */
+      function drawForm10TopSheetPage(doc, guLogo, rec, examTitle, compactRanges) {
+        const pw = doc.internal.pageSize.getWidth();
+        const ph = doc.internal.pageSize.getHeight();
+        const mx = 14;
+
+        // Top-right Form No. 10 badge
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(60, 60, 60);
+        doc.text('FORM NO. 10', pw - mx, 10, { align: 'right' });
+
+        let y = drawGuStandardHeader(
+          doc,
+          guLogo,
+          'TOP SHEET FOR ANSWER SCRIPTS PACKET',
+          examTitle || serverCfg.EXAM_TITLE || ('FYUGP Examination, ' + (rec.Session || '')),
+          mx
+        );
+
+        const pktLabel = String(rec.Packet_No || '') + (rec.Sub_Packet ? ('-' + rec.Sub_Packet) : '');
+        const pRolls = parseJsonArray(rec.Present_Rolls_JSON);
+        const aRolls = parseJsonArray(rec.Absent_Rolls_JSON);
+        const eRolls = parseJsonArray(rec.Expelled_Rolls_JSON);
+        const totalEnrolled = pRolls.length + aRolls.length + eRolls.length;
+        const zoneObj = getZoneById(rec.Zone_ID);
+        const zoneText = zoneObj ? (zoneObj.Zone_Name + '\n' + String(zoneObj.Address_Lines || '').trim()) : (rec.Zone_Name || '—');
+
+        // Metadata Grid
+        doc.autoTable({
+          startY: y,
+          body: [
+            ['Date of Examination', formatDateDisplay(rec.Exam_Date), 'Shift / Time', rec.Shift || '—'],
+            ['Semester & Group', (rec.Semester || '') + ' (' + (rec.Candidate_Group || 'Regular') + ')', 'Packet No.', pktLabel || '—'],
+            ['Subject / Department', (rec.Subject_Label || rec.Department || '—'), 'Paper Code', rec.Paper_Code || '—'],
+            ['Paper Name', { content: rec.Paper_Name || '—', colSpan: 3 }],
+            ['Evaluation Zone / To', { content: zoneText, colSpan: 3 }]
+          ],
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 9, cellPadding: 2.5, textColor: [15, 15, 15], lineColor: [75, 75, 75], lineWidth: 0.25, valign: 'middle' },
+          columnStyles: {
+            0: { cellWidth: 38, fontStyle: 'bold', fillColor: [242, 245, 250] },
+            1: { cellWidth: 56 },
+            2: { cellWidth: 30, fontStyle: 'bold', fillColor: [242, 245, 250] },
+            3: { cellWidth: 58, fontStyle: 'bold' }
+          }
+        });
+
+        y = doc.lastAutoTable.finalY + 5;
+
+        // Multi-Prefix Present Roll Numbers Box (Regular + Lateral cleanly separated by prefix)
+        const pGroups = groupRollsByPrefix(pRolls, compactRanges);
+        const presentRows = pGroups.length > 0
+          ? pGroups.map(function (g) {
+              return [g.prefix, compactRanges ? compressTails(g.tails) : g.tails.join(', '), String(g.count)];
+            })
+          : [['—', 'NIL', '0']];
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('1. ROLL NUMBERS OF CANDIDATES PRESENT (ANSWER SCRIPTS ENCLOSED):', mx, y);
+        y += 2.5;
+
+        doc.autoTable({
+          startY: y,
+          head: [['Roll Prefix (Reg / Lateral)', 'Roll Numbers Present (Last Digits)', 'Scripts']],
+          body: presentRows,
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 8.8, cellPadding: 2.5, textColor: [15, 15, 15], lineColor: [75, 75, 75], lineWidth: 0.25, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [15, 15, 15], fontStyle: 'bold' },
+          columnStyles: {
+            0: { cellWidth: 42, fontStyle: 'bold' },
+            1: { cellWidth: 120 },
+            2: { cellWidth: 20, halign: 'center', fontStyle: 'bold' }
+          }
+        });
+
+        y = doc.lastAutoTable.finalY + 5;
+
+        // Absent & Expelled Roll Numbers
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('2. ABSENT & EXPELLED CANDIDATES:', mx, y);
+        y += 2.5;
+
+        doc.autoTable({
+          startY: y,
+          head: [['Category', 'Roll Numbers', 'Count']],
+          body: [
+            ['Absent Candidates', formatGroupedRollsInline(aRolls, false), String(aRolls.length)],
+            ['Expelled Candidates', formatGroupedRollsInline(eRolls, false), String(eRolls.length)]
+          ],
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 8.8, cellPadding: 2.5, textColor: [15, 15, 15], lineColor: [75, 75, 75], lineWidth: 0.25, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [15, 15, 15], fontStyle: 'bold' },
+          columnStyles: {
+            0: { cellWidth: 42, fontStyle: 'bold' },
+            1: { cellWidth: 120 },
+            2: { cellWidth: 20, halign: 'center', fontStyle: 'bold' }
+          }
+        });
+
+        y = doc.lastAutoTable.finalY + 5;
+
+        // Summary Count Box
+        doc.autoTable({
+          startY: y,
+          head: [['Total Enrolled', 'Total Present (Scripts Enclosed)', 'Total Absent', 'Total Expelled']],
+          body: [[String(totalEnrolled), String(pRolls.length), String(aRolls.length), String(eRolls.length)]],
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 10.5, fontStyle: 'bold', halign: 'center', cellPadding: 3, textColor: [15, 15, 15], lineColor: [60, 60, 60], lineWidth: 0.3 },
+          headStyles: { fillColor: [235, 242, 250], fontSize: 8.8 }
+        });
+
+        y = doc.lastAutoTable.finalY + 7;
+        if (rec.Remarks) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.8);
+          doc.text('Remarks: ' + rec.Remarks, mx, y);
+          y += 6;
+        }
+
+        // Clean Blank Signature Block (Foxit / wet-ink ready)
+        let sigY = Math.max(y + 16, ph - 34);
+        if (sigY > ph - 18) { doc.addPage(); sigY = 30; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('Signature of Packer / Dealing Asst.', mx, sigY);
+        doc.text(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO', pw - mx, sigY, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Centre Code: ' + (serverCfg.COLLEGE_CODE || '183'), mx, sigY + 4.5);
+        doc.text('PDUAM, Amjonga, Goalpara', pw - mx, sigY + 4.5, { align: 'right' });
+      }
+
+      function drawPacketLabelsPdf(records, perPageMode, examTitle) {
+        if (!records || records.length === 0) return;
+        const perPage = parseInt(perPageMode, 10) || 2;
+        const { jsPDF } = window.jspdf;
+        const orient = perPage === 4 ? 'landscape' : 'portrait';
+        const doc = new jsPDF({ orientation: orient, unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        const ph = doc.internal.pageSize.getHeight();
+        const margin = 10;
+
+        const cols = perPage === 4 ? 2 : 1;
+        const rows = perPage === 1 ? 1 : 2;
+        const gap = 6;
+        const cardW = (pw - margin * 2 - (cols - 1) * gap) / cols;
+        const cardH = (ph - margin * 2 - (rows - 1) * gap) / rows;
+
+        records.forEach(function (rec, idx) {
+          const slot = idx % perPage;
+          if (idx > 0 && slot === 0) doc.addPage();
+          const r = Math.floor(slot / cols);
+          const c = slot % cols;
+          const x = margin + c * (cardW + gap);
+          const y = margin + r * (cardH + gap);
+
+          // Bold outer box
+          doc.setDrawColor(30, 30, 30);
+          doc.setLineWidth(0.6);
+          doc.rect(x, y, cardW, cardH);
+
+          // Header ribbon
+          const hdrH = perPage === 4 ? 11 : 14;
+          doc.setFillColor(232, 238, 247);
+          doc.rect(x, y, cardW, hdrH, 'F');
+          doc.setLineWidth(0.35);
+          doc.line(x, y + hdrH, x + cardW, y + hdrH);
+
+          doc.setTextColor(15, 15, 15);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(perPage === 4 ? 9.5 : 12);
+          doc.text('CONFIDENTIAL — ANSWER SCRIPTS PACKET', x + cardW / 2, y + (perPage === 4 ? 5 : 6.5), { align: 'center' });
+          doc.setFontSize(perPage === 4 ? 7.5 : 9);
+          doc.text(examTitle || serverCfg.EXAM_TITLE || ('FYUGP Examination, ' + (rec.Session || '')), x + cardW / 2, y + (perPage === 4 ? 9.2 : 11.8), { align: 'center', maxWidth: cardW - 6 });
+
+          let cy = y + hdrH + (perPage === 4 ? 5 : 7);
+          const padX = x + 5;
+          const innerW = cardW - 10;
+          const pktLabel = String(rec.Packet_No || '') + (rec.Sub_Packet ? ('-' + rec.Sub_Packet) : '');
+
+          // Packet No & Scripts Highlight Strip
+          const stripH = perPage === 4 ? 11 : 15;
+          doc.setFillColor(248, 250, 253);
+          doc.setDrawColor(130, 145, 165);
+          doc.rect(padX, cy - 3.5, innerW, stripH, 'FD');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(perPage === 4 ? 10 : 13);
+          doc.text('PACKET NO: ' + pktLabel, padX + 3, cy + (perPage === 4 ? 3.5 : 5.5));
+          doc.text('SCRIPTS: ' + (rec.Present_Count || '0'), padX + innerW - 3, cy + (perPage === 4 ? 3.5 : 5.5), { align: 'right' });
+          cy += stripH + (perPage === 4 ? 3 : 5);
+
+          // Paper Info
+          doc.setFontSize(perPage === 4 ? 8.2 : 10);
+          doc.setFont('helvetica', 'bold');
+          doc.text('Date: ' + formatDateDisplay(rec.Exam_Date) + '   |   Shift: ' + (rec.Shift || ''), padX, cy, { maxWidth: innerW });
+          cy += perPage === 4 ? 4.8 : 6;
+          doc.text('Semester: ' + (rec.Semester || '') + ' (' + (rec.Candidate_Group || '') + ')', padX, cy, { maxWidth: innerW });
+          cy += perPage === 4 ? 4.8 : 6;
+          const paperLine = doc.splitTextToSize('Paper: ' + (rec.Paper_Code || '') + ' — ' + (rec.Paper_Name || ''), innerW);
+          doc.text(paperLine, padX, cy);
+          cy += paperLine.length * (perPage === 4 ? 4.2 : 5.2) + 2;
+
+          // Divider
+          doc.setDrawColor(160, 160, 160);
+          doc.line(padX, cy, padX + innerW, cy);
+          cy += perPage === 4 ? 4.5 : 6;
+
+          // TO (Zone Address) & FROM (Centre Address) side by side
+          const colW = innerW / 2 - 3;
+          const zoneObj = getZoneById(rec.Zone_ID);
+          const toLines = zoneObj
+            ? doc.splitTextToSize(zoneObj.Zone_Name + '\n' + String(zoneObj.Address_Lines || '').trim(), colW)
+            : doc.splitTextToSize(rec.Zone_Name || 'The Controller of Examinations\nGauhati University, Guwahati-781014', colW);
+          const fromText = (serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO') + '\n' +
+            (serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga') + '\nGoalpara-783124, Assam';
+          const fromLines = doc.splitTextToSize(fromText, colW);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(perPage === 4 ? 8 : 9.5);
+          doc.text('TO:', padX, cy);
+          doc.text('FROM:', padX + colW + 6, cy);
+          cy += perPage === 4 ? 4 : 5;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(perPage === 4 ? 7.6 : 9);
+          doc.text(toLines, padX, cy);
+          doc.text(fromLines, padX + colW + 6, cy);
+        });
+
+        doc.save('Packet_Labels_' + records.length + '_Packets.pdf');
+      }
+
+      document.getElementById('download-topsheet-btn').addEventListener('click', async function () {
+        let rec;
+        try { rec = buildCurrentDispatchPayload(); } catch (e) { showAlert('global-alert', 'error', e.message); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        drawForm10TopSheetPage(
+          doc,
+          guLogo,
+          rec,
+          document.getElementById('en-exam-title').value.trim(),
+          document.getElementById('opt-compact-ranges').checked
+        );
+        doc.save('TOP_SHEET_' + rec.Paper_Code + '_Pkt' + rec.Packet_No + (rec.Sub_Packet || '') + '.pdf');
+      });
+
+      document.getElementById('download-single-label-btn').addEventListener('click', function () {
+        let rec;
+        try { rec = buildCurrentDispatchPayload(); } catch (e) { showAlert('global-alert', 'error', e.message); return; }
+        drawPacketLabelsPdf([rec], '2', document.getElementById('en-exam-title').value.trim());
+      });
+
+      /* =====================================================
+         TAB 2: DISPATCH REGISTER & BATCH EXPORTS
+         ===================================================== */
+      function getFilteredDispatches() {
+        const fSess = document.getElementById('dsp-session').value;
+        const fDate = document.getElementById('dsp-date').value;
+        const fShift = document.getElementById('dsp-shift').value;
+        const fSem = document.getElementById('dsp-sem').value;
+        const fZone = document.getElementById('dsp-zone').value;
+        const q = String(document.getElementById('dsp-search').value || '').trim().toLowerCase();
+
+        return scriptDispatches.filter(function (r) {
+          if (fSess && r.Session !== fSess) return false;
+          if (fDate && r.Exam_Date !== fDate) return false;
+          if (fShift && r.Shift !== fShift) return false;
+          if (fSem && semDisplayLabel(r.Semester) !== fSem) return false;
+          if (fZone && r.Zone_Name !== fZone) return false;
+          if (q) {
+            const hay = [r.Packet_No, r.Sub_Packet, r.Paper_Code, r.Paper_Name, r.Subject_Label, r.Department, r.Zone_Name, r.Remarks].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          const d = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+          if (d !== 0) return d;
+          return naturalRollCompare(String(a.Packet_No || '') + (a.Sub_Packet || ''), String(b.Packet_No || '') + (b.Sub_Packet || ''));
+        });
+      }
+
+      function renderDispatchTab() {
+        fillSelect('dsp-session', 'All Sessions', scriptDispatches.map(function (r) { return r.Session; }));
+        fillSelect('dsp-date', 'All Dates', scriptDispatches.map(function (r) { return r.Exam_Date; }));
+        fillSelect('dsp-shift', 'All Shifts', scriptDispatches.map(function (r) { return r.Shift; }));
+        fillSelect('dsp-sem', 'All Semesters', scriptDispatches.map(function (r) { return semDisplayLabel(r.Semester); }));
+        fillSelect('dsp-zone', 'All Zones', scriptDispatches.map(function (r) { return r.Zone_Name; }));
+
+        const rows = getFilteredDispatches();
+        let sumP = 0, sumA = 0, sumE = 0;
+        rows.forEach(function (r) {
+          sumP += (parseInt(r.Present_Count, 10) || 0);
+          sumA += (parseInt(r.Absent_Count, 10) || 0);
+          sumE += (parseInt(r.Expelled_Count, 10) || 0);
+        });
+
+        document.getElementById('dispatch-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Packets Listed</div><div class="mini-stat-val">' + rows.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Scripts</div><div class="mini-stat-val" style="color:#15803d;">' + sumP + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Absentees</div><div class="mini-stat-val" style="color:#d97706;">' + sumA + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Expelled</div><div class="mini-stat-val" style="color:' + (sumE ? '#dc2626' : '#64748b') + ';">' + sumE + '</div></div>';
+
+        document.getElementById('dispatch-count-hint').textContent = 'Showing ' + rows.length + ' of ' + scriptDispatches.length + ' saved packet(s).';
+        const tbody = document.getElementById('dispatch-tbody');
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No dispatch packets match this filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (r) {
+          const pkt = String(r.Packet_No || '') + (r.Sub_Packet ? ('-' + r.Sub_Packet) : '');
+          return (
+            '<tr>' +
+              '<td style="font-weight:800;white-space:nowrap;">Pkt ' + esc(pkt) + '</td>' +
+              '<td style="white-space:nowrap;"><div style="font-weight:700;">' + esc(formatDateDisplay(r.Exam_Date)) + '</div><div class="field-hint" style="margin:0;">' + esc(r.Shift) + '</div></td>' +
+              '<td><div style="font-weight:700;">' + esc(r.Semester) + '</div><div class="field-hint" style="margin:0;">' + esc(r.Candidate_Group || '') + '</div></td>' +
+              '<td><div style="font-weight:800;">' + esc(r.Paper_Code) + '</div><div class="field-hint" style="margin:0;">' + esc(r.Paper_Name) + '</div></td>' +
+              '<td style="white-space:nowrap;">' +
+                '<span class="badge badge-green">P: ' + esc(r.Present_Count || '0') + '</span> ' +
+                '<span class="badge badge-amber">A: ' + esc(r.Absent_Count || '0') + '</span>' +
+                (parseInt(r.Expelled_Count, 10) > 0 ? ' <span class="badge badge-red">E: ' + esc(r.Expelled_Count) + '</span>' : '') +
+              '</td>' +
+              '<td style="font-size:0.8rem;">' + esc(r.Zone_Name || '—') + '</td>' +
+              '<td><div class="row-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-dact="topsheet" data-id="' + esc(r.Record_ID) + '">Top Sheet</button>' +
+                '<button type="button" class="btn btn-sm" data-dact="edit" data-id="' + esc(r.Record_ID) + '">Edit</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-dact="delete" data-id="' + esc(r.Record_ID) + '">Del</button>' +
+              '</div></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['dsp-search', 'dsp-session', 'dsp-date', 'dsp-shift', 'dsp-sem', 'dsp-zone'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'dsp-search' ? 'input' : 'change', renderDispatchTab);
+      });
+
+      document.getElementById('dispatch-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-dact]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-dact');
+        const id = btn.getAttribute('data-id');
+        const rec = scriptDispatches.find(function (r) { return r.Record_ID === id; });
+        if (!rec) return;
+
+        if (act === 'topsheet') {
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          drawForm10TopSheetPage(doc, guLogo, rec, document.getElementById('en-exam-title').value.trim(), document.getElementById('opt-compact-ranges').checked);
+          doc.save('TOP_SHEET_' + rec.Paper_Code + '_Pkt' + rec.Packet_No + (rec.Sub_Packet || '') + '.pdf');
+        } else if (act === 'edit') {
+          editingRecordId = rec.Record_ID;
+          document.getElementById('edit-banner').classList.add('show');
+          document.getElementById('edit-banner-text').textContent = 'Editing Packet ' + rec.Packet_No + (rec.Sub_Packet || '') + ' — ' + rec.Paper_Code + ' (' + formatDateDisplay(rec.Exam_Date) + ')';
+          document.getElementById('save-dispatch-btn').textContent = 'Update Saved Packet';
+
+          document.getElementById('en-session').value = rec.Session || document.getElementById('en-session').value;
+          document.getElementById('en-date').value = rec.Exam_Date || '';
+          const shiftSel = document.getElementById('en-shift');
+          const hasOpt = Array.from(shiftSel.options).some(function (o) { return o.value === rec.Shift; });
+          if (hasOpt) {
+            shiftSel.value = rec.Shift;
+            document.getElementById('en-custom-shift-wrap').style.display = 'none';
+          } else {
+            shiftSel.value = 'CUSTOM';
+            document.getElementById('en-custom-shift-wrap').style.display = 'block';
+            document.getElementById('en-custom-shift').value = rec.Shift || '';
+          }
+          cascadeEntrySemesters(false);
+          document.getElementById('en-sem').value = semDisplayLabel(rec.Semester);
+          document.getElementById('en-cand-group').value = rec.Candidate_Group || 'Regular + Lateral';
+          cascadeEntryPapers(false);
+
+          // Ensure paper exists in dropdown even if attendance changed
+          const paperSel = document.getElementById('en-paper');
+          if (!paperLookup[rec.Paper_Code]) {
+            paperLookup[rec.Paper_Code] = { code: rec.Paper_Code, name: rec.Paper_Name, dept: rec.Department, type: '', program: rec.Program, byRoll: {} };
+            const opt = document.createElement('option');
+            opt.value = rec.Paper_Code;
+            opt.textContent = rec.Paper_Code + ' — ' + rec.Paper_Name;
+            paperSel.appendChild(opt);
+          }
+          paperSel.value = rec.Paper_Code;
+          document.getElementById('en-pkt').value = rec.Packet_No || '';
+          document.getElementById('en-subpkt').value = rec.Sub_Packet || '';
+          document.getElementById('en-subj-lbl').value = rec.Subject_Label || '';
+          document.getElementById('en-zone').value = rec.Zone_ID || '';
+          document.getElementById('en-remarks').value = rec.Remarks || '';
+
+          // Restore exact Present / Absent / Expelled student states
+          const nameByRoll = {};
+          attendanceRows.forEach(function (ar) {
+            const rn = String(ar.Roll_No || '').trim();
+            if (rn && !nameByRoll[rn]) nameByRoll[rn] = String(ar.Student_Name || '').trim();
+          });
+          workingStudents = [];
+          parseJsonArray(rec.Present_Rolls_JSON).forEach(function (rn) {
+            workingStudents.push({ rollNo: rn, enrolNo: '', name: nameByRoll[rn] || '', department: rec.Department || '', candidateType: '', candKind: classifyCandidateType('', rn), state: 'P' });
+          });
+          parseJsonArray(rec.Absent_Rolls_JSON).forEach(function (rn) {
+            workingStudents.push({ rollNo: rn, enrolNo: '', name: nameByRoll[rn] || '', department: rec.Department || '', candidateType: '', candKind: classifyCandidateType('', rn), state: 'A' });
+          });
+          parseJsonArray(rec.Expelled_Rolls_JSON).forEach(function (rn) {
+            workingStudents.push({ rollNo: rn, enrolNo: '', name: nameByRoll[rn] || '', department: rec.Department || '', candidateType: '', candKind: classifyCandidateType('', rn), state: 'E' });
+          });
+          workingStudents.sort(function (a, b) { return naturalRollCompare(a.rollNo, b.rollNo); });
+          renderRollMarkingGrid();
+          switchTab('entry');
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete saved Packet ' + rec.Packet_No + (rec.Sub_Packet || '') + ' (' + rec.Paper_Code + ')?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', { tab: 'Script_Dispatch', matchKey: 'Record_ID', matchValue: id });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Deleted packet record ' + id + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      // Batch Export: Combined Top Sheets PDF
+      document.getElementById('batch-topsheets-pdf-btn').addEventListener('click', async function () {
+        const rows = getFilteredDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No filtered packets to export.'); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const title = document.getElementById('en-exam-title').value.trim();
+        const compact = document.getElementById('opt-compact-ranges').checked;
+        rows.forEach(function (rec, idx) {
+          if (idx > 0) doc.addPage();
+          drawForm10TopSheetPage(doc, guLogo, rec, title, compact);
+        });
+        doc.save('Combined_Top_Sheets_' + rows.length + '_Packets.pdf');
+      });
+
+      // Batch Export: Packet Labels PDF
+      document.getElementById('batch-labels-pdf-btn').addEventListener('click', function () {
+        const rows = getFilteredDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No filtered packets to print labels for.'); return; }
+        drawPacketLabelsPdf(rows, document.getElementById('label-layout-sel').value, document.getElementById('en-exam-title').value.trim());
+      });
+
+      // Batch Export: Official Answer Script Dispatch Register PDF (Landscape A4)
+      document.getElementById('batch-dispatch-pdf-btn').addEventListener('click', async function () {
+        const rows = getFilteredDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No filtered packets to print Dispatch Register.'); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = 10;
+
+        let y = drawGuStandardHeader(
+          doc,
+          guLogo,
+          'ANSWER SCRIPT DISPATCH REGISTER',
+          document.getElementById('en-exam-title').value.trim() || serverCfg.EXAM_TITLE || 'FYUGP Examination',
+          mx
+        );
+
+        let totalScripts = 0, totalAbs = 0;
+        const bodyRows = rows.map(function (r, idx) {
+          const pkt = String(r.Packet_No || '') + (r.Sub_Packet ? ('-' + r.Sub_Packet) : '');
+          const pRolls = parseJsonArray(r.Present_Rolls_JSON);
+          const pCnt = parseInt(r.Present_Count, 10) || pRolls.length;
+          const aCnt = parseInt(r.Absent_Count, 10) || 0;
+          totalScripts += pCnt;
+          totalAbs += aCnt;
+          const compactRolls = formatGroupedRollsInline(pRolls, true);
+          return [
+            String(idx + 1),
+            formatDateDisplay(r.Exam_Date) + '\n' + (r.Shift || ''),
+            pkt,
+            (r.Semester || '') + '\n(' + (r.Candidate_Group || '') + ')',
+            (r.Paper_Code || '') + '\n' + (r.Paper_Name || ''),
+            compactRolls,
+            String(pCnt),
+            String(aCnt),
+            r.Zone_Name || '—',
+            ''
+          ];
+        });
+        bodyRows.push(['', 'TOTAL', String(rows.length) + ' Pkts', '', '', '', String(totalScripts), String(totalAbs), '', '']);
+
+        doc.autoTable({
+          startY: y,
+          head: [['Sl.', 'Date & Shift', 'Pkt No.', 'Semester', 'Paper Code & Name', 'Present Roll Range(s)', 'Scripts', 'Abs', 'Evaluation Zone', 'Receiver Sign']],
+          body: bodyRows,
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 7.7, cellPadding: 2.2, textColor: [15, 15, 15], lineColor: [75, 75, 75], lineWidth: 0.22, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'center' },
+          columnStyles: {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 26 },
+            2: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+            3: { cellWidth: 24 },
+            4: { cellWidth: 46 },
+            5: { cellWidth: 64 },
+            6: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
+            7: { cellWidth: 11, halign: 'center' },
+            8: { cellWidth: 38 },
+            9: { cellWidth: 30 }
+          }
+        });
+
+        let fy = doc.lastAutoTable.finalY + 18;
+        if (fy > 192) { doc.addPage(); fy = 26; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO', pw - 16, fy, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+
+        doc.save('Answer_Script_Dispatch_Register.pdf');
+      });
+
+      document.getElementById('dispatch-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No dispatch rows to export.'); return; }
+        const cols = ['Exam_Date', 'Shift', 'Session', 'Semester', 'Candidate_Group', 'Packet_No', 'Sub_Packet', 'Paper_Code', 'Paper_Name', 'Department', 'Present_Count', 'Absent_Count', 'Expelled_Count', 'Zone_Name', 'Remarks'];
+        const lines = [cols.join(',')].concat(rows.map(function (r) {
+          return cols.map(function (c) { return '"' + String(r[c] || '').replace(/"/g, '""') + '"'; }).join(',');
+        }));
+        downloadBlob(lines.join('\r\n'), 'PDUAM_Script_Dispatch_Register.csv', 'text/csv;charset=utf-8;');
+      });
+
+      /* =====================================================
+         TAB 3: END-OF-EXAM ABSENTEE STATEMENT (AUTO-AGGREGATED)
+         ===================================================== */
+      function getFilteredAbsentDispatches() {
+        const fSess = document.getElementById('abs-session').value;
+        const fSem = document.getElementById('abs-sem').value;
+        const fProg = document.getElementById('abs-prog').value;
+        const fDate = document.getElementById('abs-date').value;
+        const q = String(document.getElementById('abs-search').value || '').trim().toLowerCase();
+
+        return scriptDispatches.filter(function (r) {
+          const aRolls = parseJsonArray(r.Absent_Rolls_JSON);
+          const eRolls = parseJsonArray(r.Expelled_Rolls_JSON);
+          if (aRolls.length === 0 && eRolls.length === 0) return false;
+          if (fSess && r.Session !== fSess) return false;
+          if (fSem && semDisplayLabel(r.Semester) !== fSem) return false;
+          if (fProg && String(r.Program || '') !== fProg) return false;
+          if (fDate && r.Exam_Date !== fDate) return false;
+          if (q) {
+            const hay = [r.Exam_Date, r.Paper_Code, r.Paper_Name, r.Department, aRolls.join(' '), eRolls.join(' ')].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          const d = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+          return d !== 0 ? d : String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+        });
+      }
+
+      function buildStudentWiseAbsentees(rows) {
+        const metaByRoll = {};
+        attendanceRows.forEach(function (ar) {
+          const rn = String(ar.Roll_No || '').trim();
+          if (rn && !metaByRoll[rn]) {
+            metaByRoll[rn] = { name: String(ar.Student_Name || '').trim(), dept: String(ar.Department || '').trim(), sem: semDisplayLabel(ar.Semester) };
+          }
+        });
+        const byRoll = {};
+        rows.forEach(function (r) {
+          const add = function (rn, statusLabel) {
+            if (!byRoll[rn]) {
+              const m = metaByRoll[rn] || {};
+              byRoll[rn] = { rollNo: rn, name: m.name || '—', dept: m.dept || r.Department || '', sem: m.sem || semDisplayLabel(r.Semester), statuses: new Set(), papers: [] };
+            }
+            byRoll[rn].statuses.add(statusLabel);
+            byRoll[rn].papers.push(formatDateDisplay(r.Exam_Date) + ' · ' + r.Paper_Code + ' (' + statusLabel + ')');
+          };
+          parseJsonArray(r.Absent_Rolls_JSON).forEach(function (rn) { add(rn, 'Absent'); });
+          parseJsonArray(r.Expelled_Rolls_JSON).forEach(function (rn) { add(rn, 'Expelled'); });
+        });
+        return Object.keys(byRoll).sort(naturalRollCompare).map(function (k) { return byRoll[k]; });
+      }
+
+      function renderAbsenteesTab() {
+        fillSelect('abs-session', 'All Sessions', scriptDispatches.map(function (r) { return r.Session; }));
+        fillSelect('abs-sem', 'All Semesters', scriptDispatches.map(function (r) { return semDisplayLabel(r.Semester); }));
+        fillSelect('abs-prog', 'All Programs', scriptDispatches.map(function (r) { return r.Program; }));
+        fillSelect('abs-date', 'All Dates', scriptDispatches.map(function (r) { return r.Exam_Date; }));
+
+        const rows = getFilteredAbsentDispatches();
+        const studentList = buildStudentWiseAbsentees(rows);
+        let totalAbsEntries = 0, totalExpEntries = 0;
+        rows.forEach(function (r) {
+          totalAbsEntries += parseJsonArray(r.Absent_Rolls_JSON).length;
+          totalExpEntries += parseJsonArray(r.Expelled_Rolls_JSON).length;
+        });
+
+        document.getElementById('absent-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Papers with Absentees</div><div class="mini-stat-val">' + rows.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Absent Entries</div><div class="mini-stat-val" style="color:#d97706;">' + totalAbsEntries + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Expelled</div><div class="mini-stat-val" style="color:' + (totalExpEntries ? '#dc2626' : '#64748b') + ';">' + totalExpEntries + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Unique Students</div><div class="mini-stat-val">' + studentList.length + '</div></div>';
+
+        const pTbody = document.getElementById('abs-paper-tbody');
+        if (rows.length === 0) {
+          pTbody.innerHTML = '<tr><td colspan="7" class="empty-state">No absentees or expelled candidates recorded for this filter.</td></tr>';
+        } else {
+          pTbody.innerHTML = rows.map(function (r, idx) {
+            const aRolls = parseJsonArray(r.Absent_Rolls_JSON);
+            const eRolls = parseJsonArray(r.Expelled_Rolls_JSON);
+            return (
+              '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td style="white-space:nowrap;"><div style="font-weight:700;">' + esc(formatDateDisplay(r.Exam_Date)) + '</div><div class="field-hint" style="margin:0;">' + esc(r.Shift) + '</div></td>' +
+                '<td>' + esc(r.Semester) + '</td>' +
+                '<td><div style="font-weight:800;">' + esc(r.Paper_Code) + '</div><div class="field-hint" style="margin:0;">' + esc(r.Paper_Name) + '</div></td>' +
+                '<td style="font-size:0.81rem;font-weight:600;">' + esc(aRolls.join(', ') || 'NIL') + '</td>' +
+                '<td style="font-weight:800;text-align:center;">' + aRolls.length + '</td>' +
+                '<td style="font-size:0.8rem;color:#991b1b;">' + esc(eRolls.join(', ') || 'NIL') + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        const sTbody = document.getElementById('abs-student-tbody');
+        if (studentList.length === 0) {
+          sTbody.innerHTML = '<tr><td colspan="6" class="empty-state">No absentee students found.</td></tr>';
+        } else {
+          sTbody.innerHTML = studentList.map(function (st, idx) {
+            const stArr = Array.from(st.statuses);
+            return (
+              '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td style="font-weight:800;white-space:nowrap;">' + esc(st.rollNo) + '</td>' +
+                '<td>' + esc(st.name) + '</td>' +
+                '<td>' + esc([st.sem, st.dept].filter(Boolean).join(' · ')) + '</td>' +
+                '<td>' + stArr.map(function (s) { return '<span class="badge ' + (s === 'Expelled' ? 'badge-red' : 'badge-amber') + '">' + esc(s) + '</span>'; }).join(' ') + '</td>' +
+                '<td style="font-size:0.8rem;">' + st.papers.map(function (p) { return '<span class="chip">' + esc(p) + '</span>'; }).join('') + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        document.getElementById('abs-count-hint').textContent = 'Aggregated automatically from ' + scriptDispatches.length + ' saved dispatch packet(s).';
+      }
+
+      ['abs-search', 'abs-session', 'abs-sem', 'abs-prog', 'abs-date'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'abs-search' ? 'input' : 'change', renderAbsenteesTab);
+      });
+
+      document.getElementById('abs-pdf-btn').addEventListener('click', async function () {
+        const rows = getFilteredAbsentDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No absentee records to print.'); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = 12;
+
+        const y = drawGuStandardHeader(
+          doc,
+          guLogo,
+          'STATEMENT OF ABSENTEE CANDIDATES',
+          document.getElementById('en-exam-title').value.trim() || serverCfg.EXAM_TITLE || 'FYUGP Examination',
+          mx
+        );
+
+        let grandAbs = 0;
+        const bodyRows = rows.map(function (r, idx) {
+          const aRolls = parseJsonArray(r.Absent_Rolls_JSON);
+          const eRolls = parseJsonArray(r.Expelled_Rolls_JSON);
+          grandAbs += aRolls.length;
+          return [
+            String(idx + 1),
+            formatDateDisplay(r.Exam_Date) + '\n' + (r.Shift || ''),
+            r.Semester || '',
+            (r.Paper_Code || '') + '\n' + (r.Paper_Name || ''),
+            aRolls.join(', ') || 'NIL',
+            String(aRolls.length),
+            eRolls.join(', ') || 'NIL'
+          ];
+        });
+        bodyRows.push(['', 'TOTAL ABSENTEE ENTRIES', '', '', '', String(grandAbs), '']);
+
+        doc.autoTable({
+          startY: y,
+          head: [['Sl.', 'Date & Shift', 'Sem', 'Paper Code & Name', 'Absent Roll Number(s)', 'Total', 'Expelled']],
+          body: bodyRows,
+          theme: 'grid',
+          margin: { left: mx, right: mx },
+          styles: { fontSize: 8.2, cellPadding: 2.5, textColor: [15, 15, 15], lineColor: [75, 75, 75], lineWidth: 0.22, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'center' },
+          columnStyles: {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 26 },
+            2: { cellWidth: 18 },
+            3: { cellWidth: 42 },
+            4: { cellWidth: 56, fontStyle: 'bold' },
+            5: { cellWidth: 13, halign: 'center', fontStyle: 'bold' },
+            6: { cellWidth: 22 }
+          }
+        });
+
+        let fy = doc.lastAutoTable.finalY + 20;
+        if (fy > 272) { doc.addPage(); fy = 26; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO', pw - 16, fy, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+
+        doc.save('Absentee_Statement_PDUAM.pdf');
+      });
+
+      document.getElementById('abs-doc-btn').addEventListener('click', function () {
+        const rows = getFilteredAbsentDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No absentee records to export.'); return; }
+        const examTitle = document.getElementById('en-exam-title').value.trim() || serverCfg.EXAM_TITLE || 'FYUGP Examination';
+        const centre = serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga';
+        const trs = rows.map(function (r, i) {
+          const aRolls = parseJsonArray(r.Absent_Rolls_JSON);
+          const eRolls = parseJsonArray(r.Expelled_Rolls_JSON);
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(formatDateDisplay(r.Exam_Date)) + '<br>' + esc(r.Shift) + '</td><td>' + esc(r.Semester) + '</td><td><b>' + esc(r.Paper_Code) + '</b><br>' + esc(r.Paper_Name) + '</td><td>' + esc(aRolls.join(', ') || 'NIL') + '</td><td style="text-align:center;"><b>' + aRolls.length + '</b></td><td>' + esc(eRolls.join(', ') || 'NIL') + '</td></tr>';
+        }).join('');
+        const docHtml = '<html><head><meta charset="UTF-8"><style>body{font-family:"Times New Roman",serif;font-size:11pt;}h2,h3{text-align:center;margin:2px 0;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #333;padding:5px;vertical-align:top;font-size:10pt;}th{background:#eee;}</style></head><body>' +
+          '<h2>GAUHATI UNIVERSITY</h2><h3>STATEMENT OF ABSENTEE CANDIDATES</h3><hr>' +
+          '<p><b>' + esc(examTitle) + '</b><br><b>Centre: ' + esc(centre) + '</b></p>' +
+          '<table><thead><tr><th>Sl.</th><th>Date &amp; Shift</th><th>Semester</th><th>Paper Code &amp; Name</th><th>Absent Roll Number(s)</th><th>Total</th><th>Expelled</th></tr></thead><tbody>' + trs + '</tbody></table>' +
+          '<p style="text-align:right;margin-top:48px;"><b>' + esc(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO') + '</b><br>PDUAM, Amjonga, Goalpara</p></body></html>';
+        downloadBlob(docHtml, 'List_of_Absentees_PDUAM.doc', 'application/msword;charset=utf-8;');
+      });
+
+      document.getElementById('abs-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredAbsentDispatches();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No absentee records to export.'); return; }
+        const lines = ['Exam_Date,Shift,Semester,Paper_Code,Paper_Name,Absent_Count,Absent_Rolls,Expelled_Count,Expelled_Rolls'];
+        rows.forEach(function (r) {
+          const a = parseJsonArray(r.Absent_Rolls_JSON);
+          const e = parseJsonArray(r.Expelled_Rolls_JSON);
+          const vals = [r.Exam_Date, r.Shift, r.Semester, r.Paper_Code, r.Paper_Name, a.length, a.join('; '), e.length, e.join('; ')];
+          lines.push(vals.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+        });
+        downloadBlob(lines.join('\r\n'), 'PDUAM_Absentee_Statement.csv', 'text/csv;charset=utf-8;');
+      });
+
+      /* =====================================================
+         TAB 4: EVALUATION ZONES & ADDRESS BOOK (Dispatch_Zones)
+         ===================================================== */
+      function renderZonesTab() {
+        const grid = document.getElementById('zones-grid');
+        if (dispatchZones.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No evaluation zones configured yet. Click "Add Default GU Zones" or "+ Add Evaluation Zone".</div>';
+          return;
+        }
+        grid.innerHTML = dispatchZones.map(function (z) {
+          const active = isZoneActive(z);
+          return (
+            '<div class="zone-card' + (active ? '' : ' inactive') + '">' +
+              '<div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+                  '<strong style="font-size:0.92rem;">' + esc(z.Zone_Name) + '</strong>' +
+                  '<span class="badge ' + (active ? 'badge-green' : 'badge-gray') + '">' + (active ? 'Active' : 'Inactive') + '</span>' +
+                '</div>' +
+                '<div class="zone-addr">' + esc(z.Address_Lines || '') + '</div>' +
+              '</div>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="btn btn-sm" data-zact="copy" data-id="' + esc(z.Zone_ID) + '">Copy Address</button>' +
+                '<button type="button" class="btn btn-sm" data-zact="edit" data-id="' + esc(z.Zone_ID) + '">Edit</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-zact="delete" data-id="' + esc(z.Zone_ID) + '">Del</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function openZoneModal(existing) {
+        editingZoneId = existing ? existing.Zone_ID : null;
+        showAlert('zone-modal-alert', '', '');
+        document.getElementById('zone-modal-title').textContent = existing ? 'Edit Evaluation Zone' : 'Add Evaluation Zone';
+        document.getElementById('zm-name').value = existing ? (existing.Zone_Name || '') : '';
+        document.getElementById('zm-addr').value = existing ? (existing.Address_Lines || '') : '';
+        document.getElementById('zm-active').value = existing ? (isZoneActive(existing) ? 'TRUE' : 'FALSE') : 'TRUE';
+        document.getElementById('zone-modal').classList.add('open');
+      }
+
+      document.getElementById('add-zone-btn').addEventListener('click', function () { openZoneModal(null); });
+      document.getElementById('zm-cancel').addEventListener('click', function () { document.getElementById('zone-modal').classList.remove('open'); });
+      document.getElementById('zone-modal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+
+      document.getElementById('zone-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('zone-modal-alert', '', '');
+        const dataObj = {
+          Zone_Name: document.getElementById('zm-name').value.trim(),
+          Address_Lines: document.getElementById('zm-addr').value.trim(),
+          Active: document.getElementById('zm-active').value
+        };
+        if (!dataObj.Zone_Name || !dataObj.Address_Lines) {
+          showAlert('zone-modal-alert', 'error', 'Zone Name and Address Lines are required.');
+          return;
+        }
+        const btn = document.getElementById('zm-save');
+        btn.disabled = true;
+        try {
+          if (editingZoneId) {
+            await OfficeSuite.apiCall('update', { tab: 'Dispatch_Zones', matchKey: 'Zone_ID', matchValue: editingZoneId, data: dataObj });
+          } else {
+            await OfficeSuite.apiCall('append', { tab: 'Dispatch_Zones', data: dataObj });
+          }
+          document.getElementById('zone-modal').classList.remove('open');
+          await loadAllData();
+          showAlert('global-alert', 'success', editingZoneId ? 'Updated evaluation zone.' : 'Added evaluation zone.');
+        } catch (err) {
+          showAlert('zone-modal-alert', 'error', err.message || 'Could not save zone.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('seed-zones-btn').addEventListener('click', async function () {
+        if (!window.confirm('Add default Gauhati University & PDUAM Evaluation Zone addresses?')) return;
+        const defaults = [
+          { Zone_Name: 'Controller of Examinations, GU', Address_Lines: 'The Controller of Examinations\nGauhati University\nJalukbari, Guwahati - 781014\nAssam', Active: 'TRUE' },
+          { Zone_Name: 'Goalpara College Evaluation Zone', Address_Lines: 'The Zonal Officer\nGauhati University Evaluation Zone\nGoalpara College, Goalpara\nAssam - 783101', Active: 'TRUE' },
+          { Zone_Name: 'PDUAM Amjonga Evaluation Zone', Address_Lines: 'The Zonal Officer\nGauhati University Evaluation Zone\nPDUAM, Amjonga, Goalpara\nAssam - 783124', Active: 'TRUE' }
+        ];
+        const existingNames = dispatchZones.map(function (z) { return String(z.Zone_Name || '').toLowerCase(); });
+        const toAdd = defaults.filter(function (d) { return existingNames.indexOf(d.Zone_Name.toLowerCase()) === -1; });
+        if (toAdd.length === 0) { showAlert('global-alert', 'info', 'Default zones are already added.'); return; }
+        this.disabled = true;
+        try {
+          await OfficeSuite.apiCall('append', { tab: 'Dispatch_Zones', rows: toAdd });
+          await loadAllData();
+          showAlert('global-alert', 'success', 'Added ' + toAdd.length + ' default evaluation zone(s).');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not add default zones.');
+        } finally {
+          this.disabled = false;
+        }
+      });
+
+      document.getElementById('zones-grid').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-zact]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-zact');
+        const id = btn.getAttribute('data-id');
+        const z = getZoneById(id);
+        if (!z) return;
+
+        if (act === 'copy') {
+          const txt = z.Zone_Name + '\n' + (z.Address_Lines || '');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt);
+            showAlert('global-alert', 'success', 'Copied address for "' + z.Zone_Name + '" to clipboard.');
+          }
+        } else if (act === 'edit') {
+          openZoneModal(z);
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete Evaluation Zone "' + z.Zone_Name + '"?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', { tab: 'Dispatch_Zones', matchKey: 'Zone_ID', matchValue: id });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Deleted zone "' + z.Zone_Name + '".');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
