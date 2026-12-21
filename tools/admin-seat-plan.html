@@ -510,8 +510,10 @@
             <div class="form-group">
               <label for="sp-cand-filter">Candidate Type Filter</label>
               <select id="sp-cand-filter" class="form-control">
-                <option value="ALL">All Candidates (Regular + Arrear/Lateral)</option>
+                <option value="ALL">All Candidates (Regular + Lateral + Arrear)</option>
+                <option value="REGULAR_LATERAL">Regular + Lateral</option>
                 <option value="REGULAR">Regular Only</option>
+                <option value="ARREAR">Arrear Only</option>
                 <option value="ARREAR_LATERAL">Arrear / Lateral Only</option>
               </select>
             </div>
@@ -814,10 +816,26 @@
         return map[n] || String(semStr || '').trim();
       }
 
-      function isArrearOrLateral(candType, rollNo) {
+      function classifyCandidateType(candType, rollNo) {
         const ct = String(candType || '').toLowerCase();
-        if (/arrear|lateral|backlog|repeat|ex/.test(ct)) return true;
-        return false;
+        if (/arrear|backlog|repeat|\bex\b/.test(ct)) return 'ARREAR';
+        if (/lateral/.test(ct)) return 'LATERAL';
+        // Also detect Lateral Entry by non-home college code in GU roll number when tagged blank/generic
+        const r = String(rollNo || '').trim();
+        const homeCode = String(serverCfg.COLLEGE_CODE || '183').trim();
+        const m = r.match(/^[A-Za-z]{2}-\d{3}-(\d{3})-\d+$/);
+        if (m && homeCode && m[1] !== homeCode && !/regular/.test(ct)) return 'LATERAL';
+        return 'REGULAR';
+      }
+
+      function shortProgramLabel(prog) {
+        const p = String(prog || '').trim();
+        if (!p) return '';
+        if (/bachelor\s+of\s+arts|foaba|\bb\.?\s*a\.?\b/i.test(p)) return 'B.A.';
+        if (/bachelor\s+of\s+science|fosbsc|\bb\.?\s*sc\.?\b/i.test(p)) return 'B.Sc.';
+        if (/bachelor\s+of\s+commerce|focom|\bb\.?\s*com\.?\b/i.test(p)) return 'B.Com.';
+        const cleaned = p.replace(/^GU-[A-Za-z0-9]+\s*:\s*/i, '').trim();
+        return cleaned.length > 22 ? cleaned.slice(0, 22) : cleaned;
       }
 
       function naturalRollCompare(a, b) {
@@ -1069,7 +1087,14 @@
       function syncDefaultSemLabel() {
         const sems = getCheckedValues('#sp-sem-checks');
         const cf = document.getElementById('sp-cand-filter').value;
-        const cfTxt = cf === 'REGULAR' ? 'Regular' : (cf === 'ARREAR_LATERAL' ? 'Arrear / Lateral' : 'Regular & Arrear');
+        const cfMap = {
+          ALL: 'Regular, Lateral & Arrear',
+          REGULAR_LATERAL: 'Regular & Lateral',
+          REGULAR: 'Regular',
+          ARREAR: 'Arrear',
+          ARREAR_LATERAL: 'Arrear / Lateral'
+        };
+        const cfTxt = cfMap[cf] || 'Regular & Arrear';
         const semEl = document.getElementById('sp-sem-label');
         if (sems.length > 0 && !currentPlanId) {
           semEl.value = sems.join(' & ') + ' (' + cfTxt + ')';
@@ -1098,11 +1123,15 @@
 
             const roll = String(r.Roll_No || '').trim();
             if (!roll) return;
-            const isArr = isArrearOrLateral(r.Candidate_Type, roll);
-            if (candFilter === 'REGULAR' && isArr) return;
-            if (candFilter === 'ARREAR_LATERAL' && !isArr) return;
+            const cKind = classifyCandidateType(r.Candidate_Type, roll);
+            if (candFilter === 'REGULAR_LATERAL' && cKind === 'ARREAR') return;
+            if (candFilter === 'REGULAR' && cKind !== 'REGULAR') return;
+            if (candFilter === 'ARREAR' && cKind !== 'ARREAR') return;
+            if (candFilter === 'ARREAR_LATERAL' && cKind === 'REGULAR') return;
 
             const enrol = String(r.Enrol_No || '').trim();
+            const isArr = (cKind === 'ARREAR');
+            const isLat = (cKind === 'LATERAL');
             if (!byRoll[roll]) {
               byRoll[roll] = {
                 rollNo: roll,
@@ -1111,11 +1140,13 @@
                 department: String(r.Department || '').trim(),
                 program: String(r.Program || '').trim(),
                 semester: semDisplayLabel(r.Semester),
-                candidateType: String(r.Candidate_Type || (isArr ? 'Arrear' : 'Regular')).trim(),
+                candidateType: String(r.Candidate_Type || (isArr ? 'Arrear' : (isLat ? 'Lateral' : 'Regular'))).trim(),
+                candKind: cKind,
                 isArrear: isArr
               };
-            } else if (!byRoll[roll].enrolNo && enrol) {
-              byRoll[roll].enrolNo = enrol;
+            } else {
+              if (!byRoll[roll].enrolNo && enrol) byRoll[roll].enrolNo = enrol;
+              if (!byRoll[roll].program && r.Program) byRoll[roll].program = String(r.Program).trim();
             }
           });
         }
@@ -1177,8 +1208,13 @@
         const regularFirst = document.getElementById('sp-sort-regular-first').checked;
         const interleave = document.getElementById('sp-interleave-streams').checked;
 
+        const kindRank = { REGULAR: 0, LATERAL: 1, ARREAR: 2 };
         list.sort(function (a, b) {
-          if (regularFirst && a.isArrear !== b.isArrear) return a.isArrear ? 1 : -1;
+          if (regularFirst) {
+            const ra = kindRank[a.candKind] !== undefined ? kindRank[a.candKind] : (a.isArrear ? 2 : 0);
+            const rb = kindRank[b.candKind] !== undefined ? kindRank[b.candKind] : (b.isArrear ? 2 : 0);
+            if (ra !== rb) return ra - rb;
+          }
           return naturalRollCompare(a.rollNo, b.rollNo);
         });
 
@@ -1907,12 +1943,15 @@
         const roomsToPrint = scope === 'ALL' ? generatedRooms : [generatedRooms[parseInt(scope, 10)]].filter(Boolean);
         const semLabel = document.getElementById('sp-sem-label').value.trim() || '';
 
-        // Fallback Enrol_No lookup from Student_Attendance (ensures previously saved plans also display Enrol No.)
+        // Fallback Enrol_No & Program lookup from Student_Attendance (ensures previously saved plans also display them)
         const enrolByRoll = {};
+        const progByRoll = {};
         attendanceRows.forEach(function (ar) {
           const rNo = String(ar.Roll_No || '').trim();
           const eNo = String(ar.Enrol_No || '').trim();
+          const pVal = String(ar.Program || '').trim();
           if (rNo && eNo && !enrolByRoll[rNo]) enrolByRoll[rNo] = eNo;
+          if (rNo && pVal && !progByRoll[rNo]) progByRoll[rNo] = pVal;
         });
 
         // Build ordered label list (column-wise per room)
@@ -1937,7 +1976,7 @@
                   rollNo: st.rollNo,
                   enrolNo: st.enrolNo || enrolByRoll[st.rollNo] || '',
                   name: st.name || '',
-                  dept: st.department || '',
+                  prog: shortProgramLabel(st.program || progByRoll[st.rollNo] || ''),
                   sem: st.semester || semLabel,
                   candType: st.candidateType || ''
                 });
@@ -2022,11 +2061,11 @@
                 doc.text(card.name.slice(0, 28), x + cellW / 2, enrolY + (isLand ? 5.6 : 6.4), { align: 'center', maxWidth: cellW - 4 });
               }
 
-              // Bottom footer line (College + Sem/Dept)
-              doc.setFont('helvetica', 'normal');
-              doc.setFontSize(orient === 'landscape' ? 7 : 6.4);
-              doc.setTextColor(80, 90, 105);
-              const footTxt = [card.sem, card.dept].filter(Boolean).join(' · ') || 'PDUAM, Amjonga';
+              // Bottom footer line (Semester & Program only — no Dept)
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(orient === 'landscape' ? 7.4 : 6.6);
+              doc.setTextColor(60, 72, 90);
+              const footTxt = [card.sem, card.prog].filter(Boolean).join(' · ') || 'PDUAM, Amjonga';
               doc.text(footTxt, x + cellW / 2, y + cellH - 3.2, { align: 'center', maxWidth: cellW - 5 });
             });
           }
