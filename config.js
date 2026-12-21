@@ -185,7 +185,7 @@ window.APP_CONFIG = {
       href: 'submit-examiner.html',
       icon: 'users',
       permission: 'SUBMIT_EXAMINER',
-      status: 'Upcoming'
+      status: 'Ready'
     },
     {
       id: 'submit-qp',
