@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Common Course Question Papers — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 190px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .sub-block {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 17px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 130px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+    table.data-table tbody tr.missing-row { background: #fff9f9; }
+    table.data-table tbody tr.cotaught-row { background: #f5f3ff; }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+
+    .file-dropzone {
+      border: 2px dashed #bfd0e6;
+      border-radius: 10px;
+      background: #fff;
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .file-dropzone:hover,
+    .file-dropzone.dragover {
+      border-color: var(--brand);
+      background: #f3f8ff;
+    }
+
+    .file-dropzone input[type="file"] {
+      display: none;
+    }
+
+    .file-picked-info {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    .overwrite-warn {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-left: 4px solid #d97706;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .overwrite-warn.show { display: block; }
+
+    .privacy-note {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .modal-box.modal-wide {
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .file-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+
+    .file-link-chip:hover {
+      background: #dbeafe;
+    }
+
+    .subtab-switch {
+      display: inline-flex;
+      background: #eef2f7;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: #fff;
+      color: var(--brand-dark);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (max-width: 820px) {
+      .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; }
+      .toolbar .form-control, .toolbar .search-input { width: 100%; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="examinations.html">&larr; Back to Examinations</a>
+      <span>Common Course Question Papers · Confidential Drive Vault · Auto-Renaming</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div id="workspace" style="display:none;">
+      <!-- Admin 3-Tab Navigation (Hidden for HoD, who sees Upload & My Submissions directly) -->
+      <div class="admin-tabs" id="admin-tabs-bar" role="tablist" aria-label="Common Course QP Workspace" style="display:none;">
+        <button type="button" class="tab-btn active" data-tab="tracker">
+          1. Status Tracker &amp; Submissions <span id="missing-pill" class="tab-pill" style="display:none;">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="catalog">2. Manage Common Papers Catalog</button>
+        <button type="button" class="tab-btn" data-tab="upload">3. Upload Question Paper</button>
+      </div>
+
+      <!-- =====================================================
+           ADMIN TAB 1: STATUS TRACKER & RECEIVED SUBMISSIONS
+           ===================================================== -->
+      <section id="pane-tracker" class="tab-pane">
+        <div class="stats-strip" id="tracker-stats-strip"></div>
+
+        <div class="panel-card">
+          <div class="section-title-row">
+            <div class="subtab-switch" role="tablist">
+              <button type="button" class="subtab-btn active" data-subview="matrix">Paper Coverage Matrix</button>
+              <button type="button" class="subtab-btn" data-subview="files">All Received Files</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="tracker-refresh-btn">Refresh</button>
+              <button type="button" class="btn btn-sm" id="tracker-csv-btn">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="tracker-pdf-btn">Status Report PDF</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="trk-search" type="search" class="form-control search-input" placeholder="Search paper code, name, dept, file...">
+              <select id="trk-session" class="form-control"><option value="">All Sessions</option></select>
+              <select id="trk-sem" class="form-control"><option value="">All Semesters</option></select>
+              <select id="trk-type" class="form-control"><option value="">All Paper Types</option></select>
+              <select id="trk-cov" class="form-control">
+                <option value="">All Coverage States</option>
+                <option value="MISSING">0 — Pending / Missing</option>
+                <option value="RECEIVED">1+ — Received</option>
+                <option value="COTAUGHT">2+ — Co-Taught Papers</option>
+              </select>
+              <select id="trk-dept" class="form-control" style="display:none;"><option value="">All Departments</option></select>
+            </div>
+          </div>
+
+          <!-- Sub-view A: Paper Coverage Matrix -->
+          <div id="subview-matrix">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Session &amp; Sem</th>
+                    <th>Paper Type</th>
+                    <th>Paper Code &amp; Name</th>
+                    <th>Coverage</th>
+                    <th>Submitted Files (Department · Stored Name)</th>
+                  </tr>
+                </thead>
+                <tbody id="matrix-tbody">
+                  <tr><td colspan="5" class="empty-state">Loading paper coverage...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="field-hint" id="matrix-count-hint" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- Sub-view B: All Received Files Register -->
+          <div id="subview-files" style="display:none;">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Session &amp; Sem</th>
+                    <th>Paper Code &amp; Name</th>
+                    <th>Department &amp; HoD</th>
+                    <th>Stored File Name</th>
+                    <th>Rev</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="files-tbody">
+                  <tr><td colspan="7" class="empty-state">No question papers submitted yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="field-hint" id="files-count-hint" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           ADMIN TAB 2: MANAGE COMMON COURSE PAPERS CATALOG
+           ===================================================== -->
+      <section id="pane-catalog" class="tab-pane">
+        <div class="panel-card">
+          <div class="section-title-row">
+            <div>
+              <h3>Common Course Papers Catalog (Independent of Attendance Import)</h3>
+              <div class="field-hint" style="margin:2px 0 0;">Publish AEC, MDC, SEC, and VAC paper codes in advance so HoDs can submit question papers before Samarth attendance arrives.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="add-paper-btn">+ Add Paper</button>
+              <button type="button" class="btn btn-sm" id="bulk-import-btn">Bulk Paste Papers</button>
+              <button type="button" class="btn btn-sm" id="copy-session-btn">Copy Session Forward</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="cat-search" type="search" class="form-control search-input" placeholder="Search paper code or name...">
+              <select id="cat-session" class="form-control"><option value="">All Sessions</option></select>
+              <select id="cat-sem" class="form-control"><option value="">All Semesters</option></select>
+              <select id="cat-type" class="form-control"><option value="">All Paper Types</option></select>
+              <select id="cat-active" class="form-control">
+                <option value="">All States</option>
+                <option value="ACTIVE">Open (Active)</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Session</th>
+                  <th>Semester</th>
+                  <th>Paper Type</th>
+                  <th>Paper Code</th>
+                  <th>Paper Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody">
+                <tr><td colspan="7" class="empty-state">No common course papers added yet. Click "+ Add Paper" or "Bulk Paste Papers".</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-hint" id="catalog-count-hint" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3 (DEFAULT FOR HoD): UPLOAD QUESTION PAPER
+           ===================================================== -->
+      <section id="pane-upload" class="tab-pane">
+        <div class="panel-card">
+          <div class="section-title-row">
+            <div>
+              <h3>Submit Common Course Question Paper</h3>
+              <div class="field-hint" style="margin:2px 0 0;">Select Semester, Paper Type, and Paper Code from the dropdowns, attach your PDF/Word file, and click Upload.</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="upload-refresh-btn">Refresh</button>
+          </div>
+
+          <div class="privacy-note">
+            <strong>Confidential Vault:</strong> Question papers are stored in the Examination Cell's private Drive folder and automatically renamed using the Paper Code (co-taught papers submitted by a second department automatically get <code>-1</code> appended). Departments can view only their own submissions.
+          </div>
+
+          <div id="upload-alert" class="alert" role="alert"></div>
+
+          <div id="overwrite-warn" class="overwrite-warn">
+            <strong>Warning — Existing Submission Detected:</strong>
+            <div id="overwrite-warn-text" style="margin-top:3px;"></div>
+          </div>
+
+          <form id="qp-upload-form">
+            <div class="sub-block">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="up-session">Academic Session *</label>
+                  <select id="up-session" class="form-control" required>
+                    <option value="">-- Select Session --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="up-sem">Semester *</label>
+                  <select id="up-sem" class="form-control" required>
+                    <option value="">-- Select Semester --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="up-type">Paper Type *</label>
+                  <select id="up-type" class="form-control" required>
+                    <option value="">-- Select Paper Type --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="up-paper">Paper Code &amp; Paper Name *</label>
+                  <select id="up-paper" class="form-control" required>
+                    <option value="">-- Select Semester &amp; Type first --</option>
+                  </select>
+                  <div class="field-hint" id="up-paper-hint"></div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="up-dept">Submitting Department *</label>
+                  <select id="up-dept" class="form-control" required></select>
+                  <div class="field-hint" id="up-dept-hint"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Attach Question Paper File (.pdf, .doc, or .docx · Max 12 MB) *</label>
+              <label class="file-dropzone" id="file-dropzone" for="up-file">
+                <input id="up-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                <div style="font-size:0.9rem;font-weight:700;color:var(--text);">Click to choose a file or drag &amp; drop here</div>
+                <div class="field-hint" style="margin-top:3px;">Accepted formats: PDF, DOC, DOCX · Auto-renamed on upload to <code>&lt;Paper_Code&gt;.&lt;ext&gt;</code></div>
+                <div class="file-picked-info" id="file-picked-info"></div>
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <button type="submit" class="btn btn-primary" id="up-submit-btn">Upload Question Paper</button>
+              <button type="button" class="btn" id="up-clear-file-btn">Clear Selection</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- My Department's Submitted Papers -->
+        <div class="panel-card">
+          <div class="section-title-row">
+            <div>
+              <h3 id="my-subs-heading">My Department's Submitted Question Papers</h3>
+              <div class="field-hint" style="margin:2px 0 0;">Re-uploading the same paper replaces your previous file safely and increments the revision number.</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Session &amp; Sem</th>
+                  <th>Paper Type</th>
+                  <th>Paper Code &amp; Name</th>
+                  <th>Stored File Name</th>
+                  <th>Rev</th>
+                  <th>Last Uploaded</th>
+                  <th>File</th>
+                </tr>
+              </thead>
+              <tbody id="my-subs-tbody">
+                <tr><td colspan="7" class="empty-state">No question papers submitted yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: ADD / EDIT CATALOG PAPER (ADMIN) -->
+  <div id="paper-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paper-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="paper-modal-title">Add Common Course Paper</h3>
+      <div id="paper-modal-alert" class="alert"></div>
+      <form id="paper-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="pm-session">Academic Session *</label>
+            <input id="pm-session" type="text" class="form-control" required placeholder="e.g., 2026-27">
+          </div>
+          <div class="form-group">
+            <label for="pm-sem">Semester *</label>
+            <select id="pm-sem" class="form-control" required>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="pm-type">Paper Type *</label>
+            <select id="pm-type" class="form-control" required>
+              <option value="Ability Enhancement Course">Ability Enhancement Course</option>
+              <option value="Multidisciplinary Course">Multidisciplinary Course</option>
+              <option value="Skill Enhancement Course">Skill Enhancement Course</option>
+              <option value="Value Added Course">Value Added Course</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pm-code">Paper Code *</label>
+            <input id="pm-code" type="text" class="form-control" required placeholder="e.g., MDC0100103N or AEC0101604N">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pm-name">Paper Name *</label>
+          <input id="pm-name" type="text" class="form-control" required placeholder="e.g., Introduction to Natural and Physical Sciences">
+        </div>
+        <div class="form-group">
+          <label for="pm-active">Submission Window</label>
+          <select id="pm-active" class="form-control">
+            <option value="TRUE">Open (Active — visible to HoDs)</option>
+            <option value="FALSE">Closed (Hidden from HoD upload)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="pm-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pm-save">Save Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK PASTE PAPERS (ADMIN) -->
+  <div id="bulk-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bulk-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="bulk-modal-title">Bulk Paste Common Course Papers</h3>
+      <div id="bulk-modal-alert" class="alert"></div>
+      <form id="bulk-form">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="bk-session">Session *</label>
+            <input id="bk-session" type="text" class="form-control" required placeholder="2026-27">
+          </div>
+          <div class="form-group">
+            <label for="bk-sem">Semester *</label>
+            <select id="bk-sem" class="form-control" required>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bk-type">Paper Type *</label>
+            <select id="bk-type" class="form-control" required>
+              <option value="Ability Enhancement Course">Ability Enhancement Course</option>
+              <option value="Multidisciplinary Course">Multidisciplinary Course</option>
+              <option value="Skill Enhancement Course">Skill Enhancement Course</option>
+              <option value="Value Added Course">Value Added Course</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bk-lines">Paste One Paper per Line (<code>Paper_Code, Paper_Name</code> or Tab-separated from Excel) *</label>
+          <textarea id="bk-lines" rows="8" class="form-control" required placeholder="MDC0100103N, Introduction to Natural and Physical Sciences&#10;MDC0100203N, Makers of Modern Assam"></textarea>
+          <div class="field-hint">Existing paper codes in the same Session will be skipped automatically.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="bk-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="bk-save">Import Papers</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COPY SESSION FORWARD (ADMIN) -->
+  <div id="copy-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="copy-modal-title">
+    <div class="modal-box">
+      <h3 id="copy-modal-title">Copy Catalog Forward to New Session</h3>
+      <div id="copy-modal-alert" class="alert"></div>
+      <form id="copy-form">
+        <div class="form-group">
+          <label for="cp-from">Source Session *</label>
+          <select id="cp-from" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="cp-to">Target New Session *</label>
+          <input id="cp-to" type="text" class="form-control" required placeholder="e.g., 2027-28">
+        </div>
+        <div class="field-hint" style="margin-bottom:12px;">Copies all Active papers from the Source Session into the Target Session, skipping any Paper Codes that already exist in the Target Session.</div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cp-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="cp-save">Copy Catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { permission: 'SUBMIT_QP' });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+      const isAdmin = session.user.accountType === 'ADMIN';
+      const userPerms = Array.isArray(session.user.permissions) ? session.user.permissions : [];
+      const hasAccess = isAdmin || userPerms.indexOf('SUBMIT_QP') !== -1 || userPerms.indexOf('ALL') !== -1;
+      const myDept = String(session.user.department || '').trim();
+
+      const ALLOWED_EXTS = ['pdf', 'doc', 'docx'];
+      const MAX_BYTES = 12 * 1024 * 1024;
+
+      let catalogPapers = [];
+      let submissions = [];
+      let editingPaperId = null;
+      let activeSubView = 'matrix';
+      let selectedFile = null;
+      const logoCache = {};
+
+      document.title = 'Common Course Question Papers — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Common Course QP Vault';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function isPaperActive(p) {
+        const s = String(p.Active === undefined || p.Active === null ? 'TRUE' : p.Active).trim().toUpperCase();
+        return s !== 'FALSE' && s !== 'NO' && s !== '0';
+      }
+
+      function fillSelect(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const uniq = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          uniq.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (uniq.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      function formatFileSize(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              canvas.getContext('2d').drawImage(img, 0, 0);
+              logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () { logoCache[src] = null; resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error('Could not read the selected file.')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function findExistingDeptSubmission(sessVal, paperCode, deptVal) {
+        const s = String(sessVal || '').trim().toLowerCase();
+        const c = String(paperCode || '').trim().toUpperCase();
+        const d = String(deptVal || '').trim().toLowerCase();
+        if (!s || !c || !d) return null;
+        return submissions.find(function (r) {
+          return String(r.Session || '').trim().toLowerCase() === s &&
+            String(r.Paper_Code || '').trim().toUpperCase() === c &&
+            String(r.Department || '').trim().toLowerCase() === d;
+        }) || null;
+      }
+
+      /* ---------- Chrome & Role Navigation ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Common Course QPs',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge ' + (isAdmin ? 'badge-amber' : 'badge-blue') + '">' +
+              esc(isAdmin ? 'ADMIN' : ('HoD · ' + (myDept || 'Department'))) +
+            '</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-gray">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<a href="examinations.html" class="btn btn-sm">Examinations</a>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function switchMainTab(tabName) {
+        document.querySelectorAll('#admin-tabs-bar .tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        showAlert('global-alert', '', '');
+      }
+
+      document.querySelectorAll('#admin-tabs-bar .tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchMainTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.querySelectorAll('.subtab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeSubView = btn.getAttribute('data-subview');
+          document.querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('subview-matrix').style.display = activeSubView === 'matrix' ? 'block' : 'none';
+          document.getElementById('subview-files').style.display = activeSubView === 'files' ? 'block' : 'none';
+          document.getElementById('trk-cov').style.display = activeSubView === 'matrix' ? '' : 'none';
+          document.getElementById('trk-dept').style.display = activeSubView === 'files' ? '' : 'none';
+          renderTrackerTab();
+        });
+      });
+
+      function setupRoleControls() {
+        const depts = (cfg.DEPARTMENTS || []).filter(function (d) { return d && d.toUpperCase() !== 'ALL'; });
+        const upDeptSel = document.getElementById('up-dept');
+
+        if (isAdmin) {
+          document.getElementById('admin-tabs-bar').style.display = 'flex';
+          upDeptSel.innerHTML = '<option value="">-- Select Department --</option>' +
+            depts.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+          upDeptSel.disabled = false;
+          document.getElementById('up-dept-hint').textContent = 'Admin can upload on behalf of any department.';
+          document.getElementById('my-subs-heading').textContent = 'Submitted Question Papers (Selected / All Departments)';
+          switchMainTab('tracker');
+        } else {
+          document.getElementById('admin-tabs-bar').style.display = 'none';
+          const opts = myDept ? [myDept] : depts;
+          upDeptSel.innerHTML = opts.map(function (d) {
+            return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+          }).join('');
+          if (myDept) {
+            upDeptSel.value = myDept;
+            upDeptSel.disabled = true;
+          }
+          document.getElementById('up-dept-hint').textContent = 'Automatically bound to your department (' + (myDept || 'N/A') + ').';
+          document.getElementById('my-subs-heading').textContent = 'Department of ' + (myDept || '') + ' — Submitted Question Papers';
+          document.getElementById('pane-upload').classList.add('active');
+        }
+      }
+
+      /* ---------- Data Loading ---------- */
+      async function loadAllData() {
+        showAlert('global-alert', '', '');
+        const b1 = document.getElementById('tracker-refresh-btn');
+        const b2 = document.getElementById('upload-refresh-btn');
+        if (b1) b1.disabled = true;
+        if (b2) b2.disabled = true;
+
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: ['Common_Course_Papers', 'QP_Submissions']
+          });
+          const R = (res && res.results) ? res.results : {};
+          catalogPapers = (R.Common_Course_Papers && R.Common_Course_Papers.rows) ? R.Common_Course_Papers.rows : [];
+          submissions = (R.QP_Submissions && R.QP_Submissions.rows) ? R.QP_Submissions.rows : [];
+
+          if (isAdmin) {
+            renderTrackerTab();
+            renderCatalogTab();
+          }
+          populateUploadCascades(true);
+          renderMySubmissionsTable();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load question paper data.');
+        } finally {
+          if (b1) b1.disabled = false;
+          if (b2) b2.disabled = false;
+        }
+      }
+
+      document.getElementById('tracker-refresh-btn').addEventListener('click', loadAllData);
+      document.getElementById('upload-refresh-btn').addEventListener('click', loadAllData);
+
+      /* =====================================================
+         ADMIN TAB 1: STATUS TRACKER & RECEIVED SUBMISSIONS
+         ===================================================== */
+      function getSubsByKey() {
+        const map = {};
+        submissions.forEach(function (s) {
+          const key = String(s.Session || '').trim().toLowerCase() + '||' + String(s.Paper_Code || '').trim().toUpperCase();
+          if (!map[key]) map[key] = [];
+          map[key].push(s);
+        });
+        return map;
+      }
+
+      function renderTrackerTab() {
+        if (!isAdmin) return;
+        const allSessions = catalogPapers.map(function (p) { return p.Session; }).concat(submissions.map(function (s) { return s.Session; }));
+        const allSems = catalogPapers.map(function (p) { return p.Semester; }).concat(submissions.map(function (s) { return s.Semester; }));
+        const allTypes = catalogPapers.map(function (p) { return p.Paper_Type; }).concat(submissions.map(function (s) { return s.Paper_Type; }));
+
+        fillSelect('trk-session', 'All Sessions', allSessions);
+        fillSelect('trk-sem', 'All Semesters', allSems);
+        fillSelect('trk-type', 'All Paper Types', allTypes);
+        fillSelect('trk-dept', 'All Departments', submissions.map(function (s) { return s.Department; }));
+
+        // Default session filter to CURRENT_SESSION if available on initial load
+        const sessSel = document.getElementById('trk-session');
+        if (!sessSel.dataset.initDone) {
+          sessSel.dataset.initDone = '1';
+          const defSess = serverCfg.CURRENT_SESSION || '';
+          if (defSess && Array.from(sessSel.options).some(function (o) { return o.value === defSess; })) {
+            sessSel.value = defSess;
+          }
+        }
+
+        const fSess = sessSel.value;
+        const fSem = document.getElementById('trk-sem').value;
+        const fType = document.getElementById('trk-type').value;
+        const fCov = document.getElementById('trk-cov').value;
+        const fDept = document.getElementById('trk-dept').value;
+        const q = String(document.getElementById('trk-search').value || '').trim().toLowerCase();
+
+        const subsMap = getSubsByKey();
+
+        // Compute stats for currently filtered session
+        const activeInScope = catalogPapers.filter(function (p) {
+          return isPaperActive(p) && (!fSess || p.Session === fSess);
+        });
+        let missingCount = 0;
+        let receivedPapers = 0;
+        let coTaughtPapers = 0;
+        activeInScope.forEach(function (p) {
+          const key = String(p.Session || '').trim().toLowerCase() + '||' + String(p.Paper_Code || '').trim().toUpperCase();
+          const cnt = (subsMap[key] || []).length;
+          if (cnt === 0) missingCount++;
+          else {
+            receivedPapers++;
+            if (cnt >= 2) coTaughtPapers++;
+          }
+        });
+        const totalFilesInScope = submissions.filter(function (s) { return !fSess || s.Session === fSess; }).length;
+
+        const pill = document.getElementById('missing-pill');
+        pill.textContent = missingCount;
+        pill.style.display = missingCount > 0 ? 'inline-flex' : 'none';
+
+        document.getElementById('tracker-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Active Catalog Papers</div><div class="mini-stat-val">' + activeInScope.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Received (1+ Dept)</div><div class="mini-stat-val" style="color:#15803d;">' + receivedPapers + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Missing (0 Files)</div><div class="mini-stat-val" style="color:' + (missingCount > 0 ? '#dc2626' : '#15803d') + ';">' + missingCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Co-Taught (2+ Depts)</div><div class="mini-stat-val" style="color:#6b21a8;">' + coTaughtPapers + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Files Uploaded</div><div class="mini-stat-val">' + totalFilesInScope + '</div></div>';
+
+        // Render Matrix Sub-view
+        const matrixRows = catalogPapers.filter(function (p) {
+          if (fSess && p.Session !== fSess) return false;
+          if (fSem && p.Semester !== fSem) return false;
+          if (fType && p.Paper_Type !== fType) return false;
+          const key = String(p.Session || '').trim().toLowerCase() + '||' + String(p.Paper_Code || '').trim().toUpperCase();
+          const list = subsMap[key] || [];
+          if (fCov === 'MISSING' && list.length !== 0) return false;
+          if (fCov === 'RECEIVED' && list.length === 0) return false;
+          if (fCov === 'COTAUGHT' && list.length < 2) return false;
+          if (q) {
+            const hay = [p.Session, p.Semester, p.Paper_Type, p.Paper_Code, p.Paper_Name].concat(
+              list.map(function (x) { return x.Department + ' ' + x.Stored_File_Name + ' ' + x.HoD_Name; })
+            ).join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          const s1 = String(a.Semester || '').localeCompare(String(b.Semester || ''));
+          if (s1 !== 0) return s1;
+          const t1 = String(a.Paper_Type || '').localeCompare(String(b.Paper_Type || ''));
+          if (t1 !== 0) return t1;
+          return String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+        });
+
+        document.getElementById('matrix-count-hint').textContent = 'Showing ' + matrixRows.length + ' catalog paper(s).';
+        const mTbody = document.getElementById('matrix-tbody');
+        if (matrixRows.length === 0) {
+          mTbody.innerHTML = '<tr><td colspan="5" class="empty-state">No catalog papers match this filter. Add papers in Tab 2 first.</td></tr>';
+        } else {
+          mTbody.innerHTML = matrixRows.map(function (p) {
+            const key = String(p.Session || '').trim().toLowerCase() + '||' + String(p.Paper_Code || '').trim().toUpperCase();
+            const list = (subsMap[key] || []).slice().sort(function (a, b) {
+              return (parseInt(a.Slot_Index, 10) || 0) - (parseInt(b.Slot_Index, 10) || 0);
+            });
+            const active = isPaperActive(p);
+            const rowCls = list.length === 0 ? 'missing-row' : (list.length >= 2 ? 'cotaught-row' : '');
+            let covBadge = '<span class="badge badge-red">0 · Pending</span>';
+            if (list.length === 1) covBadge = '<span class="badge badge-green">1 · Received</span>';
+            else if (list.length >= 2) covBadge = '<span class="badge badge-purple">' + list.length + ' · Co-Taught</span>';
+
+            const filesHtml = list.length > 0
+              ? list.map(function (s) {
+                  return '<a class="file-link-chip" href="' + esc(s.File_URL) + '" target="_blank" rel="noopener">' +
+                    esc(s.Department + ': ' + s.Stored_File_Name) +
+                    (parseInt(s.Revision_Count, 10) > 1 ? ' (v' + esc(s.Revision_Count) + ')' : '') +
+                  '</a>';
+                }).join(' ')
+              : '<span class="field-hint" style="margin:0;">Awaiting HoD upload</span>';
+
+            return (
+              '<tr class="' + rowCls + '">' +
+                '<td style="white-space:nowrap;">' +
+                  '<div style="font-weight:700;">' + esc(p.Semester) + '</div>' +
+                  '<div class="field-hint" style="margin:0;">' + esc(p.Session) + (active ? '' : ' · Closed') + '</div>' +
+                '</td>' +
+                '<td><span class="chip">' + esc(p.Paper_Type) + '</span></td>' +
+                '<td>' +
+                  '<div style="font-weight:800;">' + esc(p.Paper_Code) + '</div>' +
+                  '<div class="field-hint" style="margin:0;">' + esc(p.Paper_Name) + '</div>' +
+                '</td>' +
+                '<td style="white-space:nowrap;">' + covBadge + '</td>' +
+                '<td>' + filesHtml + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        // Render All Received Files Sub-view
+        const fileRows = submissions.filter(function (s) {
+          if (fSess && s.Session !== fSess) return false;
+          if (fSem && s.Semester !== fSem) return false;
+          if (fType && s.Paper_Type !== fType) return false;
+          if (fDept && s.Department !== fDept) return false;
+          if (q) {
+            const hay = [s.Session, s.Semester, s.Paper_Type, s.Paper_Code, s.Paper_Name, s.Department, s.HoD_Name, s.Stored_File_Name, s.Original_File_Name].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).slice().reverse();
+
+        document.getElementById('files-count-hint').textContent = 'Showing ' + fileRows.length + ' uploaded file(s).';
+        const fTbody = document.getElementById('files-tbody');
+        if (fileRows.length === 0) {
+          fTbody.innerHTML = '<tr><td colspan="7" class="empty-state">No submitted question papers match this filter.</td></tr>';
+        } else {
+          fTbody.innerHTML = fileRows.map(function (s) {
+            const slotNum = parseInt(s.Slot_Index, 10) || 0;
+            return (
+              '<tr>' +
+                '<td style="white-space:nowrap;">' +
+                  '<div style="font-weight:700;">' + esc(s.Semester) + '</div>' +
+                  '<div class="field-hint" style="margin:0;">' + esc(s.Session) + '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<div style="font-weight:800;">' + esc(s.Paper_Code) + ' <span class="chip">' + esc(s.Paper_Type) + '</span></div>' +
+                  '<div class="field-hint" style="margin:0;">' + esc(s.Paper_Name) + '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<div style="font-weight:700;">' + esc(s.Department) + '</div>' +
+                  '<div class="field-hint" style="margin:0;">' + esc(s.HoD_Name || s.Submitted_By) + '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<div style="font-weight:700;">' + esc(s.Stored_File_Name) + (slotNum > 0 ? ' <span class="badge badge-purple">Co-Taught</span>' : '') + '</div>' +
+                  '<div class="field-hint" style="margin:0;">Original: ' + esc(s.Original_File_Name || '—') + '</div>' +
+                '</td>' +
+                '<td style="font-weight:700;">v' + esc(s.Revision_Count || '1') + '</td>' +
+                '<td style="white-space:nowrap;font-size:0.78rem;">' + esc(s.Updated_At || s.Timestamp || '') + '</td>' +
+                '<td>' +
+                  '<div class="row-actions">' +
+                    '<a class="btn btn-primary btn-sm" href="' + esc(s.File_URL) + '" target="_blank" rel="noopener">Open</a>' +
+                    '<button type="button" class="btn btn-sm btn-danger" data-del-qp="' + esc(s.Record_ID) + '" data-fn="' + esc(s.Stored_File_Name) + '">Del</button>' +
+                  '</div>' +
+                '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+      }
+
+      ['trk-search', 'trk-session', 'trk-sem', 'trk-type', 'trk-cov', 'trk-dept'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'trk-search' ? 'input' : 'change', renderTrackerTab);
+      });
+
+      document.getElementById('files-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-del-qp]');
+        if (!btn) return;
+        const recId = btn.getAttribute('data-del-qp');
+        const fn = btn.getAttribute('data-fn');
+        if (!window.confirm('Delete submission "' + fn + '" and move its Drive file to Trash?')) return;
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          await OfficeSuite.apiCall('deleteqp', { recordId: recId, trashDriveFile: true });
+          await loadAllData();
+          showAlert('global-alert', 'success', 'Deleted submission ' + fn + ' and trashed Drive file.');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not delete submission.');
+          btn.disabled = false;
+          btn.textContent = 'Del';
+        }
+      });
+
+      // Tracker Exports (CSV + Status PDF)
+      document.getElementById('tracker-csv-btn').addEventListener('click', function () {
+        if (submissions.length === 0) { showAlert('global-alert', 'info', 'No QP submissions to export.'); return; }
+        const cols = ['Record_ID', 'Session', 'Semester', 'Paper_Type', 'Paper_Code', 'Paper_Name', 'Department', 'HoD_Name', 'Stored_File_Name', 'Original_File_Name', 'Revision_Count', 'File_URL', 'Updated_At'];
+        const csvLines = [cols.join(',')].concat(submissions.map(function (r) {
+          return cols.map(function (c) { return '"' + String(r[c] || '').replace(/"/g, '""') + '"'; }).join(',');
+        }));
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Common_Course_QP_Submissions.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('tracker-pdf-btn').addEventListener('click', async function () {
+        const fSess = document.getElementById('trk-session').value;
+        const subsMap = getSubsByKey();
+        const rows = catalogPapers.filter(function (p) {
+          return !fSess || p.Session === fSess;
+        }).sort(function (a, b) {
+          const s1 = String(a.Semester || '').localeCompare(String(b.Semester || ''));
+          if (s1 !== 0) return s1;
+          return String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+        });
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No catalog papers to print.'); return; }
+
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+
+        let y = 12;
+        doc.setFont('times', 'bold');
+        doc.setFontSize(13.5);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2;
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
+        y += lh ? lh + 5 : 5;
+        doc.setFontSize(11.5);
+        doc.text('Common Course Question Paper Submission Status', pw / 2, y, { align: 'center' });
+        y += 3;
+        doc.setLineWidth(0.4);
+        doc.line(12, y, pw - 12, y);
+        y += 6.5;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('Session: ' + (fSess || 'All Sessions'), 12, y);
+        doc.text('Centre: 183-PDUAM, Amjonga', pw - 12, y, { align: 'right' });
+        y += 4.5;
+
+        doc.autoTable({
+          startY: y,
+          head: [['Sl.', 'Sem', 'Type', 'Paper Code', 'Paper Name', 'Status / Dept Files']],
+          body: rows.map(function (p, i) {
+            const key = String(p.Session || '').trim().toLowerCase() + '||' + String(p.Paper_Code || '').trim().toUpperCase();
+            const list = subsMap[key] || [];
+            const st = list.length === 0
+              ? 'PENDING (0)'
+              : list.map(function (s) { return s.Department + ' (' + s.Stored_File_Name + ')'; }).join('\n');
+            return [String(i + 1), p.Semester || '', p.Paper_Type || '', p.Paper_Code || '', p.Paper_Name || '', st];
+          }),
+          theme: 'grid',
+          margin: { left: 10, right: 10 },
+          styles: { fontSize: 7.8, cellPadding: 2.3, textColor: [20, 20, 20], lineColor: [80, 80, 80], lineWidth: 0.2, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold' },
+          columnStyles: {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 20 },
+            2: { cellWidth: 28 },
+            3: { cellWidth: 26, fontStyle: 'bold' },
+            4: { cellWidth: 55 },
+            5: { cellWidth: 52 }
+          }
+        });
+
+        doc.save('Common_Course_QP_Status_' + (fSess || 'All') + '.pdf');
+      });
+
+      /* =====================================================
+         ADMIN TAB 2: MANAGE COMMON COURSE PAPERS CATALOG
+         ===================================================== */
+      function renderCatalogTab() {
+        if (!isAdmin) return;
+        fillSelect('cat-session', 'All Sessions', catalogPapers.map(function (p) { return p.Session; }));
+        fillSelect('cat-sem', 'All Semesters', catalogPapers.map(function (p) { return p.Semester; }));
+        fillSelect('cat-type', 'All Paper Types', catalogPapers.map(function (p) { return p.Paper_Type; }));
+
+        const q = String(document.getElementById('cat-search').value || '').trim().toLowerCase();
+        const fSess = document.getElementById('cat-session').value;
+        const fSem = document.getElementById('cat-sem').value;
+        const fType = document.getElementById('cat-type').value;
+        const fAct = document.getElementById('cat-active').value;
+
+        const filtered = catalogPapers.filter(function (p) {
+          if (fSess && p.Session !== fSess) return false;
+          if (fSem && p.Semester !== fSem) return false;
+          if (fType && p.Paper_Type !== fType) return false;
+          const act = isPaperActive(p);
+          if (fAct === 'ACTIVE' && !act) return false;
+          if (fAct === 'CLOSED' && act) return false;
+          if (q) {
+            const hay = [p.Paper_ID, p.Session, p.Semester, p.Paper_Type, p.Paper_Code, p.Paper_Name].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          const s1 = String(b.Session || '').localeCompare(String(a.Session || ''));
+          if (s1 !== 0) return s1;
+          const s2 = String(a.Semester || '').localeCompare(String(b.Semester || ''));
+          if (s2 !== 0) return s2;
+          return String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+        });
+
+        document.getElementById('catalog-count-hint').textContent = 'Showing ' + filtered.length + ' of ' + catalogPapers.length + ' catalog paper(s).';
+        const tbody = document.getElementById('catalog-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No common course papers match the filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (p) {
+          const act = isPaperActive(p);
+          return (
+            '<tr>' +
+              '<td style="white-space:nowrap;font-weight:600;">' + esc(p.Session) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(p.Semester) + '</td>' +
+              '<td><span class="chip">' + esc(p.Paper_Type) + '</span></td>' +
+              '<td style="font-weight:800;white-space:nowrap;">' + esc(p.Paper_Code) + '</td>' +
+              '<td>' + esc(p.Paper_Name) + '</td>' +
+              '<td><span class="badge ' + (act ? 'badge-green' : 'badge-gray') + '">' + (act ? 'Open' : 'Closed') + '</span></td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-cat-act="toggle" data-id="' + esc(p.Paper_ID) + '">' + (act ? 'Close' : 'Re-Open') + '</button>' +
+                  '<button type="button" class="btn btn-sm" data-cat-act="edit" data-id="' + esc(p.Paper_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-cat-act="delete" data-id="' + esc(p.Paper_ID) + '">Del</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['cat-search', 'cat-session', 'cat-sem', 'cat-type', 'cat-active'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'cat-search' ? 'input' : 'change', renderCatalogTab);
+      });
+
+      // Add / Edit Paper Modal
+      function openPaperModal(existing) {
+        editingPaperId = existing ? existing.Paper_ID : null;
+        showAlert('paper-modal-alert', '', '');
+        document.getElementById('paper-modal-title').textContent = existing ? ('Edit Paper (' + existing.Paper_Code + ')') : 'Add Common Course Paper';
+        document.getElementById('pm-session').value = existing ? (existing.Session || '') : (serverCfg.CURRENT_SESSION || '2026-27');
+        document.getElementById('pm-sem').value = existing ? (existing.Semester || '1st Semester') : '1st Semester';
+        document.getElementById('pm-type').value = existing ? (existing.Paper_Type || 'Multidisciplinary Course') : 'Multidisciplinary Course';
+        document.getElementById('pm-code').value = existing ? (existing.Paper_Code || '') : '';
+        document.getElementById('pm-name').value = existing ? (existing.Paper_Name || '') : '';
+        document.getElementById('pm-active').value = existing ? (isPaperActive(existing) ? 'TRUE' : 'FALSE') : 'TRUE';
+        document.getElementById('paper-modal').classList.add('open');
+      }
+
+      document.getElementById('add-paper-btn').addEventListener('click', function () { openPaperModal(null); });
+      document.getElementById('pm-cancel').addEventListener('click', function () {
+        document.getElementById('paper-modal').classList.remove('open');
+      });
+      document.getElementById('paper-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('paper-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('paper-modal-alert', '', '');
+        const sessVal = document.getElementById('pm-session').value.trim();
+        const semVal = document.getElementById('pm-sem').value;
+        const typeVal = document.getElementById('pm-type').value;
+        const codeVal = document.getElementById('pm-code').value.trim().toUpperCase();
+        const nameVal = document.getElementById('pm-name').value.trim();
+        const activeVal = document.getElementById('pm-active').value;
+
+        if (!sessVal || !codeVal || !nameVal) {
+          showAlert('paper-modal-alert', 'error', 'Session, Paper Code, and Paper Name are required.');
+          return;
+        }
+
+        // Prevent duplicate (Session + Paper_Code)
+        const dup = catalogPapers.find(function (p) {
+          return p.Paper_ID !== editingPaperId &&
+            String(p.Session || '').trim().toLowerCase() === sessVal.toLowerCase() &&
+            String(p.Paper_Code || '').trim().toUpperCase() === codeVal;
+        });
+        if (dup) {
+          showAlert('paper-modal-alert', 'error', 'Paper Code "' + codeVal + '" already exists in Session ' + sessVal + '.');
+          return;
+        }
+
+        const btn = document.getElementById('pm-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const dataObj = {
+            Session: sessVal,
+            Semester: semVal,
+            Paper_Type: typeVal,
+            Paper_Code: codeVal,
+            Paper_Name: nameVal,
+            Active: activeVal
+          };
+          if (editingPaperId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Common_Course_Papers',
+              matchKey: 'Paper_ID',
+              matchValue: editingPaperId,
+              data: dataObj
+            });
+          } else {
+            await OfficeSuite.apiCall('append', { tab: 'Common_Course_Papers', data: dataObj });
+          }
+          document.getElementById('paper-modal').classList.remove('open');
+          await loadAllData();
+          showAlert('global-alert', 'success', editingPaperId ? ('Updated paper ' + codeVal + '.') : ('Added paper ' + codeVal + ' to catalog.'));
+        } catch (err) {
+          showAlert('paper-modal-alert', 'error', err.message || 'Could not save paper.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Paper';
+        }
+      });
+
+      document.getElementById('catalog-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-cat-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-cat-act');
+        const id = btn.getAttribute('data-id');
+        const paper = catalogPapers.find(function (p) { return p.Paper_ID === id; });
+        if (!paper) return;
+
+        if (act === 'edit') {
+          openPaperModal(paper);
+        } else if (act === 'toggle') {
+          const nextActive = isPaperActive(paper) ? 'FALSE' : 'TRUE';
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Common_Course_Papers',
+              matchKey: 'Paper_ID',
+              matchValue: id,
+              data: { Active: nextActive }
+            });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Paper ' + paper.Paper_Code + ' marked as ' + (nextActive === 'TRUE' ? 'Open' : 'Closed') + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not toggle status.');
+            btn.disabled = false;
+          }
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete "' + paper.Paper_Code + ' — ' + paper.Paper_Name + '" from Common_Course_Papers? (Already uploaded files remain in QP_Submissions.)')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', {
+              tab: 'Common_Course_Papers',
+              matchKey: 'Paper_ID',
+              matchValue: id
+            });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Deleted paper ' + paper.Paper_Code + ' from catalog.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not delete paper.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      // Bulk Paste Modal
+      document.getElementById('bulk-import-btn').addEventListener('click', function () {
+        showAlert('bulk-modal-alert', '', '');
+        document.getElementById('bk-session').value = serverCfg.CURRENT_SESSION || '2026-27';
+        document.getElementById('bk-lines').value = '';
+        document.getElementById('bulk-modal').classList.add('open');
+      });
+      document.getElementById('bk-cancel').addEventListener('click', function () {
+        document.getElementById('bulk-modal').classList.remove('open');
+      });
+      document.getElementById('bulk-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('bulk-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('bulk-modal-alert', '', '');
+        const sessVal = document.getElementById('bk-session').value.trim();
+        const semVal = document.getElementById('bk-sem').value;
+        const typeVal = document.getElementById('bk-type').value;
+        const rawText = document.getElementById('bk-lines').value;
+
+        const existingKeys = {};
+        catalogPapers.forEach(function (p) {
+          existingKeys[String(p.Session || '').trim().toLowerCase() + '||' + String(p.Paper_Code || '').trim().toUpperCase()] = true;
+        });
+
+        const rowsToAdd = [];
+        let skipped = 0;
+        rawText.split(/\r?\n/).forEach(function (line) {
+          const t = line.trim();
+          if (!t) return;
+          let code = '', name = '';
+          if (t.indexOf('\t') !== -1) {
+            const parts = t.split('\t');
+            code = String(parts[0] || '').trim().toUpperCase();
+            name = parts.slice(1).join(' ').trim();
+          } else if (t.indexOf(',') !== -1) {
+            const idx = t.indexOf(',');
+            code = t.slice(0, idx).trim().toUpperCase();
+            name = t.slice(idx + 1).trim();
+          } else {
+            const parts = t.split(/\s+/);
+            code = String(parts[0] || '').trim().toUpperCase();
+            name = parts.slice(1).join(' ').trim();
+          }
+          if (!code || !name) return;
+          const k = sessVal.toLowerCase() + '||' + code;
+          if (existingKeys[k]) { skipped++; return; }
+          existingKeys[k] = true;
+          rowsToAdd.push({
+            Session: sessVal,
+            Semester: semVal,
+            Paper_Type: typeVal,
+            Paper_Code: code,
+            Paper_Name: name,
+            Active: 'TRUE'
+          });
+        });
+
+        if (rowsToAdd.length === 0) {
+          showAlert('bulk-modal-alert', 'error', 'No new valid rows found (check format: Paper_Code, Paper_Name). Skipped duplicates: ' + skipped + '.');
+          return;
+        }
+
+        const btn = document.getElementById('bk-save');
+        btn.disabled = true;
+        btn.textContent = 'Importing...';
+        try {
+          await OfficeSuite.apiCall('append', { tab: 'Common_Course_Papers', rows: rowsToAdd });
+          document.getElementById('bulk-modal').classList.remove('open');
+          await loadAllData();
+          showAlert('global-alert', 'success', 'Imported ' + rowsToAdd.length + ' paper(s) into ' + sessVal + (skipped ? ' (skipped ' + skipped + ' duplicate(s)).' : '.'));
+        } catch (err) {
+          showAlert('bulk-modal-alert', 'error', err.message || 'Bulk import failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Import Papers';
+        }
+      });
+
+      // Copy Session Forward Modal
+      document.getElementById('copy-session-btn').addEventListener('click', function () {
+        showAlert('copy-modal-alert', '', '');
+        const uniqSessions = Array.from(new Set(catalogPapers.map(function (p) { return p.Session; }).filter(Boolean))).sort().reverse();
+        const fromSel = document.getElementById('cp-from');
+        if (uniqSessions.length === 0) {
+          showAlert('global-alert', 'info', 'Add papers to at least one session before copying forward.');
+          return;
+        }
+        fromSel.innerHTML = uniqSessions.map(function (s) {
+          return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+        }).join('');
+        document.getElementById('cp-to').value = '';
+        document.getElementById('copy-modal').classList.add('open');
+      });
+      document.getElementById('cp-cancel').addEventListener('click', function () {
+        document.getElementById('copy-modal').classList.remove('open');
+      });
+      document.getElementById('copy-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('copy-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('copy-modal-alert', '', '');
+        const src = document.getElementById('cp-from').value;
+        const dst = document.getElementById('cp-to').value.trim();
+        if (!src || !dst || src.toLowerCase() === dst.toLowerCase()) {
+          showAlert('copy-modal-alert', 'error', 'Choose a different Target Session name.');
+          return;
+        }
+
+        const existingTarget = {};
+        catalogPapers.forEach(function (p) {
+          if (String(p.Session || '').trim().toLowerCase() === dst.toLowerCase()) {
+            existingTarget[String(p.Paper_Code || '').trim().toUpperCase()] = true;
+          }
+        });
+
+        const toCopy = catalogPapers.filter(function (p) {
+          return p.Session === src && isPaperActive(p) && !existingTarget[String(p.Paper_Code || '').trim().toUpperCase()];
+        }).map(function (p) {
+          return {
+            Session: dst,
+            Semester: p.Semester,
+            Paper_Type: p.Paper_Type,
+            Paper_Code: p.Paper_Code,
+            Paper_Name: p.Paper_Name,
+            Active: 'TRUE'
+          };
+        });
+
+        if (toCopy.length === 0) {
+          showAlert('copy-modal-alert', 'error', 'All active papers from ' + src + ' already exist in ' + dst + '.');
+          return;
+        }
+
+        const btn = document.getElementById('cp-save');
+        btn.disabled = true;
+        btn.textContent = 'Copying...';
+        try {
+          await OfficeSuite.apiCall('append', { tab: 'Common_Course_Papers', rows: toCopy });
+          document.getElementById('copy-modal').classList.remove('open');
+          await loadAllData();
+          showAlert('global-alert', 'success', 'Copied ' + toCopy.length + ' active paper(s) from ' + src + ' to ' + dst + '.');
+        } catch (err) {
+          showAlert('copy-modal-alert', 'error', err.message || 'Could not copy session.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Copy Catalog';
+        }
+      });
+
+      /* =====================================================
+         TAB 3 (HoD DEFAULT): CASCADING UPLOAD & MY SUBMISSIONS
+         ===================================================== */
+      function getActiveCatalog() {
+        return catalogPapers.filter(isPaperActive);
+      }
+
+      function populateUploadCascades(preserve) {
+        const activeList = getActiveCatalog();
+        const sessSel = document.getElementById('up-session');
+        const prevSess = preserve ? sessSel.value : '';
+        const sessions = Array.from(new Set(activeList.map(function (p) { return p.Session; }).filter(Boolean))).sort().reverse();
+
+        if (sessions.length === 0) {
+          sessSel.innerHTML = '<option value="">No open common papers published yet</option>';
+          document.getElementById('up-sem').innerHTML = '<option value="">-- Select Semester --</option>';
+          document.getElementById('up-type').innerHTML = '<option value="">-- Select Paper Type --</option>';
+          document.getElementById('up-paper').innerHTML = '<option value="">-- No papers available --</option>';
+          updateOverwriteWarning();
+          return;
+        }
+
+        sessSel.innerHTML = sessions.map(function (s) {
+          return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+        }).join('');
+
+        if (prevSess && sessions.indexOf(prevSess) !== -1) {
+          sessSel.value = prevSess;
+        } else {
+          const defSess = serverCfg.CURRENT_SESSION || '';
+          sessSel.value = sessions.indexOf(defSess) !== -1 ? defSess : sessions[0];
+        }
+
+        cascadeSemester(preserve);
+      }
+
+      function cascadeSemester(preserve) {
+        const sessVal = document.getElementById('up-session').value;
+        const semSel = document.getElementById('up-sem');
+        const prevSem = preserve ? semSel.value : '';
+        const sems = Array.from(new Set(
+          getActiveCatalog()
+            .filter(function (p) { return p.Session === sessVal; })
+            .map(function (p) { return p.Semester; })
+            .filter(Boolean)
+        )).sort();
+
+        semSel.innerHTML = '<option value="">-- Select Semester --</option>' +
+          sems.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+        if (prevSem && sems.indexOf(prevSem) !== -1) semSel.value = prevSem;
+        else if (sems.length === 1) semSel.value = sems[0];
+
+        cascadePaperType(preserve);
+      }
+
+      function cascadePaperType(preserve) {
+        const sessVal = document.getElementById('up-session').value;
+        const semVal = document.getElementById('up-sem').value;
+        const typeSel = document.getElementById('up-type');
+        const prevType = preserve ? typeSel.value : '';
+
+        const types = Array.from(new Set(
+          getActiveCatalog()
+            .filter(function (p) { return p.Session === sessVal && (!semVal || p.Semester === semVal); })
+            .map(function (p) { return p.Paper_Type; })
+            .filter(Boolean)
+        )).sort();
+
+        typeSel.innerHTML = '<option value="">-- Select Paper Type --</option>' +
+          types.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+        if (prevType && types.indexOf(prevType) !== -1) typeSel.value = prevType;
+        else if (types.length === 1) typeSel.value = types[0];
+
+        cascadePaperList(preserve);
+      }
+
+      function cascadePaperList(preserve) {
+        const sessVal = document.getElementById('up-session').value;
+        const semVal = document.getElementById('up-sem').value;
+        const typeVal = document.getElementById('up-type').value;
+        const deptVal = isAdmin ? document.getElementById('up-dept').value : myDept;
+        const paperSel = document.getElementById('up-paper');
+        const prevPaper = preserve ? paperSel.value : '';
+
+        const list = getActiveCatalog().filter(function (p) {
+          if (p.Session !== sessVal) return false;
+          if (semVal && p.Semester !== semVal) return false;
+          if (typeVal && p.Paper_Type !== typeVal) return false;
+          return true;
+        }).sort(function (a, b) {
+          return String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+        });
+
+        if (!semVal || !typeVal) {
+          paperSel.innerHTML = '<option value="">-- Select Semester &amp; Paper Type first --</option>';
+        } else if (list.length === 0) {
+          paperSel.innerHTML = '<option value="">No open papers in this category</option>';
+        } else {
+          paperSel.innerHTML = '<option value="">-- Select Paper Code &amp; Name (' + list.length + ') --</option>' +
+            list.map(function (p) {
+              const existing = findExistingDeptSubmission(p.Session, p.Paper_Code, deptVal);
+              const tag = existing ? ' [Submitted ✓ — will overwrite]' : '';
+              return '<option value="' + esc(p.Paper_ID) + '">' + esc(p.Paper_Code + ' — ' + p.Paper_Name + tag) + '</option>';
+            }).join('');
+          if (prevPaper && list.some(function (p) { return p.Paper_ID === prevPaper; })) {
+            paperSel.value = prevPaper;
+          }
+        }
+        updateOverwriteWarning();
+      }
+
+      function updateOverwriteWarning() {
+        const paperId = document.getElementById('up-paper').value;
+        const deptVal = isAdmin ? document.getElementById('up-dept').value : myDept;
+        const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
+        const warnEl = document.getElementById('overwrite-warn');
+        const warnTxt = document.getElementById('overwrite-warn-text');
+        const hintEl = document.getElementById('up-paper-hint');
+        const btn = document.getElementById('up-submit-btn');
+
+        if (!paper) {
+          warnEl.classList.remove('show');
+          hintEl.textContent = '';
+          btn.textContent = 'Upload Question Paper';
+          return;
+        }
+
+        const existing = findExistingDeptSubmission(paper.Session, paper.Paper_Code, deptVal);
+        if (existing) {
+          warnEl.classList.add('show');
+          warnTxt.innerHTML =
+            'Department of <strong>' + esc(deptVal) + '</strong> already submitted <strong>' + esc(paper.Paper_Code) + '</strong> ' +
+            '(stored as <code>' + esc(existing.Stored_File_Name) + '</code>, Rev ' + esc(existing.Revision_Count || '1') + ', updated ' + esc(existing.Updated_At || existing.Timestamp || '') + '). ' +
+            'Uploading a new file will <strong>overwrite</strong> your earlier submission.';
+          hintEl.textContent = 'Will overwrite your slot: ' + existing.Stored_File_Name;
+          btn.textContent = 'Overwrite Previous Question Paper';
+        } else {
+          warnEl.classList.remove('show');
+          hintEl.textContent = 'File will be auto-renamed to ' + paper.Paper_Code + '.<ext> (or ' + paper.Paper_Code + '-1.<ext> if co-taught by another department).';
+          btn.textContent = 'Upload Question Paper';
+        }
+      }
+
+      document.getElementById('up-session').addEventListener('change', function () { cascadeSemester(false); });
+      document.getElementById('up-sem').addEventListener('change', function () { cascadePaperType(false); });
+      document.getElementById('up-type').addEventListener('change', function () { cascadePaperList(false); });
+      document.getElementById('up-paper').addEventListener('change', updateOverwriteWarning);
+      document.getElementById('up-dept').addEventListener('change', function () {
+        cascadePaperList(true);
+        renderMySubmissionsTable();
+      });
+
+      /* ---------- File Picker & Drag/Drop ---------- */
+      function setPickedFile(file) {
+        showAlert('upload-alert', '', '');
+        const infoEl = document.getElementById('file-picked-info');
+        if (!file) {
+          selectedFile = null;
+          document.getElementById('up-file').value = '';
+          infoEl.textContent = '';
+          return;
+        }
+        const m = String(file.name || '').match(/\.([a-zA-Z0-9]+)$/);
+        const ext = m ? m[1].toLowerCase() : '';
+        if (!ext || ALLOWED_EXTS.indexOf(ext) === -1) {
+          selectedFile = null;
+          document.getElementById('up-file').value = '';
+          infoEl.textContent = '';
+          showAlert('upload-alert', 'error', 'Invalid file type. Only PDF (.pdf) or Word (.doc, .docx) files are accepted.');
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          selectedFile = null;
+          document.getElementById('up-file').value = '';
+          infoEl.textContent = '';
+          showAlert('upload-alert', 'error', 'File is too large (' + formatFileSize(file.size) + '). Maximum allowed size is 12 MB.');
+          return;
+        }
+        selectedFile = file;
+        infoEl.textContent = 'Selected: ' + file.name + ' (' + formatFileSize(file.size) + ')';
+      }
+
+      document.getElementById('up-file').addEventListener('change', function () {
+        setPickedFile(this.files && this.files[0] ? this.files[0] : null);
+      });
+
+      const dropzone = document.getElementById('file-dropzone');
+      dropzone.addEventListener('dragover', function (e) { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('dragover'); });
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) setPickedFile(files[0]);
+      });
+
+      document.getElementById('up-clear-file-btn').addEventListener('click', function () {
+        setPickedFile(null);
+      });
+
+      /* ---------- Submit Question Paper ---------- */
+      document.getElementById('qp-upload-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('upload-alert', '', '');
+
+        const paperId = document.getElementById('up-paper').value;
+        const deptVal = isAdmin ? document.getElementById('up-dept').value : myDept;
+        const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
+
+        if (!paper) {
+          showAlert('upload-alert', 'error', 'Please select a Paper Code & Name from the dropdown.');
+          return;
+        }
+        if (!deptVal) {
+          showAlert('upload-alert', 'error', 'Please select the submitting Department.');
+          return;
+        }
+        if (!selectedFile) {
+          showAlert('upload-alert', 'error', 'Please attach a PDF, DOC, or DOCX question paper file.');
+          return;
+        }
+
+        const existing = findExistingDeptSubmission(paper.Session, paper.Paper_Code, deptVal);
+        let confirmOverwrite = false;
+        if (existing) {
+          const ok = window.confirm(
+            'WARNING: Department of ' + deptVal + ' has already submitted ' + paper.Paper_Code + ' (' + existing.Stored_File_Name + ').\n\n' +
+            'Proceeding will OVERWRITE your earlier file and move the old file to Trash. Continue?'
+          );
+          if (!ok) return;
+          confirmOverwrite = true;
+        }
+
+        const btn = document.getElementById('up-submit-btn');
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Uploading Privately...';
+
+        try {
+          const base64Data = await readFileAsDataUrl(selectedFile);
+          const payload = {
+            paperId: paper.Paper_ID,
+            session: paper.Session,
+            paperCode: paper.Paper_Code,
+            fileName: selectedFile.name,
+            mimeType: selectedFile.type || 'application/octet-stream',
+            base64Data: base64Data,
+            confirmOverwrite: confirmOverwrite
+          };
+          if (isAdmin) payload.department = deptVal;
+
+          let res;
+          try {
+            res = await OfficeSuite.apiCall('submitqp', payload);
+          } catch (firstErr) {
+            // Handle server-side duplicate check if another tab submitted right before us
+            const msg = String(firstErr && firstErr.message || '');
+            if (!confirmOverwrite && /already submitted|confirm to overwrite/i.test(msg)) {
+              const okRetry = window.confirm(msg + '\n\nOverwrite your previous submission now?');
+              if (!okRetry) return;
+              payload.confirmOverwrite = true;
+              res = await OfficeSuite.apiCall('submitqp', payload);
+            } else {
+              throw firstErr;
+            }
+          }
+
+          setPickedFile(null);
+          await loadAllData();
+          const rec = res && res.record ? res.record : {};
+          const verb = (res && res.mode === 'overwritten') ? 'Overwritten' : 'Uploaded';
+          showAlert(
+            'upload-alert',
+            'success',
+            verb + ' successfully! Saved privately as "' + (rec.Stored_File_Name || paper.Paper_Code) + '" (Rev ' + (rec.Revision_Count || '1') + ').'
+          );
+        } catch (err) {
+          showAlert('upload-alert', 'error', err.message || 'Upload failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+          updateOverwriteWarning();
+        }
+      });
+
+      /* ---------- My Department's Submissions Table ---------- */
+      function renderMySubmissionsTable() {
+        const filterDept = isAdmin ? document.getElementById('up-dept').value : myDept;
+        const list = submissions.filter(function (s) {
+          if (!filterDept) return true;
+          return String(s.Department || '').trim().toLowerCase() === filterDept.toLowerCase();
+        }).slice().reverse();
+
+        const tbody = document.getElementById('my-subs-tbody');
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No question papers submitted yet' + (filterDept ? ' for Department of ' + esc(filterDept) : '') + '.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function (s) {
+          const slotNum = parseInt(s.Slot_Index, 10) || 0;
+          return (
+            '<tr>' +
+              '<td style="white-space:nowrap;">' +
+                '<div style="font-weight:700;">' + esc(s.Semester) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(s.Session) + '</div>' +
+              '</td>' +
+              '<td><span class="chip">' + esc(s.Paper_Type) + '</span></td>' +
+              '<td>' +
+                '<div style="font-weight:800;">' + esc(s.Paper_Code) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(s.Paper_Name) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(s.Stored_File_Name) + (slotNum > 0 ? ' <span class="badge badge-purple">Co-Taught</span>' : '') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(s.Department) + (s.Original_File_Name ? ' · Orig: ' + esc(s.Original_File_Name) : '') + '</div>' +
+              '</td>' +
+              '<td style="font-weight:700;">v' + esc(s.Revision_Count || '1') + '</td>' +
+              '<td style="white-space:nowrap;font-size:0.79rem;">' + esc(s.Updated_At || s.Timestamp || '') + '</td>' +
+              '<td><a class="btn btn-sm" href="' + esc(s.File_URL) + '" target="_blank" rel="noopener">View File</a></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      if (!hasAccess) {
+        showAlert('global-alert', 'error', 'Access denied: your account does not have the SUBMIT_QP permission.');
+        return;
+      }
+      document.getElementById('workspace').style.display = 'block';
+      setupRoleControls();
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
