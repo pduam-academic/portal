@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Routine &amp; Invigilation Roster — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .exam-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .exam-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1 1 320px;
+    }
+
+    .exam-bar-left label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .exam-bar-left select {
+      min-width: 260px;
+      flex: 1 1 260px;
+      max-width: 440px;
+      padding: 8px 11px;
+      font-weight: 600;
+    }
+
+    .exam-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 150px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 130px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+    table.data-table tbody tr.clash-row { background: #fef2f2; }
+    table.data-table tbody tr.warn-row { background: #fffbeb; }
+
+    .cell-input {
+      width: 100%;
+      min-width: 90px;
+      padding: 5px 7px;
+      border: 1px solid #d5dfec;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(21, 93, 168, 0.14);
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+    }
+
+    .alloc-panel {
+      background: #f5f9ff;
+      border: 1px solid #cfe0f5;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .dirty-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fffbeb;
+      border: 1px solid #f5d061;
+      color: #78350f;
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .dirty-banner.show { display: flex; }
+
+    .audit-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .audit-box summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    .clash-list {
+      margin: 8px 0 12px;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--danger-text);
+    }
+
+    .room-builder-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.9fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .export-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .export-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .export-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .req-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .req-card.ready-admin {
+      border-left: 4px solid var(--brand);
+      background: #fbfdff;
+    }
+
+    .req-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .req-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .slot-box {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+    }
+
+    .peer-proof {
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      margin-top: 8px;
+    }
+
+    .peer-proof.ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .peer-proof.wait {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .peer-proof.no {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .modal-box.modal-wide {
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 820px) {
+      .form-grid-4, .form-grid-3, .form-grid-2, .export-grid {
+        grid-template-columns: 1fr;
+      }
+      .room-builder-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar .form-control, .toolbar .search-input {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span>Exam Routine · Invigilation Roster · Peer-Verified Exchanges · Local PDF Suite</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <!-- Active Examination Selector Bar -->
+    <div class="exam-bar">
+      <div class="exam-bar-left">
+        <label for="exam-selector">Active Exam</label>
+        <select id="exam-selector" class="form-control">
+          <option value="">Loading examinations...</option>
+        </select>
+        <span id="exam-status-badge" class="badge badge-gray" style="display:none;">DRAFT</span>
+      </div>
+      <div class="exam-bar-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="new-exam-btn">+ New Exam</button>
+        <button type="button" class="btn btn-sm" id="toggle-lock-btn" disabled>Lock &amp; Approve</button>
+        <button type="button" class="btn btn-sm" id="refresh-all-btn">Refresh</button>
+        <button type="button" class="btn btn-sm btn-danger" id="clear-exam-btn" disabled>Clear Data</button>
+      </div>
+    </div>
+
+    <!-- 5-Tab Workspace -->
+    <div class="admin-tabs" role="tablist" aria-label="Exam & Roster Workspace">
+      <button type="button" class="tab-btn active" data-tab="routine">1. Exam Routine</button>
+      <button type="button" class="tab-btn" data-tab="roster">2. Invigilation Roster &amp; Audit</button>
+      <button type="button" class="tab-btn" data-tab="exchanges">
+        3. Duty Exchanges <span id="pending-req-pill" class="tab-pill" style="display:none;">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="exports">4. Print &amp; PDFs</button>
+      <button type="button" class="tab-btn" data-tab="letterlog">5. Letter Dispatch Log</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: EXAM ROUTINE
+         ===================================================== -->
+    <section id="pane-routine" class="tab-pane active">
+      <div class="stats-strip" id="routine-stats-strip"></div>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="routine-search" type="search" class="form-control search-input" placeholder="Search date, paper code, subject, room...">
+            <select id="routine-filter-sem" class="form-control"><option value="">All Semesters</option></select>
+            <select id="routine-filter-shift" class="form-control"><option value="">All Shifts</option></select>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-primary btn-sm" id="add-routine-btn">+ Add Routine Entry</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Shift</th>
+                <th>Semester</th>
+                <th>Paper Code &amp; Name</th>
+                <th>Students</th>
+                <th>Room Plan (Invigilators Needed)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="routine-tbody">
+              <tr><td colspan="6" class="empty-state">Select or create an examination above to manage its routine.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="routine-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: INVIGILATION ROSTER & LIVE AUDIT
+         ===================================================== -->
+    <section id="pane-roster" class="tab-pane">
+      <div class="stats-strip" id="roster-stats-strip"></div>
+
+      <div class="alloc-panel">
+        <div class="section-title-row" style="margin-bottom:10px;">
+          <h3>Auto-Allocator &amp; Roster Controls</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="auto-allocate-btn">Auto-Generate / Balance Roster</button>
+            <button type="button" class="btn btn-sm" id="add-duty-slot-btn">+ Add Duty Slot</button>
+            <button type="button" class="btn btn-primary btn-sm" id="save-roster-btn">Save Roster to Sheet</button>
+            <button type="button" class="btn btn-sm" id="save-and-lock-btn" style="border-color:#15803d;color:#166534;">Save &amp; Lock (Approve All)</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+          <label class="check-inline">
+            <input type="checkbox" id="opt-stream-match" checked>
+            <span>Prefer matching Stream Pool (Arts / Science)</span>
+          </label>
+          <label class="check-inline">
+            <input type="checkbox" id="opt-avoid-same-day" checked>
+            <span>Avoid same-day double shifts (Morning + Afternoon)</span>
+          </label>
+          <label class="check-inline">
+            <input type="checkbox" id="opt-keep-assigned">
+            <span>Keep existing assigned slots (fill unassigned only)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="roster-dirty-banner" class="dirty-banner">
+        <span>You have unsaved roster edits in this browser tab. Click "Save Roster to Sheet" to persist them.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="banner-save-btn">Save Now</button>
+      </div>
+
+      <details class="audit-box" id="audit-details">
+        <summary id="audit-summary-label">Live Draft Audit &amp; Faculty Workload Balance</summary>
+        <div id="audit-body" style="margin-top:10px;"></div>
+      </details>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="roster-search" type="search" class="form-control search-input" placeholder="Search teacher, room, paper, dept...">
+            <select id="roster-filter-date" class="form-control"><option value="">All Dates</option></select>
+            <select id="roster-filter-shift" class="form-control"><option value="">All Shifts</option></select>
+            <select id="roster-filter-room" class="form-control"><option value="">All Rooms</option></select>
+            <select id="roster-filter-faculty" class="form-control"><option value="">All Faculty</option></select>
+            <label class="check-inline" style="margin-left:4px;">
+              <input type="checkbox" id="roster-only-issues">
+              <span>Issues Only</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:140px;">Date &amp; Shift</th>
+                <th>Sem &amp; Paper</th>
+                <th style="width:95px;">Room</th>
+                <th style="width:95px;">Pool</th>
+                <th style="width:240px;">Assigned Invigilator</th>
+                <th style="width:105px;">Status</th>
+                <th style="width:120px;">Audit / Note</th>
+                <th style="width:52px;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody">
+              <tr><td colspan="8" class="empty-state">No invigilation duty slots yet. Add Exam Routine entries and click Auto-Generate.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="roster-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: PEER-VERIFIED DUTY EXCHANGES
+         ===================================================== -->
+    <section id="pane-exchanges" class="tab-pane">
+      <div class="stats-strip" id="exchanges-stats-strip"></div>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="req-filter-status" class="form-control">
+              <option value="READY">Pending Admin Approval (Peer Accepted)</option>
+              <option value="AWAITING_PEER">Awaiting Peer Consent</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected / Closed</option>
+              <option value="ALL">All Requests</option>
+            </select>
+            <input id="req-search" type="search" class="form-control search-input" placeholder="Search requester, colleague, ID, room...">
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm" id="req-refresh-btn">Refresh Queue</button>
+          </div>
+        </div>
+
+        <div id="exchanges-list">
+          <div class="empty-state">No duty exchange or handover requests for this examination yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 4: PRINT & PDF EXPORTS (100% IN-BROWSER jsPDF)
+         ===================================================== -->
+    <section id="pane-exports" class="tab-pane">
+      <div class="export-grid">
+        <!-- Export 1: Master 4-Column Roster -->
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:6px;">GU Logo · A4 Portrait</span>
+            <h4>1. Final Duty Roster (4-Column Format)</h4>
+            <p>Generates the clean 4-column roster (<strong>Date · Semester · Morning Shift · Afternoon Shift</strong>), automatically splitting same-date different-semester exams into separate rows with all invigilator names and a clean blank signature block.</p>
+            <div style="margin-top:12px;">
+              <label class="check-inline">
+                <input type="checkbox" id="exp-roster-include-draft">
+                <span>Include Draft slots (untick for Approved only)</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-roster-pdf">Download 4-Column Roster PDF</button>
+        </div>
+
+        <!-- Export 2: Invigilator Appointment Letters -->
+        <div class="export-card">
+          <div>
+            <span class="badge badge-green" style="margin-bottom:6px;">Govt Logo · Sequential Memo No.</span>
+            <h4>2. Invigilator Appointment Letters</h4>
+            <p>Issues or reuses official <code>ACAD/Exam/Inv./&lt;Session&gt;/&lt;Sl&gt;</code> memos in <code>Letter_Log</code> (auto-superseding prior memos if duties changed after an exchange). Clean Foxit-ready blank signature space above <strong>Officer-in-charge / AEO</strong>.</p>
+            <div class="form-group" style="margin-top:12px;margin-bottom:0;">
+              <label for="exp-letter-faculty">Recipient Scope</label>
+              <select id="exp-letter-faculty" class="form-control">
+                <option value="ALL">All Assigned Faculty (Combined 1-Page-Per-Teacher PDF)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-letters-pdf">Issue Memos &amp; Download Letters PDF</button>
+        </div>
+
+        <!-- Export 3: Daily Room-Wise Sign-In Sheet -->
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:6px;">GU Logo · A4 Portrait</span>
+            <h4>3. Daily Invigilator Attendance / Sign-In Sheet</h4>
+            <p>Room-wise control room attendance sheet (1 page per Date + Shift) with columns for Room No., Invigilator Name, Department, Reporting Time, Signature, and Remarks.</p>
+            <div class="form-group" style="margin-top:12px;margin-bottom:0;">
+              <label for="exp-signin-shift">Date &amp; Shift Filter</label>
+              <select id="exp-signin-shift" class="form-control">
+                <option value="ALL">All Exam Dates &amp; Shifts (Combined PDF)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-signin-pdf">Download Sign-In Sheet PDF</button>
+        </div>
+
+        <!-- Export 4: Letter Handover Acknowledgement Sheet -->
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:6px;">GU Logo · A4 Portrait</span>
+            <h4>4. Appointment Letter Acknowledgement Sheet</h4>
+            <p>Printable office handout register listing every invigilator, their active Memo No., total duty count, receipt date, and recipient signature column.</p>
+            <div style="margin-top:12px;">
+              <label class="check-inline">
+                <input type="checkbox" id="exp-ack-auto-issue" checked>
+                <span>Ensure active Memo Nos. are issued before printing</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-ack-pdf">Download Acknowledgement Sheet PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 5: UNIFIED LETTER DISPATCH LOG
+         ===================================================== -->
+    <section id="pane-letterlog" class="tab-pane">
+      <div class="stats-strip" id="log-stats-strip"></div>
+
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="log-search" type="search" class="form-control search-input" placeholder="Search memo no, recipient, subject, remarks...">
+            <select id="log-filter-exam" class="form-control"><option value="CURRENT">Current Exam Only</option><option value="ALL">All Exams</option></select>
+            <select id="log-filter-cat" class="form-control"><option value="">All Categories</option></select>
+            <select id="log-filter-status" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="Issued">Issued (Active)</option>
+              <option value="Superseded">Superseded</option>
+            </select>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm" id="log-export-csv-btn">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="log-export-pdf-btn">Print Dispatch Register PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sl</th>
+                <th>Memo No.</th>
+                <th>Issue Date</th>
+                <th>Category</th>
+                <th>Recipient</th>
+                <th>Status</th>
+                <th>Issued By &amp; Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr><td colspan="7" class="empty-state">No letters logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="log-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CREATE NEW EXAM -->
+  <div id="new-exam-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-exam-title">
+    <div class="modal-box modal-wide">
+      <h3 id="new-exam-title">Create New Examination</h3>
+      <div id="new-exam-alert" class="alert"></div>
+      <form id="new-exam-form">
+        <div class="form-group">
+          <label for="ne-name">Examination Name *</label>
+          <input id="ne-name" type="text" class="form-control" required placeholder="e.g., FYUGP Odd Semester Examination, 2026-27">
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="ne-session">Academic Session *</label>
+            <input id="ne-session" type="text" class="form-control" required placeholder="e.g., 2026-27">
+          </div>
+          <div class="form-group">
+            <label for="ne-type">Exam Type</label>
+            <select id="ne-type" class="form-control">
+              <option value="Regular">Regular</option>
+              <option value="Arrear">Arrear</option>
+              <option value="Combined">Combined (Regular + Arrear)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ne-start">Start Date</label>
+            <input id="ne-start" type="date" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ne-centre">Centre Name</label>
+          <input id="ne-centre" type="text" class="form-control" value="183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="ne-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="ne-save">Create Exam</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ROUTINE ENTRY -->
+  <div id="routine-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="routine-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="routine-modal-title">Add Exam Routine Entry</h3>
+      <div id="routine-modal-alert" class="alert"></div>
+      <form id="routine-form">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="rt-date">Exam Date *</label>
+            <input id="rt-date" type="date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="rt-shift">Shift *</label>
+            <select id="rt-shift" class="form-control" required>
+              <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+              <option value="Morning (9:00 AM - 11:30 AM)">Morning (9:00 AM - 11:30 AM)</option>
+              <option value="Afternoon (1:30 PM - 4:30 PM)">Afternoon (1:30 PM - 4:30 PM)</option>
+              <option value="Afternoon (1:30 PM - 4:00 PM)">Afternoon (1:30 PM - 4:00 PM)</option>
+              <option value="CUSTOM">Custom Shift...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rt-sem">Semester *</label>
+            <select id="rt-sem" class="form-control" required>
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+              <option value="Combined">Combined</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" id="rt-custom-shift-wrap" style="display:none;">
+          <label for="rt-custom-shift">Custom Shift Label *</label>
+          <input id="rt-custom-shift" type="text" class="form-control" placeholder="e.g., Morning (10:00 AM - 1:00 PM)">
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="rt-code">Paper Code</label>
+            <input id="rt-code" type="text" class="form-control" list="master-papers-dl" placeholder="e.g., PHY4300104MJ or ALL MAJOR">
+            <datalist id="master-papers-dl"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="rt-type">Paper Type</label>
+            <select id="rt-type" class="form-control">
+              <option value="Major">Major</option>
+              <option value="Minor">Minor</option>
+              <option value="SEC">SEC</option>
+              <option value="MDC">MDC</option>
+              <option value="VAC">VAC</option>
+              <option value="AEC">AEC</option>
+              <option value="IDC">IDC</option>
+              <option value="Core">Core</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rt-students">Total Students</label>
+            <input id="rt-students" type="number" min="0" class="form-control" placeholder="Auto or manual">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rt-name">Paper / Subject Name *</label>
+          <input id="rt-name" type="text" class="form-control" required placeholder="e.g., Major Paper 1 (All Arts &amp; Science) or Waves &amp; Optics">
+        </div>
+
+        <div class="form-group" style="background:#f8fafd;border:1px solid var(--border);border-radius:9px;padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <label style="margin:0;">Room Plan &amp; Invigilators Required *</label>
+            <button type="button" class="btn btn-sm" id="rt-add-room-btn">+ Add Room</button>
+          </div>
+          <div id="rt-rooms-container"></div>
+          <div class="field-hint">Example: Room <strong>NB-5</strong> (Science, 2 invigilators), Room <strong>9A</strong> (Arts, 2 invigilators).</div>
+        </div>
+
+        <div class="form-group">
+          <label for="rt-remarks">Remarks (optional)</label>
+          <input id="rt-remarks" type="text" class="form-control" placeholder="Any special note for this paper/shift">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="rt-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="rt-save">Save Routine Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLEAR EXAM DATA -->
+  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-box">
+      <h3 id="clear-modal-title">Clear Examination Data</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">Choose which records to remove for <strong id="clear-exam-name"></strong>:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+        <label class="check-inline"><input type="checkbox" id="clr-routine" checked> <span>Exam Routine rows</span></label>
+        <label class="check-inline"><input type="checkbox" id="clr-duties" checked> <span>Invigilation Duties</span></label>
+        <label class="check-inline"><input type="checkbox" id="clr-requests" checked> <span>Duty Exchange / Handover Requests</span></label>
+        <label class="check-inline"><input type="checkbox" id="clr-letters"> <span>Letter_Log entries (not recommended after issue)</span></label>
+        <label class="check-inline"><input type="checkbox" id="clr-exam"> <span>Delete the Examination header itself</span></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="clr-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="clr-confirm">Clear Selected Data</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      const SCIENCE_DEPTS = ['botany', 'chemistry', 'computer science', 'mathematics', 'physics', 'zoology'];
+
+      let exams = [];
+      let allRoutine = [];
+      let allDuties = [];
+      let allRequests = [];
+      let allLetterLog = [];
+      let facultyList = [];
+      let masterPapers = [];
+      let attendanceCountsByCode = {};
+
+      let activeExamId = '';
+      let workingDuties = []; // editable copy for active exam
+      let rosterDirty = false;
+      let editingRoutineId = null;
+      const logoCache = {};
+
+      document.title = 'Exam Routine & Invigilation Roster — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Examination Control Suite';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function inferStream(dept) {
+        const d = String(dept || '').trim().toLowerCase();
+        if (!d) return 'Arts';
+        return SCIENCE_DEPTS.indexOf(d) !== -1 ? 'Science' : 'Arts';
+      }
+
+      function isMorningShift(shift) {
+        return /morning|am|forenoon|first/i.test(String(shift || '')) && !/afternoon|pm\s*-|second/i.test(String(shift || '').split('(')[0]);
+      }
+
+      function shiftSortOrder(shift) {
+        const s = String(shift || '').toLowerCase();
+        if (s.indexOf('morning') !== -1 || s.indexOf('forenoon') !== -1) return 1;
+        if (s.indexOf('afternoon') !== -1 || s.indexOf('evening') !== -1) return 2;
+        return 3;
+      }
+
+      function formatDateDisplay(isoDate) {
+        const s = String(isoDate || '').trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return s || '—';
+      }
+
+      function formatOrdinalDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const day = d.getDate();
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const mod100 = day % 100;
+        let suffix = 'th';
+        if (mod100 < 11 || mod100 > 13) {
+          if (day % 10 === 1) suffix = 'st';
+          else if (day % 10 === 2) suffix = 'nd';
+          else if (day % 10 === 3) suffix = 'rd';
+        }
+        return day + suffix + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function parseDDMMYYYYToDate(str) {
+        const m = String(str || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        if (m) return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+        return new Date();
+      }
+
+      function getActiveExam() {
+        return exams.find(function (e) { return e.Exam_ID === activeExamId; }) || null;
+      }
+
+      function getEligibleFaculty() {
+        return facultyList.filter(function (f) {
+          const active = String(f.Status || 'Active').trim().toLowerCase() !== 'inactive';
+          const elig = String(f.Invigilation_Eligible || 'Yes').trim().toLowerCase();
+          return active && elig !== 'no' && elig !== 'false' && elig !== '0';
+        }).sort(function (a, b) {
+          return String(a.Full_Name || '').localeCompare(String(b.Full_Name || ''));
+        });
+      }
+
+      function parseRoomPlan(jsonStr) {
+        try {
+          const arr = JSON.parse(String(jsonStr || '[]'));
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function computeDutyHash(duties) {
+        const canonical = duties.slice().sort(function (a, b) {
+          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Room_No) + '|' + String(a.Paper_Code))
+            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Room_No) + '|' + String(b.Paper_Code));
+        }).map(function (d) {
+          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Room_No || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
+        }).join(';;');
+        // Lightweight deterministic FNV-1a hex hash (matches client & faculty page identically)
+        let h = 2166136261;
+        for (let i = 0; i < canonical.length; i++) {
+          h ^= canonical.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'DH-' + ((h >>> 0).toString(16).padStart(8, '0')) + '-' + duties.length;
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              const dataUrl = canvas.toDataURL('image/png');
+              logoCache[src] = { dataUrl: dataUrl, w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () {
+            logoCache[src] = null;
+            resolve(null);
+          };
+          img.src = src;
+        });
+      }
+
+      function setDirty(flag) {
+        rosterDirty = !!flag;
+        document.getElementById('roster-dirty-banner').classList.toggle('show', rosterDirty);
+      }
+
+      function fillSelect(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const uniq = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          uniq.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (uniq.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      /* ---------- Chrome & Tabs ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Exam Routine & Invigilation Roster',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<a href="faculty-duties.html" class="btn btn-sm">My Faculty Duties View</a>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('pane-' + target).classList.add('active');
+          showAlert('global-alert', '', '');
+          if (target === 'exports') populateExportDropdowns();
+          if (target === 'letterlog') renderLetterLogTab();
+        });
+      });
+
+      /* ---------- Data Loading (Single Batch Read) ---------- */
+      async function loadAllData(preserveExamId) {
+        showAlert('global-alert', '', '');
+        const btn = document.getElementById('refresh-all-btn');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: [
+              'Examinations',
+              'Exam_Routine',
+              'Invigilation_Duties',
+              'Duty_Requests',
+              'Letter_Log',
+              'Faculty_List',
+              'Master_Papers',
+              'Student_Attendance'
+            ]
+          });
+          const R = (res && res.results) ? res.results : {};
+          exams = (R.Examinations && R.Examinations.rows) ? R.Examinations.rows : [];
+          allRoutine = (R.Exam_Routine && R.Exam_Routine.rows) ? R.Exam_Routine.rows : [];
+          allDuties = (R.Invigilation_Duties && R.Invigilation_Duties.rows) ? R.Invigilation_Duties.rows : [];
+          allRequests = (R.Duty_Requests && R.Duty_Requests.rows) ? R.Duty_Requests.rows : [];
+          allLetterLog = (R.Letter_Log && R.Letter_Log.rows) ? R.Letter_Log.rows : [];
+          facultyList = (R.Faculty_List && R.Faculty_List.rows) ? R.Faculty_List.rows : [];
+          masterPapers = (R.Master_Papers && R.Master_Papers.rows) ? R.Master_Papers.rows : [];
+
+          const attRows = (R.Student_Attendance && R.Student_Attendance.rows) ? R.Student_Attendance.rows : [];
+          attendanceCountsByCode = {};
+          attRows.forEach(function (r) {
+            const code = String(r.Paper_Code || '').trim().toUpperCase();
+            if (!code) return;
+            attendanceCountsByCode[code] = (attendanceCountsByCode[code] || 0) + 1;
+          });
+
+          syncMasterPapersDatalist();
+          renderExamSelector(preserveExamId ? activeExamId : '');
+          selectActiveExam(document.getElementById('exam-selector').value);
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load examination workspace.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Refresh';
+        }
+      }
+
+      function syncMasterPapersDatalist() {
+        const dl = document.getElementById('master-papers-dl');
+        dl.innerHTML = masterPapers.map(function (p) {
+          const cnt = attendanceCountsByCode[String(p.Paper_Code || '').toUpperCase()];
+          const info = (p.Paper_Name || '') + (cnt ? ' [' + cnt + ' students]' : '');
+          return '<option value="' + esc(p.Paper_Code) + '">' + esc(info) + '</option>';
+        }).join('');
+      }
+
+      function renderExamSelector(preferredId) {
+        const sel = document.getElementById('exam-selector');
+        if (exams.length === 0) {
+          sel.innerHTML = '<option value="">No examinations yet — click "+ New Exam"</option>';
+          activeExamId = '';
+          return;
+        }
+        const sorted = exams.slice().reverse();
+        sel.innerHTML = sorted.map(function (e) {
+          return '<option value="' + esc(e.Exam_ID) + '">' +
+            esc(e.Exam_Name + ' · ' + e.Session + ' [' + (e.Status || 'Draft') + ']') +
+          '</option>';
+        }).join('');
+        if (preferredId && exams.some(function (e) { return e.Exam_ID === preferredId; })) {
+          sel.value = preferredId;
+        } else {
+          sel.value = sorted[0].Exam_ID;
+        }
+      }
+
+      function selectActiveExam(examId) {
+        activeExamId = examId || '';
+        const exam = getActiveExam();
+        const badge = document.getElementById('exam-status-badge');
+        const lockBtn = document.getElementById('toggle-lock-btn');
+        const clearBtn = document.getElementById('clear-exam-btn');
+
+        if (!exam) {
+          badge.style.display = 'none';
+          lockBtn.disabled = true;
+          clearBtn.disabled = true;
+          workingDuties = [];
+          setDirty(false);
+        } else {
+          const st = String(exam.Status || 'Draft');
+          badge.style.display = 'inline-flex';
+          badge.textContent = st.toUpperCase();
+          badge.className = 'badge ' + (st === 'Locked' ? 'badge-green' : (st === 'Archived' ? 'badge-gray' : 'badge-amber'));
+          lockBtn.disabled = false;
+          lockBtn.textContent = st === 'Locked' ? 'Unlock to Draft' : 'Lock & Approve';
+          clearBtn.disabled = false;
+
+          workingDuties = allDuties
+            .filter(function (d) { return d.Exam_ID === activeExamId; })
+            .map(function (d) { return Object.assign({}, d); });
+          setDirty(false);
+        }
+
+        renderRoutineTab();
+        renderRosterTab();
+        renderExchangesTab();
+        populateExportDropdowns();
+        renderLetterLogTab();
+      }
+
+      document.getElementById('exam-selector').addEventListener('change', function () {
+        if (rosterDirty && !window.confirm('You have unsaved roster edits. Switch exam and discard unsaved changes?')) {
+          this.value = activeExamId;
+          return;
+        }
+        selectActiveExam(this.value);
+      });
+
+      document.getElementById('refresh-all-btn').addEventListener('click', function () {
+        if (rosterDirty && !window.confirm('Discard unsaved roster edits and refresh from Google Sheet?')) return;
+        loadAllData(true);
+      });
+
+      /* ---------- Create Exam / Lock / Clear ---------- */
+      document.getElementById('new-exam-btn').addEventListener('click', function () {
+        showAlert('new-exam-alert', '', '');
+        document.getElementById('ne-name').value = serverCfg.EXAM_TITLE || '';
+        document.getElementById('ne-session').value = serverCfg.CURRENT_SESSION || '';
+        document.getElementById('ne-centre').value = serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga';
+        document.getElementById('ne-start').value = '';
+        document.getElementById('new-exam-modal').classList.add('open');
+      });
+      document.getElementById('ne-cancel').addEventListener('click', function () {
+        document.getElementById('new-exam-modal').classList.remove('open');
+      });
+      document.getElementById('new-exam-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('new-exam-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('new-exam-alert', '', '');
+        const btn = document.getElementById('ne-save');
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+        try {
+          const res = await OfficeSuite.apiCall('createexam', {
+            examData: {
+              Exam_Name: document.getElementById('ne-name').value.trim(),
+              Session: document.getElementById('ne-session').value.trim(),
+              Exam_Type: document.getElementById('ne-type').value,
+              Start_Date: document.getElementById('ne-start').value,
+              Centre_Name: document.getElementById('ne-centre').value.trim()
+            }
+          });
+          document.getElementById('new-exam-modal').classList.remove('open');
+          activeExamId = res.exam.Exam_ID;
+          await loadAllData(true);
+          showAlert('global-alert', 'success', 'Created examination: ' + res.exam.Exam_Name + ' (' + res.exam.Exam_ID + ').');
+        } catch (err) {
+          showAlert('new-exam-alert', 'error', err.message || 'Could not create exam.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Exam';
+        }
+      });
+
+      document.getElementById('toggle-lock-btn').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) return;
+        const targetStatus = exam.Status === 'Locked' ? 'Draft' : 'Locked';
+        const msg = targetStatus === 'Locked'
+          ? 'Lock "' + exam.Exam_Name + '" and mark all assigned duties as Approved so faculty can view duties & request peer-verified exchanges?'
+          : 'Unlock "' + exam.Exam_Name + '" back to Draft status?';
+        if (!window.confirm(msg)) return;
+
+        if (rosterDirty) {
+          showAlert('global-alert', 'error', 'Save your unsaved roster changes first before changing lock status.');
+          return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const res = await OfficeSuite.apiCall('setexamstatus', {
+            examId: exam.Exam_ID,
+            status: targetStatus,
+            approveAllDuties: targetStatus === 'Locked'
+          });
+          await loadAllData(true);
+          showAlert('global-alert', 'success', 'Examination status updated to ' + res.status + (res.approvedDuties ? ' (' + res.approvedDuties + ' duty slot(s) approved).' : '.'));
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not update exam status.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('clear-exam-btn').addEventListener('click', function () {
+        const exam = getActiveExam();
+        if (!exam) return;
+        document.getElementById('clear-exam-name').textContent = exam.Exam_Name + ' (' + exam.Exam_ID + ')';
+        document.getElementById('clr-routine').checked = true;
+        document.getElementById('clr-duties').checked = true;
+        document.getElementById('clr-requests').checked = true;
+        document.getElementById('clr-letters').checked = false;
+        document.getElementById('clr-exam').checked = false;
+        document.getElementById('clear-modal').classList.add('open');
+      });
+      document.getElementById('clr-cancel').addEventListener('click', function () {
+        document.getElementById('clear-modal').classList.remove('open');
+      });
+      document.getElementById('clear-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+      document.getElementById('clr-confirm').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) return;
+        if (!window.confirm('This permanently removes the ticked records from Google Sheet. Proceed?')) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Clearing...';
+        try {
+          const res = await OfficeSuite.apiCall('clearexamdata', {
+            examId: exam.Exam_ID,
+            clearRoutine: document.getElementById('clr-routine').checked,
+            clearDuties: document.getElementById('clr-duties').checked,
+            clearRequests: document.getElementById('clr-requests').checked,
+            clearLetterLog: document.getElementById('clr-letters').checked,
+            clearExamRecord: document.getElementById('clr-exam').checked
+          });
+          document.getElementById('clear-modal').classList.remove('open');
+          await loadAllData(!document.getElementById('clr-exam').checked);
+          showAlert(
+            'global-alert',
+            'success',
+            'Cleared — Routine: ' + res.routineRemoved + ', Duties: ' + res.dutiesRemoved + ', Requests: ' + res.requestsRemoved + ', Letters: ' + res.lettersRemoved + '.'
+          );
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not clear data.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Clear Selected Data';
+        }
+      });
+
+      /* =====================================================
+         TAB 1: EXAM ROUTINE MANAGEMENT
+         ===================================================== */
+      function getActiveRoutine() {
+        return allRoutine
+          .filter(function (r) { return r.Exam_ID === activeExamId; })
+          .sort(function (a, b) {
+            const da = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+            if (da !== 0) return da;
+            const sa = shiftSortOrder(a.Shift) - shiftSortOrder(b.Shift);
+            if (sa !== 0) return sa;
+            return String(a.Semester || '').localeCompare(String(b.Semester || ''));
+          });
+      }
+
+      function renderRoutineTab() {
+        const rows = getActiveRoutine();
+        fillSelect('routine-filter-sem', 'All Semesters', rows.map(function (r) { return r.Semester; }));
+        fillSelect('routine-filter-shift', 'All Shifts', rows.map(function (r) { return r.Shift; }));
+
+        const dates = new Set(rows.map(function (r) { return r.Exam_Date; }).filter(Boolean));
+        let totalSlotsNeeded = 0;
+        let totalRoomsCount = 0;
+        rows.forEach(function (r) {
+          const rooms = parseRoomPlan(r.Room_Plan_JSON);
+          totalRoomsCount += rooms.length;
+          rooms.forEach(function (rm) { totalSlotsNeeded += (parseInt(rm.invigilatorsNeeded, 10) || 0); });
+        });
+
+        document.getElementById('routine-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Exam Dates</div><div class="mini-stat-val">' + dates.size + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Routine Entries</div><div class="mini-stat-val">' + rows.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Room Sessions</div><div class="mini-stat-val">' + totalRoomsCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Invigilator Slots Needed</div><div class="mini-stat-val">' + totalSlotsNeeded + '</div></div>';
+
+        const q = String(document.getElementById('routine-search').value || '').trim().toLowerCase();
+        const fSem = document.getElementById('routine-filter-sem').value;
+        const fShift = document.getElementById('routine-filter-shift').value;
+
+        const filtered = rows.filter(function (r) {
+          if (fSem && r.Semester !== fSem) return false;
+          if (fShift && r.Shift !== fShift) return false;
+          if (q) {
+            const hay = [r.Exam_Date, r.Shift, r.Semester, r.Paper_Code, r.Paper_Name, r.Room_Plan_JSON, r.Remarks].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('routine-count-hint').textContent = 'Showing ' + filtered.length + ' of ' + rows.length + ' routine entry(s).';
+        const tbody = document.getElementById('routine-tbody');
+
+        if (!activeExamId) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Create or select an examination above first.</td></tr>';
+          return;
+        }
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No routine entries yet. Click "+ Add Routine Entry" to schedule exam shifts &amp; rooms.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (r) {
+          const rooms = parseRoomPlan(r.Room_Plan_JSON);
+          const roomChips = rooms.length > 0
+            ? rooms.map(function (rm) {
+                return '<span class="chip" style="margin:2px 3px 2px 0;">Room ' + esc(rm.roomNo) +
+                  ' (' + esc(rm.streamPool || 'Common') + ' · ' + (rm.invigilatorsNeeded || 1) + ')</span>';
+              }).join('')
+            : '<span class="field-hint">No rooms set</span>';
+
+          return (
+            '<tr>' +
+              '<td style="white-space:nowrap;">' +
+                '<div style="font-weight:700;">' + esc(formatDateDisplay(r.Exam_Date)) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(r.Shift) + '</div>' +
+              '</td>' +
+              '<td style="white-space:nowrap;"><span class="badge badge-blue">' + esc(r.Semester || '—') + '</span></td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(r.Paper_Name || '—') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' +
+                  (r.Paper_Code ? esc(r.Paper_Code) + ' · ' : '') +
+                  esc(r.Paper_Type || '') +
+                  (r.Remarks ? ' · ' + esc(r.Remarks) : '') +
+                '</div>' +
+              '</td>' +
+              '<td style="font-weight:700;">' + esc(r.Total_Students || '—') + '</td>' +
+              '<td>' + roomChips + '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-rt-act="edit" data-id="' + esc(r.Routine_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-rt-act="delete" data-id="' + esc(r.Routine_ID) + '">Del</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['routine-search', 'routine-filter-sem', 'routine-filter-shift'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'routine-search' ? 'input' : 'change', renderRoutineTab);
+      });
+
+      /* ---------- Routine Modal & Room Builder ---------- */
+      function addRoomBuilderRow(roomNo, streamPool, invigCount) {
+        const wrap = document.getElementById('rt-rooms-container');
+        const div = document.createElement('div');
+        div.className = 'room-builder-row';
+        div.innerHTML =
+          '<input type="text" class="form-control rb-room" placeholder="Room No (e.g. NB-5, 9A)" value="' + esc(roomNo || '') + '" required>' +
+          '<select class="form-control rb-pool">' +
+            ['Common', 'Science', 'Arts'].map(function (p) {
+              return '<option value="' + p + '"' + ((streamPool || 'Common') === p ? ' selected' : '') + '>' + p + ' Pool</option>';
+            }).join('') +
+          '</select>' +
+          '<input type="number" min="1" max="10" class="form-control rb-count" value="' + (parseInt(invigCount, 10) || 2) + '" title="Invigilators Needed">' +
+          '<button type="button" class="btn btn-sm btn-danger rb-del" title="Remove room">&times;</button>';
+        div.querySelector('.rb-del').addEventListener('click', function () {
+          if (wrap.children.length > 1) div.remove();
+        });
+        wrap.appendChild(div);
+      }
+
+      document.getElementById('rt-add-room-btn').addEventListener('click', function () {
+        addRoomBuilderRow('', 'Common', 2);
+      });
+
+      document.getElementById('rt-shift').addEventListener('change', function () {
+        document.getElementById('rt-custom-shift-wrap').style.display = this.value === 'CUSTOM' ? 'block' : 'none';
+      });
+
+      document.getElementById('rt-code').addEventListener('change', function () {
+        const code = String(this.value || '').trim().toUpperCase();
+        const mp = masterPapers.find(function (p) { return String(p.Paper_Code || '').trim().toUpperCase() === code; });
+        if (mp) {
+          if (mp.Paper_Name) document.getElementById('rt-name').value = mp.Paper_Name;
+          if (mp.Paper_Type) document.getElementById('rt-type').value = mp.Paper_Type;
+          if (mp.Semester) document.getElementById('rt-sem').value = mp.Semester;
+        }
+        if (attendanceCountsByCode[code]) {
+          document.getElementById('rt-students').value = attendanceCountsByCode[code];
+        }
+      });
+
+      function openRoutineModal(existing) {
+        if (!activeExamId) {
+          showAlert('global-alert', 'error', 'Create or select an examination first.');
+          return;
+        }
+        editingRoutineId = existing ? existing.Routine_ID : null;
+        showAlert('routine-modal-alert', '', '');
+        document.getElementById('routine-modal-title').textContent = existing ? 'Edit Routine Entry' : 'Add Exam Routine Entry';
+        document.getElementById('rt-date').value = existing ? (existing.Exam_Date || '') : '';
+        document.getElementById('rt-sem').value = existing ? (existing.Semester || '1st Semester') : '1st Semester';
+        document.getElementById('rt-code').value = existing ? (existing.Paper_Code || '') : '';
+        document.getElementById('rt-type').value = existing ? (existing.Paper_Type || 'Major') : 'Major';
+        document.getElementById('rt-students').value = existing ? (existing.Total_Students || '') : '';
+        document.getElementById('rt-name').value = existing ? (existing.Paper_Name || '') : '';
+        document.getElementById('rt-remarks').value = existing ? (existing.Remarks || '') : '';
+
+        const shiftSel = document.getElementById('rt-shift');
+        const shiftVal = existing ? (existing.Shift || '') : 'Morning (9:00 AM - 12:00 PM)';
+        const hasOpt = Array.from(shiftSel.options).some(function (o) { return o.value === shiftVal; });
+        if (hasOpt) {
+          shiftSel.value = shiftVal;
+          document.getElementById('rt-custom-shift-wrap').style.display = 'none';
+          document.getElementById('rt-custom-shift').value = '';
+        } else {
+          shiftSel.value = 'CUSTOM';
+          document.getElementById('rt-custom-shift-wrap').style.display = 'block';
+          document.getElementById('rt-custom-shift').value = shiftVal;
+        }
+
+        const wrap = document.getElementById('rt-rooms-container');
+        wrap.innerHTML = '';
+        const rooms = existing ? parseRoomPlan(existing.Room_Plan_JSON) : [];
+        if (rooms.length > 0) {
+          rooms.forEach(function (rm) { addRoomBuilderRow(rm.roomNo, rm.streamPool, rm.invigilatorsNeeded); });
+        } else {
+          addRoomBuilderRow('', 'Science', 2);
+          addRoomBuilderRow('', 'Arts', 2);
+        }
+
+        document.getElementById('routine-modal').classList.add('open');
+      }
+
+      document.getElementById('add-routine-btn').addEventListener('click', function () { openRoutineModal(null); });
+      document.getElementById('rt-cancel').addEventListener('click', function () {
+        document.getElementById('routine-modal').classList.remove('open');
+      });
+      document.getElementById('routine-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('routine-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-rt-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-rt-act');
+        const id = btn.getAttribute('data-id');
+        const row = allRoutine.find(function (r) { return r.Routine_ID === id; });
+        if (!row) return;
+
+        if (act === 'edit') {
+          openRoutineModal(row);
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete routine entry "' + row.Paper_Name + '" on ' + formatDateDisplay(row.Exam_Date) + '?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', { tab: 'Exam_Routine', matchKey: 'Routine_ID', matchValue: id });
+            await loadAllData(true);
+            showAlert('global-alert', 'success', 'Deleted routine entry.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      document.getElementById('routine-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('routine-modal-alert', '', '');
+        const exam = getActiveExam();
+        if (!exam) return;
+
+        let shiftVal = document.getElementById('rt-shift').value;
+        if (shiftVal === 'CUSTOM') {
+          shiftVal = document.getElementById('rt-custom-shift').value.trim();
+          if (!shiftVal) { showAlert('routine-modal-alert', 'error', 'Enter a custom shift label.'); return; }
+        }
+
+        const roomPlan = [];
+        document.querySelectorAll('#rt-rooms-container .room-builder-row').forEach(function (rowEl) {
+          const rn = rowEl.querySelector('.rb-room').value.trim();
+          const pool = rowEl.querySelector('.rb-pool').value;
+          const cnt = Math.max(1, parseInt(rowEl.querySelector('.rb-count').value, 10) || 1);
+          if (rn) roomPlan.push({ roomNo: rn, streamPool: pool, invigilatorsNeeded: cnt });
+        });
+        if (roomPlan.length === 0) {
+          showAlert('routine-modal-alert', 'error', 'Add at least one Room No. in the Room Plan.');
+          return;
+        }
+
+        const dataObj = {
+          Exam_ID: exam.Exam_ID,
+          Session: exam.Session,
+          Exam_Date: document.getElementById('rt-date').value,
+          Shift: shiftVal,
+          Semester: document.getElementById('rt-sem').value,
+          Paper_Code: document.getElementById('rt-code').value.trim().toUpperCase(),
+          Paper_Name: document.getElementById('rt-name').value.trim(),
+          Paper_Type: document.getElementById('rt-type').value,
+          Total_Students: document.getElementById('rt-students').value.trim(),
+          Room_Plan_JSON: JSON.stringify(roomPlan),
+          Remarks: document.getElementById('rt-remarks').value.trim()
+        };
+
+        const btn = document.getElementById('rt-save');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          if (editingRoutineId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Exam_Routine',
+              matchKey: 'Routine_ID',
+              matchValue: editingRoutineId,
+              data: dataObj
+            });
+          } else {
+            await OfficeSuite.apiCall('append', { tab: 'Exam_Routine', data: dataObj });
+          }
+          document.getElementById('routine-modal').classList.remove('open');
+          await loadAllData(true);
+          showAlert('global-alert', 'success', editingRoutineId ? 'Routine entry updated.' : 'Routine entry added.');
+        } catch (err) {
+          showAlert('routine-modal-alert', 'error', err.message || 'Could not save routine entry.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Routine Entry';
+        }
+      });
+
+      /* =====================================================
+         TAB 2: AUTO-ALLOCATOR, LIVE AUDIT & INLINE EDITOR
+         ===================================================== */
+      function computeAudit(duties) {
+        const eligible = getEligibleFaculty();
+        const shiftBookings = {}; // "date||shift||uname" -> [indices]
+        const dayBookings = {};   // "date||uname" -> Set of shifts
+        const facCounts = {};     // uname -> { fac, morning, afternoon, total, dates }
+
+        eligible.forEach(function (f) {
+          const u = String(f.Email || '').trim().toLowerCase();
+          facCounts[u] = {
+            fac: f,
+            morning: 0,
+            afternoon: 0,
+            total: 0,
+            sameDayDoubles: 0
+          };
+        });
+
+        let assignedCount = 0;
+        let unassignedCount = 0;
+
+        duties.forEach(function (d, idx) {
+          const u = String(d.Username || '').trim().toLowerCase();
+          if (!u) {
+            unassignedCount++;
+            return;
+          }
+          assignedCount++;
+          const sk = d.Exam_Date + '||' + d.Shift + '||' + u;
+          if (!shiftBookings[sk]) shiftBookings[sk] = [];
+          shiftBookings[sk].push(idx);
+
+          const dk = d.Exam_Date + '||' + u;
+          if (!dayBookings[dk]) dayBookings[dk] = new Set();
+          dayBookings[dk].add(d.Shift);
+
+          if (!facCounts[u]) {
+            facCounts[u] = {
+              fac: { Full_Name: d.Faculty_Name, Department: d.Department, Email: u, Faculty_ID: d.Faculty_ID },
+              morning: 0,
+              afternoon: 0,
+              total: 0,
+              sameDayDoubles: 0
+            };
+          }
+          facCounts[u].total++;
+          if (isMorningShift(d.Shift)) facCounts[u].morning++;
+          else facCounts[u].afternoon++;
+        });
+
+        const clashIndices = new Set();
+        const clashMessages = [];
+        Object.keys(shiftBookings).forEach(function (k) {
+          const idxs = shiftBookings[k];
+          if (idxs.length > 1) {
+            idxs.forEach(function (i) { clashIndices.add(i); });
+            const first = duties[idxs[0]];
+            const rooms = idxs.map(function (i) { return duties[i].Room_No || '?'; }).join(', ');
+            clashMessages.push(first.Faculty_Name + ' is double-booked on ' + formatDateDisplay(first.Exam_Date) + ' (' + first.Shift + ') in Rooms: ' + rooms);
+          }
+        });
+
+        const doubleDayIndices = new Set();
+        let doubleDayPairs = 0;
+        Object.keys(dayBookings).forEach(function (dk) {
+          if (dayBookings[dk].size > 1) {
+            doubleDayPairs++;
+            const parts = dk.split('||');
+            const u = parts[1];
+            if (facCounts[u]) facCounts[u].sameDayDoubles++;
+            duties.forEach(function (d, idx) {
+              if (d.Exam_Date === parts[0] && String(d.Username || '').trim().toLowerCase() === u) {
+                doubleDayIndices.add(idx);
+              }
+            });
+          }
+        });
+
+        const workloadList = Object.keys(facCounts).map(function (u) { return facCounts[u]; })
+          .sort(function (a, b) {
+            if (b.total !== a.total) return b.total - a.total;
+            return String(a.fac.Full_Name || '').localeCompare(String(b.fac.Full_Name || ''));
+          });
+
+        const totals = workloadList.map(function (w) { return w.total; });
+        const minLoad = totals.length ? Math.min.apply(null, totals) : 0;
+        const maxLoad = totals.length ? Math.max.apply(null, totals) : 0;
+
+        return {
+          totalSlots: duties.length,
+          assignedCount: assignedCount,
+          unassignedCount: unassignedCount,
+          clashIndices: clashIndices,
+          clashMessages: clashMessages,
+          doubleDayIndices: doubleDayIndices,
+          doubleDayPairs: doubleDayPairs,
+          workloadList: workloadList,
+          minLoad: minLoad,
+          maxLoad: maxLoad,
+          shiftBookings: shiftBookings
+        };
+      }
+
+      function runAutoAllocator() {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+        const routineRows = getActiveRoutine();
+        if (routineRows.length === 0) {
+          showAlert('global-alert', 'error', 'Add Exam Routine entries with Room Plans in Tab 1 first.');
+          return;
+        }
+        const eligible = getEligibleFaculty();
+        if (eligible.length === 0) {
+          showAlert('global-alert', 'error', 'No Invigilation-Eligible active faculty found in Faculty_List.');
+          return;
+        }
+
+        const preferStream = document.getElementById('opt-stream-match').checked;
+        const avoidSameDay = document.getElementById('opt-avoid-same-day').checked;
+        const keepAssigned = document.getElementById('opt-keep-assigned').checked;
+
+        if (!keepAssigned && workingDuties.length > 0) {
+          if (!window.confirm('Regenerate all duty slots from the Exam Routine? Existing manual edits in this exam will be replaced (until saved, you can still Refresh to undo).')) {
+            return;
+          }
+        }
+
+        // Build target slot list from routine
+        let slots = [];
+        if (keepAssigned && workingDuties.length > 0) {
+          slots = workingDuties.map(function (d) { return Object.assign({}, d); });
+        } else {
+          routineRows.forEach(function (r) {
+            const rooms = parseRoomPlan(r.Room_Plan_JSON);
+            rooms.forEach(function (rm) {
+              const needed = Math.max(1, parseInt(rm.invigilatorsNeeded, 10) || 2);
+              for (let k = 0; k < needed; k++) {
+                slots.push({
+                  Record_ID: 'DUT-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+                  Exam_ID: exam.Exam_ID,
+                  Routine_ID: r.Routine_ID,
+                  Session: exam.Session,
+                  Exam_Date: r.Exam_Date,
+                  Shift: r.Shift,
+                  Semester: r.Semester,
+                  Paper_Code: r.Paper_Code,
+                  Paper_Name: r.Paper_Name,
+                  Room_No: rm.roomNo,
+                  Stream_Pool: rm.streamPool || 'Common',
+                  Faculty_ID: '',
+                  Faculty_Name: '',
+                  Designation: '',
+                  Username: '',
+                  Department: '',
+                  Stream: '',
+                  Status: exam.Status === 'Locked' ? 'Approved' : 'Draft',
+                  Remarks: ''
+                });
+              }
+            });
+          });
+        }
+
+        // Track current assignments
+        const loadCount = {};
+        const shiftBusy = {}; // "date||shift||uname" -> true
+        const dayBusy = {};   // "date||uname" -> count
+        const roomPairKey = {}; // "date||shift||room||dept" -> count (mild tie-break to mix departments)
+
+        eligible.forEach(function (f) {
+          loadCount[String(f.Email || '').trim().toLowerCase()] = 0;
+        });
+
+        slots.forEach(function (s) {
+          const u = String(s.Username || '').trim().toLowerCase();
+          if (!u) return;
+          loadCount[u] = (loadCount[u] || 0) + 1;
+          shiftBusy[s.Exam_Date + '||' + s.Shift + '||' + u] = true;
+          dayBusy[s.Exam_Date + '||' + u] = (dayBusy[s.Exam_Date + '||' + u] || 0) + 1;
+        });
+
+        // Sort slots chronologically so distribution feels even across exam dates
+        slots.sort(function (a, b) {
+          const c1 = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+          if (c1 !== 0) return c1;
+          const c2 = shiftSortOrder(a.Shift) - shiftSortOrder(b.Shift);
+          if (c2 !== 0) return c2;
+          return String(a.Room_No || '').localeCompare(String(b.Room_No || ''));
+        });
+
+        let filledNow = 0;
+        let unfilledNow = 0;
+
+        slots.forEach(function (s) {
+          if (String(s.Username || '').trim()) return;
+
+          const candidates = eligible.filter(function (f) {
+            const u = String(f.Email || '').trim().toLowerCase();
+            return !shiftBusy[s.Exam_Date + '||' + s.Shift + '||' + u];
+          });
+
+          if (candidates.length === 0) {
+            unfilledNow++;
+            return;
+          }
+
+          const pool = String(s.Stream_Pool || 'Common');
+
+          candidates.sort(function (a, b) {
+            const ua = String(a.Email || '').trim().toLowerCase();
+            const ub = String(b.Email || '').trim().toLowerCase();
+
+            // 1. Hard preference: avoid same-day double shift if enabled
+            if (avoidSameDay) {
+              const da = dayBusy[s.Exam_Date + '||' + ua] ? 1 : 0;
+              const db = dayBusy[s.Exam_Date + '||' + ub] ? 1 : 0;
+              if (da !== db) return da - db;
+            }
+
+            // 2. Balance total load (keep max-min <= 1 whenever possible)
+            const la = loadCount[ua] || 0;
+            const lb = loadCount[ub] || 0;
+
+            // 3. Stream pool preference (within 1 duty of fairness so pools stay balanced)
+            if (preferStream && (pool === 'Arts' || pool === 'Science')) {
+              const ma = inferStream(a.Department) === pool ? 0 : 1;
+              const mb = inferStream(b.Department) === pool ? 0 : 1;
+              const scoreA = la + (ma * 0.75);
+              const scoreB = lb + (mb * 0.75);
+              if (Math.abs(scoreA - scoreB) > 0.01) return scoreA - scoreB;
+            } else if (la !== lb) {
+              return la - lb;
+            }
+
+            // 4. Mild tie-break: avoid putting 2 faculty from same department in same room
+            const rka = roomPairKey[s.Exam_Date + '||' + s.Shift + '||' + s.Room_No + '||' + a.Department] || 0;
+            const rkb = roomPairKey[s.Exam_Date + '||' + s.Shift + '||' + s.Room_No + '||' + b.Department] || 0;
+            if (rka !== rkb) return rka - rkb;
+
+            return String(a.Faculty_ID || '').localeCompare(String(b.Faculty_ID || ''));
+          });
+
+          const chosen = candidates[0];
+          const cu = String(chosen.Email || '').trim().toLowerCase();
+          s.Faculty_ID = chosen.Faculty_ID;
+          s.Faculty_Name = chosen.Full_Name;
+          s.Designation = chosen.Designation || 'Assistant Professor';
+          s.Username = cu;
+          s.Department = chosen.Department;
+          s.Stream = inferStream(chosen.Department);
+
+          loadCount[cu] = (loadCount[cu] || 0) + 1;
+          shiftBusy[s.Exam_Date + '||' + s.Shift + '||' + cu] = true;
+          dayBusy[s.Exam_Date + '||' + cu] = (dayBusy[s.Exam_Date + '||' + cu] || 0) + 1;
+          const rk = s.Exam_Date + '||' + s.Shift + '||' + s.Room_No + '||' + chosen.Department;
+          roomPairKey[rk] = (roomPairKey[rk] || 0) + 1;
+          filledNow++;
+        });
+
+        workingDuties = slots;
+        setDirty(true);
+        renderRosterTab();
+        document.getElementById('audit-details').open = true;
+        showAlert(
+          'global-alert',
+          unfilledNow > 0 ? 'info' : 'success',
+          'Auto-allocated ' + filledNow + ' slot(s)' +
+          (unfilledNow > 0 ? ' (' + unfilledNow + ' slot(s) could not be filled without double-booking).' : ' with zero shift clashes.') +
+          ' Review the Live Audit below and click "Save Roster to Sheet".'
+        );
+      }
+
+      document.getElementById('auto-allocate-btn').addEventListener('click', runAutoAllocator);
+
+      document.getElementById('add-duty-slot-btn').addEventListener('click', function () {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an examination first.'); return; }
+        const firstRt = getActiveRoutine()[0] || {};
+        workingDuties.push({
+          Record_ID: 'DUT-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+          Exam_ID: exam.Exam_ID,
+          Routine_ID: firstRt.Routine_ID || '',
+          Session: exam.Session,
+          Exam_Date: firstRt.Exam_Date || '',
+          Shift: firstRt.Shift || 'Morning (9:00 AM - 12:00 PM)',
+          Semester: firstRt.Semester || '1st Semester',
+          Paper_Code: firstRt.Paper_Code || '',
+          Paper_Name: firstRt.Paper_Name || 'Manual Slot',
+          Room_No: '',
+          Stream_Pool: 'Common',
+          Faculty_ID: '',
+          Faculty_Name: '',
+          Designation: '',
+          Username: '',
+          Department: '',
+          Stream: '',
+          Status: exam.Status === 'Locked' ? 'Approved' : 'Draft',
+          Remarks: ''
+        });
+        setDirty(true);
+        renderRosterTab();
+      });
+
+      function renderRosterTab() {
+        const audit = computeAudit(workingDuties);
+
+        document.getElementById('roster-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Total Slots</div><div class="mini-stat-val">' + audit.totalSlots + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Assigned</div><div class="mini-stat-val">' + audit.assignedCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Unassigned</div><div class="mini-stat-val" style="color:' + (audit.unassignedCount > 0 ? '#b45309' : '#15803d') + ';">' + audit.unassignedCount + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Shift Clashes</div><div class="mini-stat-val" style="color:' + (audit.clashMessages.length > 0 ? 'var(--danger-text)' : '#15803d') + ';">' + audit.clashMessages.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Same-Day Doubles</div><div class="mini-stat-val" style="color:' + (audit.doubleDayPairs > 0 ? '#b45309' : '#15803d') + ';">' + audit.doubleDayPairs + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Load (Min – Max)</div><div class="mini-stat-val">' + audit.minLoad + ' – ' + audit.maxLoad + '</div></div>';
+
+        // Audit summary box
+        const sumLabel = document.getElementById('audit-summary-label');
+        sumLabel.textContent = 'Live Draft Audit & Workload Balance — ' +
+          (audit.clashMessages.length === 0 ? '0 Shift Clashes' : audit.clashMessages.length + ' CLASH(ES) FOUND!') +
+          ' · Load Spread: ' + audit.minLoad + '–' + audit.maxLoad + ' duties/faculty';
+
+        let auditHtml = '';
+        if (audit.clashMessages.length > 0) {
+          auditHtml += '<div style="font-weight:700;color:var(--danger-text);font-size:0.84rem;">Critical Same-Shift Clashes:</div>' +
+            '<ul class="clash-list">' + audit.clashMessages.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+        } else if (audit.totalSlots > 0) {
+          auditHtml += '<div style="font-size:0.83rem;color:#166534;font-weight:600;margin-bottom:8px;">✓ Zero same-shift double bookings detected.</div>';
+        }
+
+        if (audit.workloadList.length > 0) {
+          auditHtml += '<div class="table-wrap" style="max-height:220px;"><table class="data-table" style="min-width:560px;">' +
+            '<thead><tr><th>Faculty</th><th>Department</th><th>Stream</th><th>Morning</th><th>Afternoon</th><th>Same-Day 2x</th><th>Total</th></tr></thead><tbody>' +
+            audit.workloadList.map(function (w) {
+              const spreadWarn = (audit.maxLoad - audit.minLoad >= 2 && (w.total === audit.maxLoad || w.total === audit.minLoad));
+              return '<tr class="' + (spreadWarn ? 'warn-row' : '') + '">' +
+                '<td style="font-weight:600;">' + esc(w.fac.Full_Name) + '</td>' +
+                '<td>' + esc(w.fac.Department || '—') + '</td>' +
+                '<td>' + esc(inferStream(w.fac.Department)) + '</td>' +
+                '<td>' + w.morning + '</td>' +
+                '<td>' + w.afternoon + '</td>' +
+                '<td>' + (w.sameDayDoubles > 0 ? '<span class="badge badge-amber">' + w.sameDayDoubles + '</span>' : '0') + '</td>' +
+                '<td style="font-weight:800;">' + w.total + '</td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table></div>';
+        }
+        document.getElementById('audit-body').innerHTML = auditHtml;
+
+        fillSelect('roster-filter-date', 'All Dates', workingDuties.map(function (d) { return d.Exam_Date; }));
+        fillSelect('roster-filter-shift', 'All Shifts', workingDuties.map(function (d) { return d.Shift; }));
+        fillSelect('roster-filter-room', 'All Rooms', workingDuties.map(function (d) { return d.Room_No; }));
+        fillSelect('roster-filter-faculty', 'All Faculty', workingDuties.map(function (d) { return d.Faculty_Name; }));
+
+        const q = String(document.getElementById('roster-search').value || '').trim().toLowerCase();
+        const fDate = document.getElementById('roster-filter-date').value;
+        const fShift = document.getElementById('roster-filter-shift').value;
+        const fRoom = document.getElementById('roster-filter-room').value;
+        const fFac = document.getElementById('roster-filter-faculty').value;
+        const onlyIssues = document.getElementById('roster-only-issues').checked;
+
+        const eligible = getEligibleFaculty();
+        const countByUser = {};
+        audit.workloadList.forEach(function (w) {
+          countByUser[String(w.fac.Email || '').trim().toLowerCase()] = w.total;
+        });
+
+        const indexed = [];
+        workingDuties.forEach(function (d, idx) {
+          const isClash = audit.clashIndices.has(idx);
+          const isDoubleDay = audit.doubleDayIndices.has(idx);
+          const isUnassigned = !String(d.Username || '').trim();
+          if (onlyIssues && !isClash && !isDoubleDay && !isUnassigned) return;
+          if (fDate && d.Exam_Date !== fDate) return;
+          if (fShift && d.Shift !== fShift) return;
+          if (fRoom && d.Room_No !== fRoom) return;
+          if (fFac && d.Faculty_Name !== fFac) return;
+          if (q) {
+            const hay = [d.Exam_Date, d.Shift, d.Semester, d.Room_No, d.Paper_Code, d.Paper_Name, d.Faculty_Name, d.Department, d.Remarks].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return;
+          }
+          indexed.push({ d: d, idx: idx, isClash: isClash, isDoubleDay: isDoubleDay, isUnassigned: isUnassigned });
+        });
+
+        document.getElementById('roster-count-hint').textContent = 'Showing ' + indexed.length + ' of ' + workingDuties.length + ' duty slot(s).';
+        const tbody = document.getElementById('roster-tbody');
+        if (indexed.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No duty slots match the current filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = indexed.map(function (item) {
+          const d = item.d;
+          const idx = item.idx;
+          const curU = String(d.Username || '').trim().toLowerCase();
+          const rowCls = item.isClash ? 'clash-row' : ((item.isUnassigned || item.isDoubleDay) ? 'warn-row' : '');
+
+          const facOptions = '<option value="">-- Unassigned --</option>' +
+            eligible.map(function (f) {
+              const fu = String(f.Email || '').trim().toLowerCase();
+              const busyList = audit.shiftBookings[d.Exam_Date + '||' + d.Shift + '||' + fu] || [];
+              const busyElsewhere = busyList.some(function (bi) { return bi !== idx; });
+              const cnt = countByUser[fu] || 0;
+              const label = f.Full_Name + ' (' + f.Department + ' · ' + cnt + ')' + (busyElsewhere ? ' [BUSY]' : '');
+              return '<option value="' + esc(fu) + '"' + (fu === curU ? ' selected' : '') + '>' + esc(label) + '</option>';
+            }).join('');
+
+          let auditBadge = '<span class="badge badge-green">OK</span>';
+          if (item.isClash) auditBadge = '<span class="badge badge-red">CLASH</span>';
+          else if (item.isUnassigned) auditBadge = '<span class="badge badge-amber">OPEN</span>';
+          else if (item.isDoubleDay) auditBadge = '<span class="badge badge-amber">2x DAY</span>';
+
+          return (
+            '<tr data-didx="' + idx + '" class="' + rowCls + '">' +
+              '<td style="white-space:nowrap;">' +
+                '<div style="font-weight:700;">' + esc(formatDateDisplay(d.Exam_Date)) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(d.Shift) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:600;">' + esc(d.Semester || '') + (d.Paper_Code ? ' · ' + esc(d.Paper_Code) : '') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(d.Paper_Name || '') + '</div>' +
+              '</td>' +
+              '<td><input type="text" class="cell-input" data-df="Room_No" value="' + esc(d.Room_No || '') + '" style="min-width:65px;"></td>' +
+              '<td>' +
+                '<select class="cell-input" data-df="Stream_Pool" style="min-width:78px;">' +
+                  ['Common', 'Science', 'Arts'].map(function (p) {
+                    return '<option value="' + p + '"' + ((d.Stream_Pool || 'Common') === p ? ' selected' : '') + '>' + p + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</td>' +
+              '<td><select class="cell-input" data-df="Username" style="min-width:210px;">' + facOptions + '</select></td>' +
+              '<td>' +
+                '<select class="cell-input" data-df="Status" style="min-width:90px;">' +
+                  ['Draft', 'Approved'].map(function (st) {
+                    return '<option value="' + st + '"' + ((d.Status || 'Draft') === st ? ' selected' : '') + '>' + st + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</td>' +
+              '<td>' +
+                auditBadge +
+                (d.Remarks ? '<div class="field-hint" style="margin:2px 0 0;">' + esc(d.Remarks) + '</div>' : '') +
+              '</td>' +
+              '<td><button type="button" class="btn btn-sm btn-danger" data-ddel="' + idx + '" title="Remove slot">&times;</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['roster-search', 'roster-filter-date', 'roster-filter-shift', 'roster-filter-room', 'roster-filter-faculty', 'roster-only-issues'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'roster-search' ? 'input' : 'change', renderRosterTab);
+      });
+
+      document.getElementById('roster-tbody').addEventListener('change', function (e) {
+        const tr = e.target.closest('tr[data-didx]');
+        if (!tr) return;
+        const idx = parseInt(tr.getAttribute('data-didx'), 10);
+        const field = e.target.getAttribute('data-df');
+        if (!workingDuties[idx] || !field) return;
+
+        if (field === 'Username') {
+          const u = String(e.target.value || '').trim().toLowerCase();
+          const fac = facultyList.find(function (f) { return String(f.Email || '').trim().toLowerCase() === u; });
+          if (fac) {
+            workingDuties[idx].Username = u;
+            workingDuties[idx].Faculty_ID = fac.Faculty_ID;
+            workingDuties[idx].Faculty_Name = fac.Full_Name;
+            workingDuties[idx].Designation = fac.Designation || 'Assistant Professor';
+            workingDuties[idx].Department = fac.Department;
+            workingDuties[idx].Stream = inferStream(fac.Department);
+          } else {
+            workingDuties[idx].Username = '';
+            workingDuties[idx].Faculty_ID = '';
+            workingDuties[idx].Faculty_Name = '';
+            workingDuties[idx].Designation = '';
+            workingDuties[idx].Department = '';
+            workingDuties[idx].Stream = '';
+          }
+          setDirty(true);
+          renderRosterTab();
+          return;
+        }
+
+        workingDuties[idx][field] = e.target.value;
+        setDirty(true);
+        if (field === 'Room_No') renderRosterTab();
+      });
+
+      document.getElementById('roster-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-ddel]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-ddel'), 10);
+        workingDuties.splice(idx, 1);
+        setDirty(true);
+        renderRosterTab();
+      });
+
+      async function saveRosterToSheet(andLock) {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+
+        const audit = computeAudit(workingDuties);
+        if (audit.clashMessages.length > 0) {
+          if (!window.confirm('WARNING: There are ' + audit.clashMessages.length + ' same-shift clash(es). Save anyway?')) {
+            return;
+          }
+        }
+        if (andLock && audit.unassignedCount > 0) {
+          if (!window.confirm('There are still ' + audit.unassignedCount + ' unassigned slot(s). Save and Lock anyway?')) {
+            return;
+          }
+        }
+
+        const rowsToSave = workingDuties.map(function (d) {
+          const copy = Object.assign({}, d);
+          copy.Exam_ID = exam.Exam_ID;
+          copy.Session = exam.Session;
+          if (andLock) copy.Status = 'Approved';
+          return copy;
+        });
+
+        const btn = document.getElementById(andLock ? 'save-and-lock-btn' : 'save-roster-btn');
+        btn.disabled = true;
+        const origLabel = btn.textContent;
+        btn.textContent = 'Saving...';
+        try {
+          await OfficeSuite.apiCall('replacescope', {
+            tab: 'Invigilation_Duties',
+            scope: { Exam_ID: exam.Exam_ID },
+            rows: rowsToSave
+          });
+          if (andLock) {
+            await OfficeSuite.apiCall('setexamstatus', {
+              examId: exam.Exam_ID,
+              status: 'Locked',
+              approveAllDuties: true
+            });
+          }
+          setDirty(false);
+          await loadAllData(true);
+          showAlert(
+            'global-alert',
+            'success',
+            andLock
+              ? 'Saved ' + rowsToSave.length + ' duty slot(s) and locked/approved the exam roster.'
+              : 'Saved ' + rowsToSave.length + ' duty slot(s) to Google Sheet.'
+          );
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not save roster.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      }
+
+      document.getElementById('save-roster-btn').addEventListener('click', function () { saveRosterToSheet(false); });
+      document.getElementById('banner-save-btn').addEventListener('click', function () { saveRosterToSheet(false); });
+      document.getElementById('save-and-lock-btn').addEventListener('click', function () { saveRosterToSheet(true); });
+
+      /* =====================================================
+         TAB 3: PEER-VERIFIED DUTY EXCHANGES QUEUE
+         ===================================================== */
+      function renderExchangesTab() {
+        const examReqs = allRequests.filter(function (r) { return !activeExamId || r.Exam_ID === activeExamId; }).slice().reverse();
+        const readyCnt = examReqs.filter(function (r) { return r.Peer_Consent === 'ACCEPTED' && r.Admin_Status === 'PENDING'; }).length;
+        const waitCnt = examReqs.filter(function (r) { return r.Peer_Consent === 'PENDING'; }).length;
+        const appCnt = examReqs.filter(function (r) { return r.Admin_Status === 'APPROVED'; }).length;
+        const rejCnt = examReqs.filter(function (r) { return r.Admin_Status === 'REJECTED' || r.Admin_Status === 'CLOSED'; }).length;
+
+        const pill = document.getElementById('pending-req-pill');
+        pill.textContent = readyCnt;
+        pill.style.display = readyCnt > 0 ? 'inline-flex' : 'none';
+
+        document.getElementById('exchanges-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Ready for Admin</div><div class="mini-stat-val" style="color:' + (readyCnt > 0 ? '#dc2626' : '#15803d') + ';">' + readyCnt + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Awaiting Peer</div><div class="mini-stat-val">' + waitCnt + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Approved</div><div class="mini-stat-val">' + appCnt + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Rejected / Closed</div><div class="mini-stat-val">' + rejCnt + '</div></div>';
+
+        const filterMode = document.getElementById('req-filter-status').value;
+        const q = String(document.getElementById('req-search').value || '').trim().toLowerCase();
+
+        const filtered = examReqs.filter(function (r) {
+          if (filterMode === 'READY' && !(r.Peer_Consent === 'ACCEPTED' && r.Admin_Status === 'PENDING')) return false;
+          if (filterMode === 'AWAITING_PEER' && r.Peer_Consent !== 'PENDING') return false;
+          if (filterMode === 'APPROVED' && r.Admin_Status !== 'APPROVED') return false;
+          if (filterMode === 'REJECTED' && !(r.Admin_Status === 'REJECTED' || r.Admin_Status === 'CLOSED')) return false;
+          if (q) {
+            const hay = [r.Record_ID, r.Request_Type, r.Requester_Name, r.Target_Name, r.Room_No, r.Swap_Room_No, r.Reason].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        const container = document.getElementById('exchanges-list');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="empty-state">No duty requests match the selected filter.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (r) {
+          const isReady = r.Peer_Consent === 'ACCEPTED' && r.Admin_Status === 'PENDING';
+          const typeBadge = r.Request_Type === 'EXCHANGE'
+            ? '<span class="badge badge-purple">MUTUAL EXCHANGE</span>'
+            : '<span class="badge badge-blue">HANDOVER</span>';
+          const adminBadgeCls = r.Admin_Status === 'APPROVED' ? 'badge-green'
+            : (r.Admin_Status === 'PENDING' ? 'badge-amber'
+            : (r.Admin_Status === 'REJECTED' || r.Admin_Status === 'CLOSED' ? 'badge-red' : 'badge-gray'));
+
+          let proofHtml = '';
+          if (r.Peer_Consent === 'ACCEPTED') {
+            proofHtml = '<div class="peer-proof ok"><strong>✓ Peer Consent Verified:</strong> Accepted by <strong>' + esc(r.Target_Name) + '</strong>' +
+              (r.Peer_Responded_At ? ' on ' + esc(r.Peer_Responded_At) : '') +
+              (r.Peer_Note ? ' · Note: "' + esc(r.Peer_Note) + '"' : '') + '</div>';
+          } else if (r.Peer_Consent === 'REJECTED') {
+            proofHtml = '<div class="peer-proof no"><strong>✕ Peer Declined:</strong> Rejected by ' + esc(r.Target_Name) +
+              (r.Peer_Responded_At ? ' on ' + esc(r.Peer_Responded_At) : '') +
+              (r.Peer_Note ? ' · Note: "' + esc(r.Peer_Note) + '"' : '') + '</div>';
+          } else {
+            proofHtml = '<div class="peer-proof wait"><strong>⏳ Awaiting Peer Consent:</strong> ' + esc(r.Target_Name) + ' must log in and accept before Admin can approve.</div>';
+          }
+
+          return (
+            '<div class="req-card' + (isReady ? ' ready-admin' : '') + '">' +
+              '<div class="req-meta">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<strong>' + esc(r.Record_ID) + '</strong> ' + typeBadge +
+                  '<span class="badge ' + adminBadgeCls + '">ADMIN: ' + esc(r.Admin_Status) + '</span>' +
+                '</div>' +
+                '<span class="field-hint" style="margin:0;">Requested: ' + esc(r.Timestamp || '') + '</span>' +
+              '</div>' +
+              '<div class="req-slots">' +
+                '<div class="slot-box">' +
+                  '<div class="field-hint" style="margin:0 0 2px;">FROM (Requester):</div>' +
+                  '<strong>' + esc(r.Requester_Name) + '</strong><br>' +
+                  esc(formatDateDisplay(r.Exam_Date)) + ' · ' + esc(r.Shift) + '<br>' +
+                  'Room <strong>' + esc(r.Room_No) + '</strong> · ' + esc(r.Paper_Name || '') +
+                '</div>' +
+                '<div class="slot-box">' +
+                  '<div class="field-hint" style="margin:0 0 2px;">' + (r.Request_Type === 'EXCHANGE' ? 'SWAP WITH (Colleague Duty):' : 'HAND OVER TO (Colleague):') + '</div>' +
+                  '<strong>' + esc(r.Target_Name) + '</strong><br>' +
+                  (r.Request_Type === 'EXCHANGE'
+                    ? esc(formatDateDisplay(r.Swap_Exam_Date)) + ' · ' + esc(r.Swap_Shift) + '<br>Room <strong>' + esc(r.Swap_Room_No) + '</strong> · ' + esc(r.Swap_Paper_Name || '')
+                    : 'Takes over the slot above (no swap duty)') +
+                '</div>' +
+              '</div>' +
+              (r.Reason ? '<div style="font-size:0.82rem;color:#334155;"><strong>Reason:</strong> ' + esc(r.Reason) + '</div>' : '') +
+              proofHtml +
+              (r.Admin_Remarks ? '<div class="field-hint" style="margin-top:6px;"><strong>Admin Remarks:</strong> ' + esc(r.Admin_Remarks) + ' (' + esc(r.Admin_Decided_At || '') + ')</div>' : '') +
+              (isReady
+                ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">' +
+                    '<input type="text" class="form-control" data-admin-note="' + esc(r.Record_ID) + '" placeholder="Optional admin remarks..." style="flex:1 1 200px;padding:6px 10px;font-size:0.82rem;">' +
+                    '<button type="button" class="btn btn-primary btn-sm" data-decide="APPROVED" data-req-id="' + esc(r.Record_ID) + '">Approve &amp; Update Roster</button>' +
+                    '<button type="button" class="btn btn-sm btn-danger" data-decide="REJECTED" data-req-id="' + esc(r.Record_ID) + '">Reject</button>' +
+                  '</div>'
+                : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('req-filter-status').addEventListener('change', renderExchangesTab);
+      document.getElementById('req-search').addEventListener('input', renderExchangesTab);
+      document.getElementById('req-refresh-btn').addEventListener('click', function () { loadAllData(true); });
+
+      document.getElementById('exchanges-list').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-decide]');
+        if (!btn) return;
+        const reqId = btn.getAttribute('data-req-id');
+        const decision = btn.getAttribute('data-decide');
+        const noteEl = document.querySelector('input[data-admin-note="' + reqId + '"]');
+        const remarks = noteEl ? noteEl.value.trim() : '';
+
+        const verb = decision === 'APPROVED' ? 'APPROVE this request and automatically update Invigilation_Duties' : 'REJECT this request';
+        if (!window.confirm('Are you sure you want to ' + verb + '?')) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Processing...';
+        try {
+          await OfficeSuite.apiCall('decidedutyrequest', {
+            requestId: reqId,
+            decision: decision,
+            adminRemarks: remarks
+          });
+          await loadAllData(true);
+          showAlert(
+            'global-alert',
+            'success',
+            decision === 'APPROVED'
+              ? 'Request ' + reqId + ' approved and roster updated automatically. Re-downloading appointment letters for affected teachers will automatically issue revised Memo Nos.'
+              : 'Request ' + reqId + ' rejected.'
+          );
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not process decision.');
+          btn.disabled = false;
+        }
+      });
+
+      /* =====================================================
+         TAB 4: LOCAL A4 jsPDF EXPORTS (ZERO DRIVE CLUTTER)
+         ===================================================== */
+      function populateExportDropdowns() {
+        const duties = workingDuties.filter(function (d) { return String(d.Username || '').trim(); });
+        const facMap = {};
+        duties.forEach(function (d) {
+          const u = String(d.Username || '').trim().toLowerCase();
+          if (!facMap[u]) facMap[u] = { username: u, name: d.Faculty_Name, count: 0 };
+          facMap[u].count++;
+        });
+        const facArr = Object.keys(facMap).map(function (u) { return facMap[u]; })
+          .sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+        document.getElementById('exp-letter-faculty').innerHTML =
+          '<option value="ALL">All Assigned Faculty (' + facArr.length + ' teacher(s) — Combined PDF)</option>' +
+          facArr.map(function (f) {
+            return '<option value="' + esc(f.username) + '">' + esc(f.name + ' (' + f.count + ' duty/duties)') + '</option>';
+          }).join('');
+
+        const shiftKeys = Array.from(new Set(duties.map(function (d) { return d.Exam_Date + '||' + d.Shift; }))).sort(function (a, b) {
+          const pa = a.split('||'), pb = b.split('||');
+          const c = pa[0].localeCompare(pb[0]);
+          return c !== 0 ? c : (shiftSortOrder(pa[1]) - shiftSortOrder(pb[1]));
+        });
+
+        document.getElementById('exp-signin-shift').innerHTML =
+          '<option value="ALL">All Exam Dates &amp; Shifts (' + shiftKeys.length + ' shift(s))</option>' +
+          shiftKeys.map(function (k) {
+            const p = k.split('||');
+            return '<option value="' + esc(k) + '">' + esc(formatDateDisplay(p[0]) + ' · ' + p[1]) + '</option>';
+          }).join('');
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      // EXPORT 1: 4-Column A4 Portrait Duty Roster
+      document.getElementById('btn-export-roster-pdf').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+        const includeDraft = document.getElementById('exp-roster-include-draft').checked;
+        const duties = workingDuties.filter(function (d) {
+          if (!String(d.Username || '').trim()) return false;
+          return includeDraft || String(d.Status || '').toLowerCase() === 'approved';
+        });
+        if (duties.length === 0) {
+          showAlert('global-alert', 'error', 'No ' + (includeDraft ? 'assigned' : 'Approved') + ' duty slots to export. Lock/Approve the roster or tick "Include Draft slots".');
+          return;
+        }
+
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+
+          let y = 10;
+          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
+          y += lh ? lh + 4 : 4;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text(String(serverCfg.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA').toUpperCase(), pw / 2, y, { align: 'center' });
+          y += 5;
+          doc.setFontSize(10.5);
+          doc.text('INVIGILATION DUTY ROSTER', pw / 2, y, { align: 'center' });
+          y += 4.5;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.2);
+          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
+          y += 4.2;
+          doc.setFontSize(8.4);
+          doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
+          y += 5;
+
+          // Group by (Exam_Date, Semester) — splitting same-date exams across different semesters into separate rows
+          const rowMap = {};
+          const keyOrder = [];
+          duties.forEach(function (d) {
+            const key = (d.Exam_Date || '') + '||' + (d.Semester || 'Combined');
+            if (!rowMap[key]) {
+              rowMap[key] = { date: d.Exam_Date, sem: d.Semester || 'Combined', morning: {}, afternoon: {} };
+              keyOrder.push(key);
+            }
+            const bucket = isMorningShift(d.Shift) ? rowMap[key].morning : rowMap[key].afternoon;
+            const subjKey = (d.Paper_Name || d.Paper_Code || 'Exam') + (d.Paper_Code && d.Paper_Name && d.Paper_Name.indexOf(d.Paper_Code) === -1 ? ' (' + d.Paper_Code + ')' : '');
+            if (!bucket[subjKey]) bucket[subjKey] = [];
+            const entry = d.Faculty_Name + (d.Room_No ? ' [R-' + d.Room_No + ']' : '');
+            if (bucket[subjKey].indexOf(entry) === -1) bucket[subjKey].push(entry);
+          });
+
+          keyOrder.sort(function (a, b) {
+            const pa = a.split('||'), pb = b.split('||');
+            const c = pa[0].localeCompare(pb[0]);
+            return c !== 0 ? c : pa[1].localeCompare(pb[1]);
+          });
+
+          const formatShiftBucket = function (bucket) {
+            const keys = Object.keys(bucket);
+            if (keys.length === 0) return '—';
+            return keys.map(function (subj) {
+              return subj + '\nInvigilators: ' + bucket[subj].join(', ');
+            }).join('\n\n');
+          };
+
+          const bodyRows = keyOrder.map(function (k) {
+            const item = rowMap[k];
+            return [
+              formatDateDisplay(item.date),
+              item.sem,
+              formatShiftBucket(item.morning),
+              formatShiftBucket(item.afternoon)
+            ];
+          });
+
+          doc.autoTable({
+            startY: y,
+            head: [['Date', 'Semester', 'Morning Shift (Subject & Invigilators)', 'Afternoon Shift (Subject & Invigilators)']],
+            body: bodyRows,
+            theme: 'grid',
+            margin: { left: 10, right: 10 },
+            styles: { fontSize: 8.2, cellPadding: 2.6, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2, valign: 'top' },
+            headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+            columnStyles: {
+              0: { cellWidth: 22, halign: 'center', fontStyle: 'bold' },
+              1: { cellWidth: 24, halign: 'center', fontStyle: 'bold' },
+              2: { cellWidth: 72 },
+              3: { cellWidth: 72 }
+            }
+          });
+
+          let fy = doc.lastAutoTable.finalY + 18;
+          if (fy > 272) { doc.addPage(); fy = 26; }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
+          doc.text(oic, pw - 16, fy, { align: 'right' });
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.6);
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+
+          doc.save('Invigilation_Roster_' + exam.Exam_ID + '.pdf');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate roster PDF.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // EXPORT 2: Invigilator Appointment Letters (Auto Memo Issue + Supersede Tracking)
+      document.getElementById('btn-export-letters-pdf').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+        if (rosterDirty) {
+          showAlert('global-alert', 'error', 'Save your unsaved roster changes to Google Sheet first so Memo hashes stay accurate.');
+          return;
+        }
+
+        const scopeUser = document.getElementById('exp-letter-faculty').value;
+        const assignedDuties = workingDuties.filter(function (d) { return String(d.Username || '').trim(); });
+        const byUser = {};
+        assignedDuties.forEach(function (d) {
+          const u = String(d.Username || '').trim().toLowerCase();
+          if (scopeUser !== 'ALL' && u !== scopeUser) return;
+          if (!byUser[u]) byUser[u] = [];
+          byUser[u].push(d);
+        });
+
+        const users = Object.keys(byUser).sort(function (a, b) {
+          return String(byUser[a][0].Faculty_Name || '').localeCompare(String(byUser[b][0].Faculty_Name || ''));
+        });
+        if (users.length === 0) {
+          showAlert('global-alert', 'error', 'No assigned duties found for the selected recipient scope.');
+          return;
+        }
+
+        const btn = this;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Issuing Memos & Building PDF...';
+
+        try {
+          const recipients = users.map(function (u) {
+            const list = byUser[u];
+            const first = list[0];
+            const fac = facultyList.find(function (f) { return String(f.Email || '').trim().toLowerCase() === u; }) || {};
+            return {
+              facultyId: first.Faculty_ID || fac.Faculty_ID || '',
+              username: u,
+              name: first.Faculty_Name || fac.Full_Name || u,
+              designationCollege: (first.Designation || fac.Designation || 'Assistant Professor') + ', Dept. of ' + (first.Department || fac.Department || '') + ', PDUAM, Amjonga',
+              dutyHash: computeDutyHash(list),
+              remarks: list.length + ' duty slot(s)'
+            };
+          });
+
+          const memoRes = await OfficeSuite.apiCall('issuememos', {
+            examId: exam.Exam_ID,
+            session: exam.Session,
+            category: 'Invigilation Duty',
+            categoryCode: 'Inv.',
+            subject: 'Appointment as Invigilator — ' + exam.Exam_Name,
+            recipients: recipients
+          });
+
+          const memoMap = {};
+          (memoRes.assigned || []).forEach(function (m) {
+            memoMap[String(m.username || '').toLowerCase()] = m;
+          });
+
+          const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
+
+          users.forEach(function (u, pageIdx) {
+            if (pageIdx > 0) doc.addPage();
+            const list = byUser[u].slice().sort(function (a, b) {
+              const c = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+              return c !== 0 ? c : (shiftSortOrder(a.Shift) - shiftSortOrder(b.Shift));
+            });
+            const first = list[0];
+            const fac = facultyList.find(function (f) { return String(f.Email || '').trim().toLowerCase() === u; }) || {};
+            const memoInfo = memoMap[u] || { memoNo: 'ACAD/Exam/Inv./' + exam.Session + '/-', issueDate: '' };
+            const ordDate = formatOrdinalDate(parseDDMMYYYYToDate(memoInfo.issueDate));
+
+            // Header with Govt Logo (includes Assam Sarkar)
+            let y = 11;
+            const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 16);
+            y += lh ? lh + 4.5 : 5;
+
+            doc.setFont('times', 'bold');
+            doc.setFontSize(11);
+            doc.text('OFFICE OF THE OFFICER-IN-CHARGE / EXAMINATION CELL', pw / 2, y, { align: 'center' });
+            y += 5;
+            doc.setFontSize(12);
+            doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+            y += 4.8;
+            doc.setFontSize(10);
+            doc.text('AMJONGA, GOALPARA-783124, ASSAM', pw / 2, y, { align: 'center' });
+            y += 4.5;
+            doc.setFont('times', 'normal');
+            doc.setFontSize(8.5);
+            doc.text(
+              'Website: ' + (serverCfg.OFFICE_WEBSITE || 'www.pduamamjonga.ac.in') +
+              '  |  Email: ' + (serverCfg.OFFICE_EMAIL || 'modelcollegeamjonga@gmail.com') +
+              '  |  Contact: ' + (serverCfg.OFFICE_PHONE || '9435849434'),
+              pw / 2, y, { align: 'center' }
+            );
+            y += 2.5;
+            doc.setLineWidth(0.5);
+            doc.line(18, y, pw - 18, y);
+            y += 7;
+
+            // Top Memo No. & Date (identical to bottom)
+            doc.setFont('times', 'bold');
+            doc.setFontSize(10.5);
+            doc.text('Memo No: ' + memoInfo.memoNo, 18, y);
+            doc.text('Dated Amjonga the ' + ordDate, pw - 18, y, { align: 'right' });
+            y += 9;
+
+            // Recipient block
+            doc.setFont('times', 'normal');
+            doc.setFontSize(11);
+            doc.text('To,', 18, y);
+            y += 5.2;
+            doc.setFont('times', 'bold');
+            doc.text((first.Faculty_Name || fac.Full_Name || '') + ', ' + (first.Designation || fac.Designation || 'Assistant Professor'), 24, y);
+            y += 5;
+            doc.setFont('times', 'normal');
+            doc.text('Department of ' + (first.Department || fac.Department || '') + ', PDUAM, Amjonga', 24, y);
+            y += 8.5;
+
+            // Subject
+            doc.setFont('times', 'bold');
+            const subjText = 'Sub: Appointment as Invigilator for ' + exam.Exam_Name + ' (Session: ' + exam.Session + ').';
+            const subjLines = doc.splitTextToSize(subjText, pw - 36);
+            doc.text(subjLines, 18, y);
+            y += subjLines.length * 5.2 + 4;
+
+            // Salutation & Body
+            doc.setFont('times', 'normal');
+            doc.text('Sir/Madam,', 18, y);
+            y += 6;
+
+            const bodyText = 'With reference to the subject cited above, you are hereby appointed as an Invigilator for the smooth conduct of the ' +
+              exam.Exam_Name + ' at ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga') +
+              ' as per the schedule detailed below. You are requested to report to the Examination Control Room at least 20 minutes prior to the commencement of each shift.';
+            const bodyLines = doc.splitTextToSize(bodyText, pw - 36);
+            doc.text(bodyLines, 18, y);
+            y += bodyLines.length * 5 + 3.5;
+
+            // Duty Schedule Table
+            doc.autoTable({
+              startY: y,
+              head: [['Sl.', 'Date', 'Shift', 'Semester', 'Room', 'Subject / Paper']],
+              body: list.map(function (d, i) {
+                return [
+                  String(i + 1),
+                  formatDateDisplay(d.Exam_Date),
+                  d.Shift || '',
+                  d.Semester || '',
+                  d.Room_No || '—',
+                  (d.Paper_Name || '') + (d.Paper_Code ? ' (' + d.Paper_Code + ')' : '')
+                ];
+              }),
+              theme: 'grid',
+              margin: { left: 18, right: 18 },
+              styles: { font: 'times', fontSize: 9.2, cellPadding: 2.2, textColor: [20, 20, 20], lineColor: [80, 80, 80], lineWidth: 0.2 },
+              headStyles: { fillColor: [238, 242, 248], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+              columnStyles: {
+                0: { cellWidth: 10, halign: 'center' },
+                1: { cellWidth: 23, halign: 'center' },
+                2: { cellWidth: 42 },
+                3: { cellWidth: 24, halign: 'center' },
+                4: { cellWidth: 16, halign: 'center', fontStyle: 'bold' },
+                5: { cellWidth: 'auto' }
+              }
+            });
+
+            y = doc.lastAutoTable.finalY + 7;
+            if (y > 218) { doc.addPage(); y = 20; }
+
+            doc.setFont('times', 'normal');
+            doc.setFontSize(10.5);
+            doc.text('Your kind co-operation in this regard is highly solicited.', 18, y);
+            y += 8;
+
+            // Clean Blank Signature Block (Foxit / wet-ink ready — no system-generated footer)
+            doc.text('Yours faithfully,', pw - 22, y, { align: 'right' });
+            y += 18;
+            doc.setFont('times', 'bold');
+            doc.text(oic, pw - 22, y, { align: 'right' });
+            y += 4.8;
+            doc.setFont('times', 'normal');
+            doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+            y += 9;
+
+            // Bottom Memo No. (strictly identical to top)
+            doc.setFont('times', 'bold');
+            doc.setFontSize(10);
+            doc.text('Memo No: ' + memoInfo.memoNo, 18, y);
+            doc.text('Dated Amjonga the ' + ordDate, pw - 18, y, { align: 'right' });
+            y += 6.5;
+
+            doc.text('Copy to:', 18, y);
+            y += 5;
+            doc.setFont('times', 'normal');
+            doc.text('1. The Principal, PDUAM, Amjonga for kind information.', 24, y);
+            y += 4.8;
+            doc.text('2. Office File.', 24, y);
+            y += 14;
+
+            doc.setFont('times', 'bold');
+            doc.text(oic, pw - 22, y, { align: 'right' });
+            doc.setFont('times', 'normal');
+            doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y + 4.5, { align: 'right' });
+          });
+
+          const fileSuffix = scopeUser === 'ALL' ? 'All_Faculty' : (byUser[users[0]][0].Faculty_Name || 'Faculty').replace(/[^A-Za-z0-9]+/g, '_');
+          doc.save('Invigilation_Letters_' + exam.Exam_ID + '_' + fileSuffix + '.pdf');
+
+          // Refresh Letter_Log silently in background
+          const logRes = await OfficeSuite.apiCall('read', { tab: 'Letter_Log' });
+          allLetterLog = logRes.rows || [];
+          renderLetterLogTab();
+
+          showAlert(
+            'global-alert',
+            'success',
+            'Generated ' + users.length + ' appointment letter(s) — Newly issued memos: ' + memoRes.newlyIssued +
+            ', Superseded old memos: ' + memoRes.supersededCount + '.'
+          );
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate appointment letters.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      // EXPORT 3: Daily Room-Wise Invigilator Sign-In Sheet
+      document.getElementById('btn-export-signin-pdf').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+        const shiftFilter = document.getElementById('exp-signin-shift').value;
+        const duties = workingDuties.filter(function (d) {
+          if (!String(d.Username || '').trim()) return false;
+          return shiftFilter === 'ALL' || (d.Exam_Date + '||' + d.Shift) === shiftFilter;
+        });
+        if (duties.length === 0) {
+          showAlert('global-alert', 'error', 'No assigned invigilators found for the selected shift.');
+          return;
+        }
+
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
+
+          const groups = {};
+          duties.forEach(function (d) {
+            const k = (d.Exam_Date || '') + '||' + (d.Shift || '');
+            if (!groups[k]) groups[k] = [];
+            groups[k].push(d);
+          });
+          const keys = Object.keys(groups).sort(function (a, b) {
+            const pa = a.split('||'), pb = b.split('||');
+            const c = pa[0].localeCompare(pb[0]);
+            return c !== 0 ? c : (shiftSortOrder(pa[1]) - shiftSortOrder(pb[1]));
+          });
+
+          keys.forEach(function (k, idx) {
+            if (idx > 0) doc.addPage();
+            const parts = k.split('||');
+            const rows = groups[k].slice().sort(function (a, b) {
+              const rc = String(a.Room_No || '').localeCompare(String(b.Room_No || ''));
+              return rc !== 0 ? rc : String(a.Faculty_Name || '').localeCompare(String(b.Faculty_Name || ''));
+            });
+
+            let y = 10;
+            const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
+            y += lh ? lh + 4 : 4;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11.5);
+            doc.text('INVIGILATOR ATTENDANCE / SIGN-IN REGISTER', pw / 2, y, { align: 'center' });
+            y += 5;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
+            y += 4.5;
+            doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
+            y += 6;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text('Date: ' + formatDateDisplay(parts[0]), 14, y);
+            doc.text('Shift: ' + parts[1], pw - 14, y, { align: 'right' });
+            y += 4;
+
+            doc.autoTable({
+              startY: y,
+              head: [['Sl.', 'Room No.', 'Invigilator Name', 'Department', 'Reporting Time', 'Signature', 'Remarks']],
+              body: rows.map(function (r, i) {
+                return [String(i + 1), r.Room_No || '—', r.Faculty_Name || '', r.Department || '', '', '', ''];
+              }),
+              theme: 'grid',
+              margin: { left: 12, right: 12 },
+              styles: { fontSize: 8.8, cellPadding: 3.4, minCellHeight: 10, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2, valign: 'middle' },
+              headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+              columnStyles: {
+                0: { cellWidth: 10, halign: 'center' },
+                1: { cellWidth: 18, halign: 'center', fontStyle: 'bold' },
+                2: { cellWidth: 46 },
+                3: { cellWidth: 32 },
+                4: { cellWidth: 24 },
+                5: { cellWidth: 34 },
+                6: { cellWidth: 22 }
+              }
+            });
+
+            let fy = doc.lastAutoTable.finalY + 20;
+            if (fy > 272) { doc.addPage(); fy = 26; }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text(oic, pw - 16, fy, { align: 'right' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+          });
+
+          doc.save('Invigilator_SignIn_' + exam.Exam_ID + '.pdf');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate sign-in sheet.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // EXPORT 4: Appointment Letter Acknowledgement Sheet
+      document.getElementById('btn-export-ack-pdf').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        if (!exam) { showAlert('global-alert', 'error', 'Select an exam first.'); return; }
+        const assignedDuties = workingDuties.filter(function (d) { return String(d.Username || '').trim(); });
+        if (assignedDuties.length === 0) {
+          showAlert('global-alert', 'error', 'No assigned invigilators found.');
+          return;
+        }
+
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const byUser = {};
+          assignedDuties.forEach(function (d) {
+            const u = String(d.Username || '').trim().toLowerCase();
+            if (!byUser[u]) byUser[u] = [];
+            byUser[u].push(d);
+          });
+          const users = Object.keys(byUser).sort(function (a, b) {
+            return String(byUser[a][0].Faculty_Name || '').localeCompare(String(byUser[b][0].Faculty_Name || ''));
+          });
+
+          const memoMap = {};
+          if (document.getElementById('exp-ack-auto-issue').checked) {
+            const recipients = users.map(function (u) {
+              const list = byUser[u];
+              const first = list[0];
+              return {
+                facultyId: first.Faculty_ID || '',
+                username: u,
+                name: first.Faculty_Name || u,
+                designationCollege: (first.Designation || 'Assistant Professor') + ', Dept. of ' + (first.Department || '') + ', PDUAM, Amjonga',
+                dutyHash: computeDutyHash(list),
+                remarks: list.length + ' duty slot(s)'
+              };
+            });
+            const memoRes = await OfficeSuite.apiCall('issuememos', {
+              examId: exam.Exam_ID,
+              session: exam.Session,
+              category: 'Invigilation Duty',
+              categoryCode: 'Inv.',
+              subject: 'Appointment as Invigilator — ' + exam.Exam_Name,
+              recipients: recipients
+            });
+            (memoRes.assigned || []).forEach(function (m) {
+              memoMap[String(m.username || '').toLowerCase()] = m.memoNo;
+            });
+            const logRes = await OfficeSuite.apiCall('read', { tab: 'Letter_Log' });
+            allLetterLog = logRes.rows || [];
+            renderLetterLogTab();
+          } else {
+            allLetterLog.forEach(function (l) {
+              if (l.Exam_ID === exam.Exam_ID && l.Category_Code === 'Inv.' && String(l.Status || '').toLowerCase() === 'issued') {
+                memoMap[String(l.Recipient_Username || '').trim().toLowerCase()] = l.Memo_No;
+              }
+            });
+          }
+
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
+
+          let y = 10;
+          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
+          y += lh ? lh + 4 : 4;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11.5);
+          doc.text('APPOINTMENT LETTER ACKNOWLEDGEMENT REGISTER', pw / 2, y, { align: 'center' });
+          y += 5;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
+          y += 4.5;
+          doc.text('Centre: ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw / 2, y, { align: 'center' });
+          y += 5;
+
+          doc.autoTable({
+            startY: y,
+            head: [['Sl.', 'Faculty Name', 'Department', 'Memo No.', 'Duties', 'Date', 'Recipient Signature']],
+            body: users.map(function (u, i) {
+              const first = byUser[u][0];
+              return [
+                String(i + 1),
+                first.Faculty_Name || u,
+                first.Department || '',
+                memoMap[u] || '—',
+                String(byUser[u].length),
+                '',
+                ''
+              ];
+            }),
+            theme: 'grid',
+            margin: { left: 10, right: 10 },
+            styles: { fontSize: 8.3, cellPadding: 3, minCellHeight: 9.5, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2, valign: 'middle' },
+            headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+            columnStyles: {
+              0: { cellWidth: 9, halign: 'center' },
+              1: { cellWidth: 42 },
+              2: { cellWidth: 28 },
+              3: { cellWidth: 44, fontSize: 7.8 },
+              4: { cellWidth: 13, halign: 'center', fontStyle: 'bold' },
+              5: { cellWidth: 20 },
+              6: { cellWidth: 34 }
+            }
+          });
+
+          let fy = doc.lastAutoTable.finalY + 18;
+          if (fy > 272) { doc.addPage(); fy = 26; }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text(oic, pw - 16, fy, { align: 'right' });
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+
+          doc.save('Appointment_Acknowledgement_' + exam.Exam_ID + '.pdf');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate acknowledgement sheet.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      /* =====================================================
+         TAB 5: UNIFIED LETTER DISPATCH LOG
+         ===================================================== */
+      function getFilteredLetterLog() {
+        const examScope = document.getElementById('log-filter-exam').value;
+        const fCat = document.getElementById('log-filter-cat').value;
+        const fStat = document.getElementById('log-filter-status').value;
+        const q = String(document.getElementById('log-search').value || '').trim().toLowerCase();
+
+        return allLetterLog.filter(function (l) {
+          if (examScope === 'CURRENT' && activeExamId && l.Exam_ID !== activeExamId) return false;
+          if (fCat && l.Category !== fCat) return false;
+          if (fStat && String(l.Status || '').toLowerCase() !== fStat.toLowerCase()) return false;
+          if (q) {
+            const hay = [l.Memo_No, l.Recipient_Name, l.Subject, l.Category, l.Remarks, l.Issued_By].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).slice().reverse();
+      }
+
+      function renderLetterLogTab() {
+        fillSelect('log-filter-cat', 'All Categories', allLetterLog.map(function (l) { return l.Category; }));
+        const rows = getFilteredLetterLog();
+        const activeCnt = rows.filter(function (l) { return String(l.Status || '').toLowerCase() === 'issued'; }).length;
+        const supCnt = rows.filter(function (l) { return String(l.Status || '').toLowerCase() === 'superseded'; }).length;
+
+        document.getElementById('log-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Matching Letters</div><div class="mini-stat-val">' + rows.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Active (Issued)</div><div class="mini-stat-val">' + activeCnt + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Superseded</div><div class="mini-stat-val">' + supCnt + '</div></div>';
+
+        document.getElementById('log-count-hint').textContent = 'Showing ' + rows.length + ' of ' + allLetterLog.length + ' total memo(s).';
+        const tbody = document.getElementById('log-tbody');
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No letters logged for this filter yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (l) {
+          const isSup = String(l.Status || '').toLowerCase() === 'superseded';
+          return (
+            '<tr class="' + (isSup ? 'warn-row' : '') + '">' +
+              '<td>' + esc(l.Sl_No) + '</td>' +
+              '<td style="font-weight:700;white-space:nowrap;">' + esc(l.Memo_No) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(l.Issue_Date) + '</td>' +
+              '<td><span class="chip">' + esc(l.Category || l.Category_Code) + '</span></td>' +
+              '<td>' +
+                '<div style="font-weight:600;">' + esc(l.Recipient_Name) + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(l.Designation_College || '') + '</div>' +
+              '</td>' +
+              '<td><span class="badge ' + (isSup ? 'badge-amber' : 'badge-green') + '">' + esc(l.Status || 'Issued') + '</span></td>' +
+              '<td>' +
+                '<div style="font-size:0.79rem;">' + esc(l.Remarks || '—') + '</div>' +
+                '<div class="field-hint" style="margin:0;">By: ' + esc(l.Issued_By || '') + ' · ' + esc(l.Timestamp || '') + '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['log-search', 'log-filter-exam', 'log-filter-cat', 'log-filter-status'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'log-search' ? 'input' : 'change', renderLetterLogTab);
+      });
+
+      document.getElementById('log-export-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredLetterLog();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No memo rows to export.'); return; }
+        const cols = ['Sl_No', 'Memo_No', 'Issue_Date', 'Session', 'Exam_ID', 'Category', 'Subject', 'Recipient_Name', 'Designation_College', 'Status', 'Issued_By', 'Remarks', 'Timestamp'];
+        const csvLines = [cols.join(',')].concat(rows.map(function (r) {
+          return cols.map(function (c) { return '"' + String(r[c] || '').replace(/"/g, '""') + '"'; }).join(',');
+        }));
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Letter_Dispatch_Log.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('log-export-pdf-btn').addEventListener('click', function () {
+        const rows = getFilteredLetterLog().slice().reverse(); // chronological
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No memo rows to print.'); return; }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('PDUAM, AMJONGA — EXAMINATION LETTER DISPATCH REGISTER', pw / 2, 14, { align: 'center' });
+        doc.autoTable({
+          startY: 20,
+          head: [['Sl.', 'Memo No.', 'Date', 'Category', 'Recipient', 'Subject', 'Status', 'Remarks']],
+          body: rows.map(function (l) {
+            return [l.Sl_No, l.Memo_No, l.Issue_Date, l.Category, l.Recipient_Name, l.Subject, l.Status, l.Remarks || ''];
+          }),
+          theme: 'grid',
+          margin: { left: 10, right: 10 },
+          styles: { fontSize: 7.8, cellPadding: 2.2, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2 },
+          headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold' }
+        });
+        doc.save('PDUAM_Letter_Dispatch_Register.pdf');
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      loadAllData(false);
+    })();
+  </script>
+</body>
+</html>

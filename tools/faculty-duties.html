@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Exam Duties &amp; Exchanges — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .exam-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .exam-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1 1 300px;
+    }
+
+    .exam-bar-left label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .exam-bar-left select {
+      min-width: 240px;
+      flex: 1 1 240px;
+      max-width: 440px;
+      padding: 8px 11px;
+      font-weight: 600;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 155px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .mini-stat-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 135px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.84rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+    table.data-table tbody tr.my-row { background: #eff6ff; }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .req-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .req-card.action-needed {
+      border-left: 4px solid #dc2626;
+      background: #fffdfd;
+    }
+
+    .req-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .req-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .slot-box {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+    }
+
+    .conflict-warn {
+      background: #fffbeb;
+      border: 1px solid #f5d061;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.81rem;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .step-track {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.79rem;
+    }
+
+    @media (max-width: 760px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .toolbar .form-control, .toolbar .search-input { width: 100%; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span>Invigilation &amp; Practical Duties · Peer-Verified Exchange · Official Letters</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <!-- Exam Selector -->
+    <div class="exam-bar">
+      <div class="exam-bar-left">
+        <label for="exam-selector">Examination</label>
+        <select id="exam-selector" class="form-control">
+          <option value="">Loading examinations...</option>
+        </select>
+        <span id="exam-status-badge" class="badge badge-gray" style="display:none;">DRAFT</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="refresh-btn">Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="summary-stats"></div>
+
+    <!-- 4-Tab Workspace -->
+    <div class="admin-tabs" role="tablist" aria-label="Faculty Duty Workspace">
+      <button type="button" class="tab-btn active" data-tab="myduties">1. My Duties &amp; Letters</button>
+      <button type="button" class="tab-btn" data-tab="incoming">
+        2. Incoming Peer Requests <span id="incoming-pill" class="tab-pill" style="display:none;">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="request">3. Request Exchange / Handover</button>
+      <button type="button" class="tab-btn" data-tab="fullroster">4. Full Approved Roster</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: MY DUTIES & OFFICIAL LETTERS
+         ===================================================== -->
+    <section id="pane-myduties" class="tab-pane active">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>My Approved Invigilation Duties</h3>
+            <div class="field-hint" id="invig-memo-hint" style="margin:2px 0 0;"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-download-my-invig-letter">
+            Download My Appointment Letter (PDF)
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Semester</th>
+                <th>Room No.</th>
+                <th>Subject / Paper</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="my-invig-tbody">
+              <tr><td colspan="7" class="empty-state">Loading your invigilation duties...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>My Approved Practical Duties (Internal Examiner)</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Approved departmental practical schedules where you are appointed as an Internal Examiner.</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Program &amp; Sem</th>
+                <th>Department</th>
+                <th>My Practical Date(s)</th>
+                <th>Appointment Letter</th>
+              </tr>
+            </thead>
+            <tbody id="my-prac-tbody">
+              <tr><td colspan="5" class="empty-state">No approved internal practical duties assigned yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: INCOMING PEER CONSENT REQUESTS
+         ===================================================== -->
+    <section id="pane-incoming" class="tab-pane">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>Incoming Exchange / Handover Requests for Your Consent</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Requests sent to you by colleagues. Accepting records your timestamped consent and forwards the request to the Officer-in-Charge for final approval.</div>
+          </div>
+        </div>
+        <div id="incoming-list">
+          <div class="empty-state">No incoming peer requests.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: REQUEST EXCHANGE / HANDOVER + MY OUTGOING
+         ===================================================== -->
+    <section id="pane-request" class="tab-pane">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <h3>Initiate Duty Exchange or Handover</h3>
+          <span class="badge badge-blue">2-Step Peer-Verified Workflow</span>
+        </div>
+        <div id="req-form-alert" class="alert"></div>
+        <form id="duty-req-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="req-my-duty">1. Select Your Approved Duty *</label>
+              <select id="req-my-duty" class="form-control" required>
+                <option value="">-- Select your duty slot --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="req-type">2. Request Type *</label>
+              <select id="req-type" class="form-control" required>
+                <option value="EXCHANGE">Mutual Exchange (Swap duties with colleague)</option>
+                <option value="HANDOVER">One-Way Handover (Colleague takes my duty)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="req-colleague">3. Select Colleague *</label>
+              <select id="req-colleague" class="form-control" required>
+                <option value="">-- Choose a colleague --</option>
+              </select>
+              <div class="field-hint" id="req-colleague-hint"></div>
+            </div>
+            <div class="form-group" id="req-swap-wrap">
+              <label for="req-swap-duty">4. Select Colleague's Duty to Swap With *</label>
+              <select id="req-swap-duty" class="form-control">
+                <option value="">-- Choose colleague first --</option>
+              </select>
+              <div class="field-hint" id="req-swap-hint"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="req-reason">Reason (optional but recommended)</label>
+            <input id="req-reason" type="text" class="form-control" placeholder="e.g., Medical appointment / Official duty / Practical exam clash">
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="req-submit-btn">Send Request to Colleague for Consent</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-title-row">
+          <h3>My Outgoing Requests</h3>
+        </div>
+        <div id="outgoing-list">
+          <div class="empty-state">You have not initiated any exchange or handover requests yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 4: FULL APPROVED EXAM ROSTER (READ-ONLY)
+         ===================================================== -->
+    <section id="pane-fullroster" class="tab-pane">
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="full-search" type="search" class="form-control search-input" placeholder="Search faculty, room, subject, dept...">
+            <select id="full-filter-date" class="form-control"><option value="">All Dates</option></select>
+            <select id="full-filter-shift" class="form-control"><option value="">All Shifts</option></select>
+            <select id="full-filter-room" class="form-control"><option value="">All Rooms</option></select>
+          </div>
+          <div class="toolbar-group" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-download-full-roster-pdf">Download Approved Roster PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Semester</th>
+                <th>Room</th>
+                <th>Invigilator</th>
+                <th>Department</th>
+                <th>Subject / Paper</th>
+              </tr>
+            </thead>
+            <tbody id="full-roster-tbody">
+              <tr><td colspan="7" class="empty-state">No approved duties published for this examination yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="field-hint" id="full-count-hint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html');
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+      const myUsername = String(session.user.username || '').trim().toLowerCase();
+
+      let exams = [];
+      let allDuties = [];
+      let myRequests = [];
+      let myLetterLog = [];
+      let facultyList = [];
+      let practicalRosters = [];
+      let activeExamId = '';
+      const logoCache = {};
+
+      document.title = 'My Exam Duties — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Faculty Duty Portal';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function shiftSortOrder(shift) {
+        const s = String(shift || '').toLowerCase();
+        if (s.indexOf('morning') !== -1 || s.indexOf('forenoon') !== -1) return 1;
+        if (s.indexOf('afternoon') !== -1 || s.indexOf('evening') !== -1) return 2;
+        return 3;
+      }
+
+      function isMorningShift(shift) {
+        return /morning|am|forenoon|first/i.test(String(shift || '')) && !/afternoon|pm\s*-|second/i.test(String(shift || '').split('(')[0]);
+      }
+
+      function formatDateDisplay(isoDate) {
+        const s = String(isoDate || '').trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return s || '—';
+      }
+
+      function formatOrdinalDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const day = d.getDate();
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const mod100 = day % 100;
+        let suffix = 'th';
+        if (mod100 < 11 || mod100 > 13) {
+          if (day % 10 === 1) suffix = 'st';
+          else if (day % 10 === 2) suffix = 'nd';
+          else if (day % 10 === 3) suffix = 'rd';
+        }
+        return day + suffix + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function parseDDMMYYYYToDate(str) {
+        const m = String(str || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        if (m) return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+        return new Date();
+      }
+
+      function computeDutyHash(duties) {
+        const canonical = duties.slice().sort(function (a, b) {
+          return (String(a.Exam_Date) + '|' + shiftSortOrder(a.Shift) + '|' + String(a.Room_No) + '|' + String(a.Paper_Code))
+            .localeCompare(String(b.Exam_Date) + '|' + shiftSortOrder(b.Shift) + '|' + String(b.Room_No) + '|' + String(b.Paper_Code));
+        }).map(function (d) {
+          return [d.Exam_Date || '', d.Shift || '', d.Semester || '', d.Room_No || '', d.Paper_Code || '', d.Paper_Name || ''].join('|');
+        }).join(';;');
+        let h = 2166136261;
+        for (let i = 0; i < canonical.length; i++) {
+          h ^= canonical.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'DH-' + ((h >>> 0).toString(16).padStart(8, '0')) + '-' + duties.length;
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              canvas.getContext('2d').drawImage(img, 0, 0);
+              logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () { logoCache[src] = null; resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      function getActiveExam() {
+        return exams.find(function (e) { return e.Exam_ID === activeExamId; }) || null;
+      }
+
+      function getApprovedExamDuties() {
+        return allDuties.filter(function (d) {
+          return d.Exam_ID === activeExamId &&
+            String(d.Status || '').trim().toLowerCase() === 'approved' &&
+            String(d.Username || '').trim() !== '';
+        }).sort(function (a, b) {
+          const c = String(a.Exam_Date || '').localeCompare(String(b.Exam_Date || ''));
+          if (c !== 0) return c;
+          const sc = shiftSortOrder(a.Shift) - shiftSortOrder(b.Shift);
+          return sc !== 0 ? sc : String(a.Room_No || '').localeCompare(String(b.Room_No || ''));
+        });
+      }
+
+      function getMyApprovedDuties() {
+        return getApprovedExamDuties().filter(function (d) {
+          return String(d.Username || '').trim().toLowerCase() === myUsername;
+        });
+      }
+
+      function getMyFacultyProfile() {
+        return facultyList.find(function (f) {
+          return String(f.Email || '').trim().toLowerCase() === myUsername;
+        }) || null;
+      }
+
+      function getMyApprovedPracticals() {
+        const out = [];
+        practicalRosters.forEach(function (r) {
+          if (String(r.Status || '').trim().toUpperCase() !== 'APPROVED') return;
+          let internals = [];
+          try { internals = JSON.parse(String(r.Internals_JSON || '[]')); } catch (e) {}
+          if (!Array.isArray(internals)) return;
+          internals.forEach(function (item) {
+            const em = String(item.username || item.email || '').trim().toLowerCase();
+            if (em === myUsername) {
+              out.push({ roster: r, slot: item });
+            }
+          });
+        });
+        return out;
+      }
+
+      function fillSelect(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const uniq = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          uniq.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (uniq.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      /* ---------- Chrome & Tabs ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · My Exam Duties',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        const adminLink = session.user.accountType === 'ADMIN'
+          ? '<a href="admin-exam-roster.html" class="btn btn-sm">Admin Exam Roster</a>'
+          : '';
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-blue">' + esc(session.user.department || 'Faculty') + '</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-gray">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            adminLink +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        showAlert('global-alert', '', '');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      /* ---------- Load All Data ---------- */
+      async function loadData(preserveExamId) {
+        showAlert('global-alert', '', '');
+        const btn = document.getElementById('refresh-btn');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: ['Examinations', 'Invigilation_Duties', 'Duty_Requests', 'Letter_Log', 'Faculty_List', 'Practical_Rosters']
+          });
+          const R = (res && res.results) ? res.results : {};
+          exams = (R.Examinations && R.Examinations.rows) ? R.Examinations.rows : [];
+          allDuties = (R.Invigilation_Duties && R.Invigilation_Duties.rows) ? R.Invigilation_Duties.rows : [];
+          myRequests = (R.Duty_Requests && R.Duty_Requests.rows) ? R.Duty_Requests.rows : [];
+          myLetterLog = (R.Letter_Log && R.Letter_Log.rows) ? R.Letter_Log.rows : [];
+          facultyList = (R.Faculty_List && R.Faculty_List.rows) ? R.Faculty_List.rows : [];
+          practicalRosters = (R.Practical_Rosters && R.Practical_Rosters.rows) ? R.Practical_Rosters.rows : [];
+
+          renderExamSelector(preserveExamId ? activeExamId : '');
+          selectActiveExam(document.getElementById('exam-selector').value);
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load duties.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Refresh';
+        }
+      }
+
+      function renderExamSelector(preferredId) {
+        const sel = document.getElementById('exam-selector');
+        if (exams.length === 0) {
+          sel.innerHTML = '<option value="">No examinations published yet</option>';
+          activeExamId = '';
+          return;
+        }
+        const sorted = exams.slice().reverse();
+        sel.innerHTML = sorted.map(function (e) {
+          return '<option value="' + esc(e.Exam_ID) + '">' +
+            esc(e.Exam_Name + ' · ' + e.Session + ' [' + (e.Status || 'Draft') + ']') +
+          '</option>';
+        }).join('');
+
+        if (preferredId && exams.some(function (e) { return e.Exam_ID === preferredId; })) {
+          sel.value = preferredId;
+        } else {
+          const latestLocked = sorted.find(function (e) { return String(e.Status || '').toLowerCase() === 'locked'; });
+          sel.value = latestLocked ? latestLocked.Exam_ID : sorted[0].Exam_ID;
+        }
+      }
+
+      function selectActiveExam(examId) {
+        activeExamId = examId || '';
+        const exam = getActiveExam();
+        const badge = document.getElementById('exam-status-badge');
+        if (!exam) {
+          badge.style.display = 'none';
+        } else {
+          const st = String(exam.Status || 'Draft');
+          badge.style.display = 'inline-flex';
+          badge.textContent = st.toUpperCase();
+          badge.className = 'badge ' + (st === 'Locked' ? 'badge-green' : (st === 'Archived' ? 'badge-gray' : 'badge-amber'));
+        }
+
+        renderSummaryStats();
+        renderMyDutiesTab();
+        renderIncomingTab();
+        renderRequestFormAndOutgoing();
+        renderFullRosterTab();
+      }
+
+      document.getElementById('exam-selector').addEventListener('change', function () {
+        selectActiveExam(this.value);
+      });
+      document.getElementById('refresh-btn').addEventListener('click', function () {
+        loadData(true);
+      });
+
+      /* ---------- Summary Stats ---------- */
+      function renderSummaryStats() {
+        const myDuties = getMyApprovedDuties();
+        const myPracs = getMyApprovedPracticals();
+        const incomingPending = myRequests.filter(function (r) {
+          return String(r.Target_Username || '').trim().toLowerCase() === myUsername &&
+            String(r.Peer_Consent || '').toUpperCase() === 'PENDING';
+        }).length;
+        const outgoingCount = myRequests.filter(function (r) {
+          return String(r.Requester_Username || '').trim().toLowerCase() === myUsername &&
+            (!activeExamId || r.Exam_ID === activeExamId);
+        }).length;
+
+        const pill = document.getElementById('incoming-pill');
+        pill.textContent = incomingPending;
+        pill.style.display = incomingPending > 0 ? 'inline-flex' : 'none';
+
+        document.getElementById('summary-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">My Invigilation Duties</div><div class="mini-stat-val">' + myDuties.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">My Practical Duties</div><div class="mini-stat-val">' + myPracs.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Incoming Requests</div><div class="mini-stat-val" style="color:' + (incomingPending > 0 ? '#dc2626' : '#15803d') + ';">' + incomingPending + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">My Outgoing Requests</div><div class="mini-stat-val">' + outgoingCount + '</div></div>';
+      }
+
+      /* =====================================================
+         TAB 1: MY INVIGILATION & PRACTICAL DUTIES
+         ===================================================== */
+      function renderMyDutiesTab() {
+        const myDuties = getMyApprovedDuties();
+        const tbody = document.getElementById('my-invig-tbody');
+        const dlBtn = document.getElementById('btn-download-my-invig-letter');
+        const hintEl = document.getElementById('invig-memo-hint');
+
+        dlBtn.disabled = myDuties.length === 0;
+
+        if (myDuties.length === 0) {
+          hintEl.textContent = 'Approved duties appear here once the Examination Cell locks the roster.';
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No approved invigilation duties assigned to you in this examination.</td></tr>';
+        } else {
+          const curHash = computeDutyHash(myDuties);
+          const activeMemo = myLetterLog.slice().reverse().find(function (l) {
+            return l.Exam_ID === activeExamId &&
+              l.Category_Code === 'Inv.' &&
+              String(l.Status || '').toLowerCase() === 'issued' &&
+              String(l.Recipient_Username || '').trim().toLowerCase() === myUsername;
+          });
+          if (activeMemo && activeMemo.Duty_Hash === curHash) {
+            hintEl.textContent = 'Active Memo No: ' + activeMemo.Memo_No + ' (Issued ' + activeMemo.Issue_Date + ') · Duties unchanged.';
+          } else if (activeMemo) {
+            hintEl.textContent = 'Your schedule was updated after ' + activeMemo.Memo_No + ' — downloading will issue a fresh revised Memo No.';
+          } else {
+            hintEl.textContent = 'Click "Download My Appointment Letter (PDF)" to generate your official memo-numbered letter.';
+          }
+
+          tbody.innerHTML = myDuties.map(function (d, idx) {
+            return (
+              '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td style="font-weight:700;white-space:nowrap;">' + esc(formatDateDisplay(d.Exam_Date)) + '</td>' +
+                '<td>' + esc(d.Shift) + '</td>' +
+                '<td style="white-space:nowrap;"><span class="chip">' + esc(d.Semester || '—') + '</span></td>' +
+                '<td style="font-weight:800;">' + esc(d.Room_No || '—') + '</td>' +
+                '<td>' +
+                  '<div style="font-weight:600;">' + esc(d.Paper_Name || '—') + '</div>' +
+                  (d.Paper_Code ? '<div class="field-hint" style="margin:0;">' + esc(d.Paper_Code) + '</div>' : '') +
+                '</td>' +
+                '<td><button type="button" class="btn btn-sm" data-quick-exchange="' + esc(d.Record_ID) + '">Exchange / Handover</button></td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        // Render Approved Practical Duties (Internal Examiner)
+        const myPracs = getMyApprovedPracticals();
+        const pTbody = document.getElementById('my-prac-tbody');
+        if (myPracs.length === 0) {
+          pTbody.innerHTML = '<tr><td colspan="5" class="empty-state">No approved internal practical duties assigned to you yet.</td></tr>';
+        } else {
+          pTbody.innerHTML = myPracs.map(function (item, idx) {
+            const r = item.roster;
+            const s = item.slot;
+            const fromD = formatDateDisplay(s.fromDate || r.Exam_From);
+            const toD = (s.toDate || '') ? formatDateDisplay(s.toDate) : '';
+            const dateStr = toD && toD !== fromD ? (fromD + ' to ' + toD) : fromD;
+            return (
+              '<tr>' +
+                '<td style="white-space:nowrap;">' + esc(r.Session || r.Exam_Year || '—') + '</td>' +
+                '<td><strong>' + esc(r.Program || 'FYUGP') + '</strong> · ' + esc(r.Semester || '') + '</td>' +
+                '<td>' + esc(r.Department || '') + '</td>' +
+                '<td style="font-weight:700;white-space:nowrap;">' + esc(dateStr) + '</td>' +
+                '<td><button type="button" class="btn btn-primary btn-sm" data-dl-prac-idx="' + idx + '">Download Internal Letter (PDF)</button></td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+      }
+
+      document.getElementById('my-invig-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-quick-exchange]');
+        if (!btn) return;
+        const dutyId = btn.getAttribute('data-quick-exchange');
+        switchTab('request');
+        document.getElementById('req-my-duty').value = dutyId;
+      });
+
+      // Download My Invigilation Appointment Letter (PDF)
+      document.getElementById('btn-download-my-invig-letter').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        const myDuties = getMyApprovedDuties();
+        if (!exam || myDuties.length === 0) return;
+
+        const btn = this;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Generating Letter...';
+
+        try {
+          const prof = getMyFacultyProfile() || {};
+          const first = myDuties[0];
+          const fullName = first.Faculty_Name || prof.Full_Name || session.user.fullName;
+          const desig = first.Designation || prof.Designation || 'Assistant Professor';
+          const dept = first.Department || prof.Department || session.user.department || '';
+
+          const memoRes = await OfficeSuite.apiCall('issuememos', {
+            examId: exam.Exam_ID,
+            session: exam.Session,
+            category: 'Invigilation Duty',
+            categoryCode: 'Inv.',
+            subject: 'Appointment as Invigilator — ' + exam.Exam_Name,
+            recipients: [{
+              facultyId: first.Faculty_ID || prof.Faculty_ID || '',
+              username: myUsername,
+              name: fullName,
+              designationCollege: desig + ', Dept. of ' + dept + ', PDUAM, Amjonga',
+              dutyHash: computeDutyHash(myDuties),
+              remarks: myDuties.length + ' duty slot(s)'
+            }]
+          });
+
+          const memoInfo = (memoRes.assigned && memoRes.assigned[0])
+            ? memoRes.assigned[0]
+            : { memoNo: 'ACAD/Exam/Inv./' + exam.Session + '/-', issueDate: '' };
+
+          const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const oic = serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO';
+          const ordDate = formatOrdinalDate(parseDDMMYYYYToDate(memoInfo.issueDate));
+
+          let y = 11;
+          const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 16);
+          y += lh ? lh + 4.5 : 5;
+
+          doc.setFont('times', 'bold');
+          doc.setFontSize(11);
+          doc.text('OFFICE OF THE OFFICER-IN-CHARGE / EXAMINATION CELL', pw / 2, y, { align: 'center' });
+          y += 5;
+          doc.setFontSize(12);
+          doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+          y += 4.8;
+          doc.setFontSize(10);
+          doc.text('AMJONGA, GOALPARA-783124, ASSAM', pw / 2, y, { align: 'center' });
+          y += 4.5;
+          doc.setFont('times', 'normal');
+          doc.setFontSize(8.5);
+          doc.text(
+            'Website: ' + (serverCfg.OFFICE_WEBSITE || 'www.pduamamjonga.ac.in') +
+            '  |  Email: ' + (serverCfg.OFFICE_EMAIL || 'modelcollegeamjonga@gmail.com') +
+            '  |  Contact: ' + (serverCfg.OFFICE_PHONE || '9435849434'),
+            pw / 2, y, { align: 'center' }
+          );
+          y += 2.5;
+          doc.setLineWidth(0.5);
+          doc.line(18, y, pw - 18, y);
+          y += 7;
+
+          // Top Memo No.
+          doc.setFont('times', 'bold');
+          doc.setFontSize(10.5);
+          doc.text('Memo No: ' + memoInfo.memoNo, 18, y);
+          doc.text('Dated Amjonga the ' + ordDate, pw - 18, y, { align: 'right' });
+          y += 9;
+
+          doc.setFont('times', 'normal');
+          doc.setFontSize(11);
+          doc.text('To,', 18, y);
+          y += 5.2;
+          doc.setFont('times', 'bold');
+          doc.text(fullName + ', ' + desig, 24, y);
+          y += 5;
+          doc.setFont('times', 'normal');
+          doc.text('Department of ' + dept + ', PDUAM, Amjonga', 24, y);
+          y += 8.5;
+
+          doc.setFont('times', 'bold');
+          const subjLines = doc.splitTextToSize('Sub: Appointment as Invigilator for ' + exam.Exam_Name + ' (Session: ' + exam.Session + ').', pw - 36);
+          doc.text(subjLines, 18, y);
+          y += subjLines.length * 5.2 + 4;
+
+          doc.setFont('times', 'normal');
+          doc.text('Sir/Madam,', 18, y);
+          y += 6;
+
+          const bodyText = 'With reference to the subject cited above, you are hereby appointed as an Invigilator for the smooth conduct of the ' +
+            exam.Exam_Name + ' at ' + (exam.Centre_Name || serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga') +
+            ' as per the schedule detailed below. You are requested to report to the Examination Control Room at least 20 minutes prior to the commencement of each shift.';
+          const bodyLines = doc.splitTextToSize(bodyText, pw - 36);
+          doc.text(bodyLines, 18, y);
+          y += bodyLines.length * 5 + 3.5;
+
+          doc.autoTable({
+            startY: y,
+            head: [['Sl.', 'Date', 'Shift', 'Semester', 'Room', 'Subject / Paper']],
+            body: myDuties.map(function (d, i) {
+              return [
+                String(i + 1),
+                formatDateDisplay(d.Exam_Date),
+                d.Shift || '',
+                d.Semester || '',
+                d.Room_No || '—',
+                (d.Paper_Name || '') + (d.Paper_Code ? ' (' + d.Paper_Code + ')' : '')
+              ];
+            }),
+            theme: 'grid',
+            margin: { left: 18, right: 18 },
+            styles: { font: 'times', fontSize: 9.2, cellPadding: 2.2, textColor: [20, 20, 20], lineColor: [80, 80, 80], lineWidth: 0.2 },
+            headStyles: { fillColor: [238, 242, 248], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+            columnStyles: {
+              0: { cellWidth: 10, halign: 'center' },
+              1: { cellWidth: 23, halign: 'center' },
+              2: { cellWidth: 42 },
+              3: { cellWidth: 24, halign: 'center' },
+              4: { cellWidth: 16, halign: 'center', fontStyle: 'bold' },
+              5: { cellWidth: 'auto' }
+            }
+          });
+
+          y = doc.lastAutoTable.finalY + 7;
+          if (y > 218) { doc.addPage(); y = 20; }
+
+          doc.setFont('times', 'normal');
+          doc.setFontSize(10.5);
+          doc.text('Your kind co-operation in this regard is highly solicited.', 18, y);
+          y += 8;
+
+          doc.text('Yours faithfully,', pw - 22, y, { align: 'right' });
+          y += 18;
+          doc.setFont('times', 'bold');
+          doc.text(oic, pw - 22, y, { align: 'right' });
+          y += 4.8;
+          doc.setFont('times', 'normal');
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+          y += 9;
+
+          // Bottom Memo No. (strictly identical to top)
+          doc.setFont('times', 'bold');
+          doc.setFontSize(10);
+          doc.text('Memo No: ' + memoInfo.memoNo, 18, y);
+          doc.text('Dated Amjonga the ' + ordDate, pw - 18, y, { align: 'right' });
+          y += 6.5;
+
+          doc.text('Copy to:', 18, y);
+          y += 5;
+          doc.setFont('times', 'normal');
+          doc.text('1. The Principal, PDUAM, Amjonga for kind information.', 24, y);
+          y += 4.8;
+          doc.text('2. Office File.', 24, y);
+          y += 14;
+
+          doc.setFont('times', 'bold');
+          doc.text(oic, pw - 22, y, { align: 'right' });
+          doc.setFont('times', 'normal');
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y + 4.5, { align: 'right' });
+
+          doc.save('Invigilation_Appointment_' + fullName.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
+
+          const logRes = await OfficeSuite.apiCall('read', { tab: 'Letter_Log' });
+          myLetterLog = logRes.rows || [];
+          renderMyDutiesTab();
+          showAlert('global-alert', 'success', 'Downloaded appointment letter (' + memoInfo.memoNo + ').');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate appointment letter.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      // Download My Internal Practical Examiner Letter (PDF)
+      document.getElementById('my-prac-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-dl-prac-idx]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-dl-prac-idx'), 10);
+        const item = getMyApprovedPracticals()[idx];
+        if (!item) return;
+
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Generating...';
+        try {
+          const r = item.roster;
+          const s = item.slot;
+          const prof = getMyFacultyProfile() || {};
+          const fullName = s.name || prof.Full_Name || session.user.fullName;
+          const desig = s.designation || prof.Designation || 'Assistant Professor';
+          const sessionVal = r.Session || serverCfg.CURRENT_SESSION || '2026-27';
+          const examYear = r.Exam_Year || sessionVal;
+          const fromStr = formatDateDisplay(s.fromDate || r.Exam_From);
+          const toStr = s.toDate ? formatDateDisplay(s.toDate) : '';
+          const dateText = (toStr && toStr !== fromStr) ? (fromStr + ' to ' + toStr) : fromStr;
+          const dutyHash = 'PRAC-INT-' + r.Record_ID + '-' + fromStr + '-' + toStr;
+
+          const memoRes = await OfficeSuite.apiCall('issuememos', {
+            examId: r.Record_ID,
+            session: sessionVal,
+            category: 'Practical Internal',
+            categoryCode: 'Prac-Int.',
+            subject: 'Internal Examiner — ' + r.Department + ' (' + r.Semester + ')',
+            recipients: [{
+              facultyId: s.facultyId || prof.Faculty_ID || '',
+              username: myUsername,
+              name: fullName,
+              designationCollege: desig + ', Department of ' + r.Department + ', PDUAM, Amjonga',
+              dutyHash: dutyHash,
+              remarks: r.Program + ' ' + r.Semester + ' (' + dateText + ')'
+            }]
+          });
+
+          const memoInfo = (memoRes.assigned && memoRes.assigned[0])
+            ? memoRes.assigned[0]
+            : { memoNo: 'ACAD/Exam/Prac-Int./' + sessionVal + '/-', issueDate: '' };
+
+          const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const ordDate = formatOrdinalDate(parseDDMMYYYYToDate(memoInfo.issueDate));
+          const principalName = serverCfg.PRINCIPAL_NAME || 'Dr. Navajyoti Sarmah';
+          const sigName = serverCfg.SIGNATORY_NAME || 'Dr. Hari Prasad Goutam';
+          const sigTitle = serverCfg.SIGNATORY_TITLE || 'Vice-Principal';
+
+          let y = 11;
+          const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 16);
+          y += lh ? lh + 4.5 : 5;
+
+          doc.setFont('times', 'bold');
+          doc.setFontSize(11);
+          doc.text('OFFICE OF THE PRINCIPAL', pw / 2, y, { align: 'center' });
+          y += 5;
+          doc.setFontSize(12);
+          doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+          y += 4.8;
+          doc.setFontSize(10);
+          doc.text('AMJONGA, GOALPARA-783124', pw / 2, y, { align: 'center' });
+          y += 4.5;
+          doc.setFont('times', 'normal');
+          doc.setFontSize(8.5);
+          doc.text(
+            'Website:' + (serverCfg.OFFICE_WEBSITE || 'www.pduamamjonga.ac.in') +
+            ' ::: Email:' + (serverCfg.OFFICE_EMAIL || 'modelcollegeamjonga@gmail.com') +
+            ' ::: Contact No.: ' + (serverCfg.OFFICE_PHONE || '9435849434'),
+            pw / 2, y, { align: 'center' }
+          );
+          y += 2.5;
+          doc.setLineWidth(0.5);
+          doc.line(20, y, pw - 20, y);
+          y += 9;
+
+          // Top Memo No. & Date
+          doc.setFont('times', 'bold');
+          doc.setFontSize(10.5);
+          doc.text('Memo No: ' + memoInfo.memoNo, 20, y);
+          doc.text('Dated Amjonga the ' + ordDate, pw - 20, y, { align: 'right' });
+          y += 10;
+
+          doc.setFont('times', 'bold');
+          doc.setFontSize(11);
+          doc.text('From:', 20, y);
+          doc.setFont('times', 'normal');
+          doc.text(principalName, 34, y);
+          y += 5.2;
+          doc.text('Principal', 34, y);
+          y += 5.2;
+          doc.text('PDUAM, Amjonga, Goalpara', 34, y);
+          y += 10;
+
+          doc.setFont('times', 'bold');
+          doc.text('To:', 20, y);
+          doc.setFont('times', 'normal');
+          doc.text(fullName + ', ' + desig, 34, y);
+          y += 5.2;
+          doc.text('Department of ' + r.Department + ', PDUAM Amjonga', 34, y);
+          y += 10;
+
+          doc.setFont('times', 'bold');
+          const subj = 'Sub: Appointment as Internal Examiner for the Practical Examination of FYUGP ' + r.Semester + ' (GU) Examination, ' + examYear;
+          const subjLines = doc.splitTextToSize(subj, pw - 40);
+          doc.text(subjLines, 20, y);
+          y += subjLines.length * 5.4 + 6;
+
+          doc.setFont('times', 'normal');
+          doc.text('Dear Sir/Madam,', 20, y);
+          y += 8;
+
+          const para = 'The undersigned is pleased to appoint you, authorized by the Gauhati University, Guwahati, Assam, as an Internal Examiner in the Subject of ' +
+            r.Department + ' in connection with the FYUGP ' + r.Semester + ' (GU) Examination, ' + examYear + '.';
+          const paraLines = doc.splitTextToSize(para, pw - 40);
+          doc.text(paraLines, 20, y);
+          y += paraLines.length * 5.4 + 5;
+
+          doc.text('Your kind co-operation is highly solicited.', 28, y);
+          y += 9;
+
+          doc.setFont('times', 'bold');
+          doc.text('Date of Practical Examination: ' + dateText, 28, y);
+          y += 18;
+
+          doc.setFont('times', 'normal');
+          doc.text('Yours Faithfully,', pw - 22, y, { align: 'right' });
+          y += 20;
+          doc.setFont('times', 'bold');
+          doc.text(sigName, pw - 22, y, { align: 'right' });
+          y += 5;
+          doc.setFont('times', 'normal');
+          doc.text(sigTitle, pw - 22, y, { align: 'right' });
+          y += 5;
+          doc.text('For Principal,', pw - 22, y, { align: 'right' });
+          y += 5;
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+          y += 12;
+
+          // Bottom Memo No. (strictly identical to top)
+          doc.setFont('times', 'bold');
+          doc.setFontSize(10);
+          doc.text('Memo No: ' + memoInfo.memoNo, 20, y);
+          doc.text('Dated Amjonga the ' + ordDate, pw - 20, y, { align: 'right' });
+          y += 8;
+
+          doc.text('Copy to:', 20, y);
+          y += 5.5;
+          doc.setFont('times', 'normal');
+          doc.text('1. The Controller of Examination, Gauhati University, Guwahati-14', 28, y);
+          y += 5.2;
+          doc.text('2. Office File', 28, y);
+          y += 14;
+
+          doc.text('For Principal,', pw - 22, y, { align: 'right' });
+          y += 5;
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+
+          doc.save('Internal_Examiner_' + r.Department + '_' + fullName.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
+          showAlert('global-alert', 'success', 'Downloaded Internal Examiner letter (' + memoInfo.memoNo + ').');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate practical letter.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      /* =====================================================
+         TAB 2: INCOMING PEER CONSENT REQUESTS
+         ===================================================== */
+      function renderIncomingTab() {
+        const list = myRequests.filter(function (r) {
+          return String(r.Target_Username || '').trim().toLowerCase() === myUsername;
+        }).slice().reverse();
+
+        const container = document.getElementById('incoming-list');
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state">No colleagues have sent you an exchange or handover request.</div>';
+          return;
+        }
+
+        const myDuties = getMyApprovedDuties();
+
+        container.innerHTML = list.map(function (r) {
+          const isPending = String(r.Peer_Consent || '').toUpperCase() === 'PENDING';
+          const typeBadge = r.Request_Type === 'EXCHANGE'
+            ? '<span class="badge badge-purple">MUTUAL EXCHANGE</span>'
+            : '<span class="badge badge-blue">HANDOVER</span>';
+          const peerBadgeCls = r.Peer_Consent === 'ACCEPTED' ? 'badge-green' : (r.Peer_Consent === 'REJECTED' ? 'badge-red' : 'badge-amber');
+
+          // Check if accepting requester's duty would clash with an existing duty of mine on that same Date+Shift
+          const clash = myDuties.find(function (d) {
+            return d.Exam_Date === r.Exam_Date && d.Shift === r.Shift && d.Record_ID !== r.Swap_Duty_Record_ID;
+          });
+
+          return (
+            '<div class="req-card' + (isPending ? ' action-needed' : '') + '">' +
+              '<div class="req-meta">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<strong>' + esc(r.Record_ID) + '</strong> ' + typeBadge +
+                  '<span class="badge ' + peerBadgeCls + '">MY CONSENT: ' + esc(r.Peer_Consent) + '</span>' +
+                  '<span class="badge badge-gray">ADMIN: ' + esc(r.Admin_Status) + '</span>' +
+                '</div>' +
+                '<span class="field-hint" style="margin:0;">Received: ' + esc(r.Timestamp || '') + '</span>' +
+              '</div>' +
+              '<div class="req-slots">' +
+                '<div class="slot-box">' +
+                  '<div class="field-hint" style="margin:0 0 2px;">DUTY YOU WILL TAKE (From ' + esc(r.Requester_Name) + '):</div>' +
+                  '<strong>' + esc(formatDateDisplay(r.Exam_Date)) + '</strong> · ' + esc(r.Shift) + '<br>' +
+                  'Room <strong>' + esc(r.Room_No) + '</strong> · ' + esc(r.Paper_Name || '') +
+                '</div>' +
+                (r.Request_Type === 'EXCHANGE'
+                  ? '<div class="slot-box">' +
+                      '<div class="field-hint" style="margin:0 0 2px;">YOUR DUTY BEING SWAPPED TO ' + esc(r.Requester_Name) + ':</div>' +
+                      '<strong>' + esc(formatDateDisplay(r.Swap_Exam_Date)) + '</strong> · ' + esc(r.Swap_Shift) + '<br>' +
+                      'Room <strong>' + esc(r.Swap_Room_No) + '</strong> · ' + esc(r.Swap_Paper_Name || '') +
+                    '</div>'
+                  : '<div class="slot-box"><div class="field-hint" style="margin:0 0 2px;">TYPE:</div><strong>One-Way Handover</strong><br>No duty of yours is swapped out.</div>') +
+              '</div>' +
+              (r.Reason ? '<div style="font-size:0.82rem;color:#334155;"><strong>Requester Reason:</strong> ' + esc(r.Reason) + '</div>' : '') +
+              (isPending && clash
+                ? '<div class="conflict-warn">⚠ Schedule Warning: You already have a duty on ' + esc(formatDateDisplay(clash.Exam_Date)) + ' (' + esc(clash.Shift) + ', Room ' + esc(clash.Room_No) + ').</div>'
+                : '') +
+              (isPending
+                ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">' +
+                    '<input type="text" class="form-control" data-peer-note="' + esc(r.Record_ID) + '" placeholder="Optional note (e.g., Agreed, available on that date)..." style="flex:1 1 200px;padding:6px 10px;font-size:0.82rem;">' +
+                    '<button type="button" class="btn btn-primary btn-sm" data-peer-act="ACCEPTED" data-req-id="' + esc(r.Record_ID) + '">Accept &amp; Forward to Admin</button>' +
+                    '<button type="button" class="btn btn-sm btn-danger" data-peer-act="REJECTED" data-req-id="' + esc(r.Record_ID) + '">Decline</button>' +
+                  '</div>'
+                : '<div class="field-hint" style="margin-top:6px;">Responded on ' + esc(r.Peer_Responded_At || '') + (r.Peer_Note ? ' · Note: "' + esc(r.Peer_Note) + '"' : '') +
+                  (r.Admin_Remarks ? ' · Admin: "' + esc(r.Admin_Remarks) + '"' : '') + '</div>') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('incoming-list').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-peer-act]');
+        if (!btn) return;
+        const reqId = btn.getAttribute('data-req-id');
+        const decision = btn.getAttribute('data-peer-act');
+        const noteEl = document.querySelector('input[data-peer-note="' + reqId + '"]');
+        const peerNote = noteEl ? noteEl.value.trim() : '';
+
+        const msg = decision === 'ACCEPTED'
+          ? 'Confirm your consent to ACCEPT request ' + reqId + '? This will be logged as your verified agreement and sent to the Officer-in-Charge for final approval.'
+          : 'Confirm that you want to DECLINE request ' + reqId + '?';
+        if (!window.confirm(msg)) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        try {
+          await OfficeSuite.apiCall('responddutyrequest', {
+            requestId: reqId,
+            decision: decision,
+            peerNote: peerNote
+          });
+          await loadData(true);
+          showAlert(
+            'global-alert',
+            'success',
+            decision === 'ACCEPTED'
+              ? 'Your acceptance for ' + reqId + ' has been recorded and forwarded to Admin for approval.'
+              : 'You declined request ' + reqId + '.'
+          );
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not record response.');
+          btn.disabled = false;
+        }
+      });
+
+      /* =====================================================
+         TAB 3: INITIATE REQUEST + MY OUTGOING REQUESTS
+         ===================================================== */
+      function renderRequestFormAndOutgoing() {
+        const myDuties = getMyApprovedDuties();
+        const mySel = document.getElementById('req-my-duty');
+        const prevMy = mySel.value;
+        mySel.innerHTML = '<option value="">-- Select your approved duty --</option>' +
+          myDuties.map(function (d) {
+            return '<option value="' + esc(d.Record_ID) + '">' +
+              esc(formatDateDisplay(d.Exam_Date) + ' · ' + d.Shift + ' · Room ' + (d.Room_No || '-') + ' · ' + (d.Paper_Name || '')) +
+            '</option>';
+          }).join('');
+        if (myDuties.some(function (d) { return d.Record_ID === prevMy; })) mySel.value = prevMy;
+
+        const colleagues = facultyList.filter(function (f) {
+          const u = String(f.Email || '').trim().toLowerCase();
+          const active = String(f.Status || 'Active').trim().toLowerCase() !== 'inactive';
+          return u && u !== myUsername && active;
+        }).sort(function (a, b) {
+          return String(a.Full_Name || '').localeCompare(String(b.Full_Name || ''));
+        });
+
+        const colSel = document.getElementById('req-colleague');
+        const prevCol = colSel.value;
+        colSel.innerHTML = '<option value="">-- Choose a colleague --</option>' +
+          colleagues.map(function (f) {
+            const u = String(f.Email || '').trim().toLowerCase();
+            return '<option value="' + esc(u) + '">' + esc(f.Full_Name + ' (' + f.Department + ')') + '</option>';
+          }).join('');
+        if (colleagues.some(function (f) { return String(f.Email || '').trim().toLowerCase() === prevCol; })) {
+          colSel.value = prevCol;
+        }
+
+        syncSwapDutyDropdown();
+
+        // Outgoing Requests list
+        const outgoing = myRequests.filter(function (r) {
+          return String(r.Requester_Username || '').trim().toLowerCase() === myUsername;
+        }).slice().reverse();
+
+        const outWrap = document.getElementById('outgoing-list');
+        if (outgoing.length === 0) {
+          outWrap.innerHTML = '<div class="empty-state">You have not submitted any exchange or handover requests yet.</div>';
+          return;
+        }
+
+        outWrap.innerHTML = outgoing.map(function (r) {
+          const typeBadge = r.Request_Type === 'EXCHANGE'
+            ? '<span class="badge badge-purple">MUTUAL EXCHANGE</span>'
+            : '<span class="badge badge-blue">HANDOVER</span>';
+          const pCls = r.Peer_Consent === 'ACCEPTED' ? 'badge-green' : (r.Peer_Consent === 'REJECTED' ? 'badge-red' : 'badge-amber');
+          const aCls = r.Admin_Status === 'APPROVED' ? 'badge-green' : (r.Admin_Status === 'PENDING' ? 'badge-amber' : (r.Admin_Status === 'REJECTED' || r.Admin_Status === 'CLOSED' ? 'badge-red' : 'badge-gray'));
+
+          return (
+            '<div class="req-card">' +
+              '<div class="req-meta">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<strong>' + esc(r.Record_ID) + '</strong> ' + typeBadge +
+                  '<span>To: <strong>' + esc(r.Target_Name) + '</strong></span>' +
+                '</div>' +
+                '<span class="field-hint" style="margin:0;">Sent: ' + esc(r.Timestamp || '') + '</span>' +
+              '</div>' +
+              '<div style="font-size:0.83rem;">' +
+                '<strong>My Slot:</strong> ' + esc(formatDateDisplay(r.Exam_Date)) + ' · ' + esc(r.Shift) + ' · Room ' + esc(r.Room_No) +
+                (r.Request_Type === 'EXCHANGE'
+                  ? '<br><strong>Swap Slot:</strong> ' + esc(formatDateDisplay(r.Swap_Exam_Date)) + ' · ' + esc(r.Swap_Shift) + ' · Room ' + esc(r.Swap_Room_No)
+                  : '') +
+              '</div>' +
+              '<div class="step-track">' +
+                '<span class="badge ' + pCls + '">Step 1 · Peer: ' + esc(r.Peer_Consent) + '</span>' +
+                '<span class="badge ' + aCls + '">Step 2 · Admin: ' + esc(r.Admin_Status) + '</span>' +
+              '</div>' +
+              (r.Peer_Note ? '<div class="field-hint">Peer Note: "' + esc(r.Peer_Note) + '" (' + esc(r.Peer_Responded_At || '') + ')</div>' : '') +
+              (r.Admin_Remarks ? '<div class="field-hint">Admin Remarks: "' + esc(r.Admin_Remarks) + '" (' + esc(r.Admin_Decided_At || '') + ')</div>' : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function syncSwapDutyDropdown() {
+        const reqType = document.getElementById('req-type').value;
+        const swapWrap = document.getElementById('req-swap-wrap');
+        const swapSel = document.getElementById('req-swap-duty');
+        const swapHint = document.getElementById('req-swap-hint');
+        const colUser = String(document.getElementById('req-colleague').value || '').trim().toLowerCase();
+        const myDutyId = document.getElementById('req-my-duty').value;
+        const myDuties = getMyApprovedDuties();
+        const approvedAll = getApprovedExamDuties();
+
+        swapWrap.style.display = reqType === 'EXCHANGE' ? 'block' : 'none';
+        swapSel.required = reqType === 'EXCHANGE';
+
+        // Check colleague availability on my selected duty date+shift
+        const colHint = document.getElementById('req-colleague-hint');
+        const mySelectedDuty = myDuties.find(function (d) { return d.Record_ID === myDutyId; });
+        if (colUser && mySelectedDuty) {
+          const colBusy = approvedAll.find(function (d) {
+            return String(d.Username || '').trim().toLowerCase() === colUser &&
+              d.Exam_Date === mySelectedDuty.Exam_Date &&
+              d.Shift === mySelectedDuty.Shift;
+          });
+          colHint.textContent = colBusy
+            ? 'Note: Colleague already has a duty on ' + formatDateDisplay(mySelectedDuty.Exam_Date) + ' (' + mySelectedDuty.Shift + ', Room ' + colBusy.Room_No + ').'
+            : 'Colleague is free during your selected shift.';
+        } else {
+          colHint.textContent = '';
+        }
+
+        if (reqType !== 'EXCHANGE') return;
+        if (!colUser) {
+          swapSel.innerHTML = '<option value="">-- Choose colleague first --</option>';
+          swapHint.textContent = '';
+          return;
+        }
+
+        const colDuties = approvedAll.filter(function (d) {
+          return String(d.Username || '').trim().toLowerCase() === colUser;
+        });
+
+        if (colDuties.length === 0) {
+          swapSel.innerHTML = '<option value="">Colleague has no approved duties in this exam</option>';
+          swapHint.textContent = 'Switch Request Type to "One-Way Handover" if this colleague has no duty to swap back.';
+          return;
+        }
+
+        swapHint.textContent = colDuties.length + ' approved duty slot(s) available for swap.';
+        swapSel.innerHTML = '<option value="">-- Select colleague duty to swap --</option>' +
+          colDuties.map(function (d) {
+            const clashWithMe = myDuties.some(function (md) {
+              return md.Record_ID !== myDutyId && md.Exam_Date === d.Exam_Date && md.Shift === d.Shift;
+            });
+            return '<option value="' + esc(d.Record_ID) + '">' +
+              esc(formatDateDisplay(d.Exam_Date) + ' · ' + d.Shift + ' · Room ' + (d.Room_No || '-') + (clashWithMe ? ' [CLASH WITH YOUR DUTY]' : '')) +
+            '</option>';
+          }).join('');
+      }
+
+      document.getElementById('req-type').addEventListener('change', syncSwapDutyDropdown);
+      document.getElementById('req-colleague').addEventListener('change', syncSwapDutyDropdown);
+      document.getElementById('req-my-duty').addEventListener('change', syncSwapDutyDropdown);
+
+      document.getElementById('duty-req-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('req-form-alert', '', '');
+        const dutyRecordId = document.getElementById('req-my-duty').value;
+        const requestType = document.getElementById('req-type').value;
+        const targetUsername = document.getElementById('req-colleague').value;
+        const swapDutyRecordId = requestType === 'EXCHANGE' ? document.getElementById('req-swap-duty').value : '';
+        const reason = document.getElementById('req-reason').value.trim();
+
+        if (!dutyRecordId || !targetUsername) {
+          showAlert('req-form-alert', 'error', 'Please select your duty and a colleague.');
+          return;
+        }
+        if (requestType === 'EXCHANGE' && !swapDutyRecordId) {
+          showAlert('req-form-alert', 'error', 'Please select a colleague duty to swap with, or switch to One-Way Handover.');
+          return;
+        }
+
+        const btn = document.getElementById('req-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending Request...';
+        try {
+          const res = await OfficeSuite.apiCall('createdutyrequest', {
+            dutyRecordId: dutyRecordId,
+            requestType: requestType,
+            targetUsername: targetUsername,
+            swapDutyRecordId: swapDutyRecordId,
+            reason: reason
+          });
+          document.getElementById('req-reason').value = '';
+          await loadData(true);
+          showAlert(
+            'req-form-alert',
+            'success',
+            'Request ' + res.request.Record_ID + ' sent to ' + res.request.Target_Name + '. Once they log in and accept, it will move automatically to the Officer-in-Charge for approval.'
+          );
+        } catch (err) {
+          showAlert('req-form-alert', 'error', err.message || 'Could not submit request.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send Request to Colleague for Consent';
+        }
+      });
+
+      /* =====================================================
+         TAB 4: FULL APPROVED ROSTER (READ-ONLY + PDF)
+         ===================================================== */
+      function renderFullRosterTab() {
+        const rows = getApprovedExamDuties();
+        fillSelect('full-filter-date', 'All Dates', rows.map(function (r) { return r.Exam_Date; }));
+        fillSelect('full-filter-shift', 'All Shifts', rows.map(function (r) { return r.Shift; }));
+        fillSelect('full-filter-room', 'All Rooms', rows.map(function (r) { return r.Room_No; }));
+
+        const q = String(document.getElementById('full-search').value || '').trim().toLowerCase();
+        const fDate = document.getElementById('full-filter-date').value;
+        const fShift = document.getElementById('full-filter-shift').value;
+        const fRoom = document.getElementById('full-filter-room').value;
+
+        const filtered = rows.filter(function (r) {
+          if (fDate && r.Exam_Date !== fDate) return false;
+          if (fShift && r.Shift !== fShift) return false;
+          if (fRoom && r.Room_No !== fRoom) return false;
+          if (q) {
+            const hay = [r.Exam_Date, r.Shift, r.Semester, r.Room_No, r.Faculty_Name, r.Department, r.Paper_Code, r.Paper_Name].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('full-count-hint').textContent = 'Showing ' + filtered.length + ' of ' + rows.length + ' approved duty slot(s). Your duties are highlighted in blue.';
+        const tbody = document.getElementById('full-roster-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No matching approved duties found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (r) {
+          const isMe = String(r.Username || '').trim().toLowerCase() === myUsername;
+          return (
+            '<tr class="' + (isMe ? 'my-row' : '') + '">' +
+              '<td style="font-weight:700;white-space:nowrap;">' + esc(formatDateDisplay(r.Exam_Date)) + '</td>' +
+              '<td>' + esc(r.Shift) + '</td>' +
+              '<td style="white-space:nowrap;"><span class="chip">' + esc(r.Semester || '—') + '</span></td>' +
+              '<td style="font-weight:700;">' + esc(r.Room_No || '—') + '</td>' +
+              '<td style="font-weight:' + (isMe ? '800' : '600') + ';">' + esc(r.Faculty_Name) + (isMe ? ' <span class="badge badge-blue">YOU</span>' : '') + '</td>' +
+              '<td>' + esc(r.Department || '') + '</td>' +
+              '<td>' + esc(r.Paper_Name || r.Paper_Code || '—') + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['full-search', 'full-filter-date', 'full-filter-shift', 'full-filter-room'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'full-search' ? 'input' : 'change', renderFullRosterTab);
+      });
+
+      document.getElementById('btn-download-full-roster-pdf').addEventListener('click', async function () {
+        const exam = getActiveExam();
+        const duties = getApprovedExamDuties();
+        if (!exam || duties.length === 0) {
+          showAlert('global-alert', 'info', 'No approved roster available to download.');
+          return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+
+          let y = 10;
+          const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
+          y += lh ? lh + 4 : 4;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text(String(serverCfg.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA').toUpperCase(), pw / 2, y, { align: 'center' });
+          y += 5;
+          doc.setFontSize(10.5);
+          doc.text('APPROVED INVIGILATION DUTY ROSTER', pw / 2, y, { align: 'center' });
+          y += 4.5;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.2);
+          doc.text(exam.Exam_Name + ' · Session: ' + exam.Session, pw / 2, y, { align: 'center' });
+          y += 5;
+
+          const rowMap = {};
+          const keyOrder = [];
+          duties.forEach(function (d) {
+            const key = (d.Exam_Date || '') + '||' + (d.Semester || 'Combined');
+            if (!rowMap[key]) {
+              rowMap[key] = { date: d.Exam_Date, sem: d.Semester || 'Combined', morning: {}, afternoon: {} };
+              keyOrder.push(key);
+            }
+            const bucket = isMorningShift(d.Shift) ? rowMap[key].morning : rowMap[key].afternoon;
+            const subjKey = (d.Paper_Name || d.Paper_Code || 'Exam') + (d.Paper_Code && d.Paper_Name && d.Paper_Name.indexOf(d.Paper_Code) === -1 ? ' (' + d.Paper_Code + ')' : '');
+            if (!bucket[subjKey]) bucket[subjKey] = [];
+            const entry = d.Faculty_Name + (d.Room_No ? ' [R-' + d.Room_No + ']' : '');
+            if (bucket[subjKey].indexOf(entry) === -1) bucket[subjKey].push(entry);
+          });
+
+          keyOrder.sort(function (a, b) {
+            const pa = a.split('||'), pb = b.split('||');
+            const c = pa[0].localeCompare(pb[0]);
+            return c !== 0 ? c : pa[1].localeCompare(pb[1]);
+          });
+
+          const fmt = function (b) {
+            const ks = Object.keys(b);
+            return ks.length ? ks.map(function (s) { return s + '\nInvigilators: ' + b[s].join(', '); }).join('\n\n') : '—';
+          };
+
+          doc.autoTable({
+            startY: y,
+            head: [['Date', 'Semester', 'Morning Shift (Subject & Invigilators)', 'Afternoon Shift (Subject & Invigilators)']],
+            body: keyOrder.map(function (k) {
+              const it = rowMap[k];
+              return [formatDateDisplay(it.date), it.sem, fmt(it.morning), fmt(it.afternoon)];
+            }),
+            theme: 'grid',
+            margin: { left: 10, right: 10 },
+            styles: { fontSize: 8.2, cellPadding: 2.6, textColor: [20, 20, 20], lineColor: [90, 90, 90], lineWidth: 0.2, valign: 'top' },
+            headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold', halign: 'center' },
+            columnStyles: {
+              0: { cellWidth: 22, halign: 'center', fontStyle: 'bold' },
+              1: { cellWidth: 24, halign: 'center', fontStyle: 'bold' },
+              2: { cellWidth: 72 },
+              3: { cellWidth: 72 }
+            }
+          });
+
+          let fy = doc.lastAutoTable.finalY + 18;
+          if (fy > 272) { doc.addPage(); fy = 26; }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO', pw - 16, fy, { align: 'right' });
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.5, { align: 'right' });
+
+          doc.save('Approved_Duty_Roster_' + exam.Exam_ID + '.pdf');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate roster PDF.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      loadData(false);
+    })();
+  </script>
+</body>
+</html>
