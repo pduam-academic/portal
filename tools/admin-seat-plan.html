@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seat Plan &amp; 4×4 Seat Labels — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 180px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .sub-block {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .sub-block-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+    }
+
+    .pill-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .room-config-card {
+      background: #fff;
+      border: 1px solid #d5e0ee;
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+
+    .room-config-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.75fr 0.85fr 0.8fr 0.95fr 0.95fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .room-config-grid label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .room-cap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .room-pills-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .room-pill-btn {
+      border: 1px solid var(--border);
+      background: #f8fafd;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .room-pill-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .hall-diagram {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .hall-board {
+      background: #1e293b;
+      color: #fff;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .hall-body {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      min-width: 600px;
+    }
+
+    .door-strip {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      color: #92400e;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 7px;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+
+    .seat-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      table-layout: fixed;
+    }
+
+    .seat-table th {
+      background: #eef4fc;
+      color: var(--brand-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd9ec;
+      text-align: center;
+    }
+
+    .seat-cell {
+      border: 1px solid #d7e2f0;
+      border-radius: 7px;
+      background: #fafcff;
+      padding: 6px 7px;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+    }
+
+    .seat-cell:hover {
+      border-color: var(--brand);
+      background: #eff6ff;
+    }
+
+    .seat-cell.swap-selected {
+      border: 2px solid #dc2626;
+      background: #fef2f2;
+    }
+
+    .seat-cell.empty-seat {
+      background: #f8fafc;
+      color: #94a3b8;
+      border-style: dashed;
+    }
+
+    .seat-cell.search-hit {
+      border: 2px solid #16a34a;
+      background: #dcfce7;
+    }
+
+    .seat-roll {
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .seat-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .seat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .seat-sub {
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 4px 3px;
+      background: #fff;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .export-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .export-card h4 { margin: 0 0 4px; font-size: 0.96rem; }
+    .export-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .overflow-warn {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .overflow-warn.show { display: block; }
+
+    .swap-hint-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.81rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .room-config-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .form-grid-4, .form-grid-3, .form-grid-2, .export-grid { grid-template-columns: 1fr; }
+      .room-config-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="../portal.html">&larr; Back to Office Suite</a>
+      <span>Column-Wise Seating Arrangement · Door Side Layout · 4×4 Desk Seat Labels</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Seat Plan Workspace">
+      <button type="button" class="tab-btn active" data-tab="builder">1. Configure &amp; Build Plan</button>
+      <button type="button" class="tab-btn" data-tab="preview">2. Room Grid &amp; PDFs</button>
+      <button type="button" class="tab-btn" data-tab="saved">3. Saved Seat Plans</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: CONFIGURE STUDENTS & ROOM LAYOUTS
+         ===================================================== -->
+    <section id="pane-builder" class="tab-pane active">
+      <div class="stats-strip" id="builder-stats"></div>
+
+      <div id="overflow-warn" class="overflow-warn"></div>
+
+      <!-- Block 1: Plan Metadata & Student Source -->
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>1. Plan Header &amp; Candidate Pool</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Pull unique roll numbers from <code>Student_Attendance</code> and/or append extra manual/arrear roll numbers.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="refresh-data-btn">Refresh Data</button>
+            <button type="button" class="btn btn-sm" id="new-plan-btn">New Blank Plan</button>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="sp-session">Academic Session *</label>
+              <select id="sp-session" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="sp-exam-label">Exam Heading (for PDFs) *</label>
+              <input id="sp-exam-label" type="text" class="form-control" placeholder="e.g., FYUGP Odd Semester Examination, 2026-27">
+            </div>
+            <div class="form-group">
+              <label for="sp-sem-label">Display Semester Label *</label>
+              <input id="sp-sem-label" type="text" class="form-control" placeholder="e.g., 3rd Semester (Regular &amp; Arrear)">
+            </div>
+            <div class="form-group">
+              <label for="sp-cand-filter">Candidate Type Filter</label>
+              <select id="sp-cand-filter" class="form-control">
+                <option value="ALL">All Candidates (Regular + Arrear/Lateral)</option>
+                <option value="REGULAR">Regular Only</option>
+                <option value="ARREAR_LATERAL">Arrear / Lateral Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Include Semesters from Attendance</label>
+              <div id="sp-sem-checks" class="pill-checks"><span class="field-hint" style="margin:0;">Loading semesters...</span></div>
+            </div>
+            <div class="form-group">
+              <label>Include Programs / Streams</label>
+              <div id="sp-prog-checks" class="pill-checks"><span class="field-hint" style="margin:0;">Loading programs...</span></div>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sp-dept-filter">Department Filter (Optional)</label>
+              <select id="sp-dept-filter" class="form-control">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sp-paper-filter">Specific Paper Code (Optional)</label>
+              <select id="sp-paper-filter" class="form-control">
+                <option value="">All Papers (Unique Students)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sp-fill-order">Seating Fill Order</label>
+              <select id="sp-fill-order" class="form-control">
+                <option value="COL_DOWN">Column-Wise (Top to Bottom, Col 1 &rarr; Col N)</option>
+                <option value="COL_SNAKE">Column-Wise Serpentine (Down / Up)</option>
+                <option value="ROW_LR">Row-Wise (Left to Right)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+            <label class="check-inline">
+              <input type="checkbox" id="sp-sort-regular-first" checked>
+              <span>Seat Regular candidates first, then Arrear / Lateral</span>
+            </label>
+            <label class="check-inline">
+              <input type="checkbox" id="sp-interleave-streams">
+              <span>Alternate Arts &amp; Science / Semesters across seats (when mixed)</span>
+            </label>
+          </div>
+        </div>
+
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--brand-dark);">
+            + Paste Additional / Manual Roll Numbers (Optional — e.g., Late Arrears or Standalone List)
+          </summary>
+          <div style="margin-top:10px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;">
+              <label class="check-inline">
+                <input type="checkbox" id="sp-manual-only">
+                <span>Use ONLY pasted roll numbers (ignore Attendance pool)</span>
+              </label>
+            </div>
+            <textarea id="sp-manual-rolls" rows="4" class="form-control" placeholder="Paste one Roll No. per line (or comma-separated), e.g.:&#10;UA-241-183-0014&#10;US-241-183-0008, Arrear"></textarea>
+            <div class="field-hint">Format: <code>Roll_No</code> or <code>Roll_No, Label/Dept</code>. Duplicates already in Attendance are skipped automatically.</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Block 2: Examination Halls / Rooms Configuration -->
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>2. Examination Rooms &amp; Bench Geometry</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Configure columns, rows per column, seats per bench, and which side the classroom door is on.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="add-room-btn">+ Add Room</button>
+            <button type="button" class="btn btn-primary btn-sm" id="generate-plan-btn">Generate Seat Plan &rarr;</button>
+            <button type="button" class="btn btn-sm" id="save-plan-btn" style="border-color:#15803d;color:#166534;">Save Plan to Sheet</button>
+          </div>
+        </div>
+
+        <div id="rooms-config-list"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: VISUAL ROOM GRID & LOCAL PDF EXPORTS
+         ===================================================== -->
+    <section id="pane-preview" class="tab-pane">
+      <div class="stats-strip" id="preview-stats"></div>
+
+      <div class="panel-card">
+        <div class="section-title-row">
+          <h3>Room Seating Diagram</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="seat-find-input" type="search" class="form-control" placeholder="Find Roll No. / Name..." style="width:210px;padding:6px 10px;font-size:0.83rem;">
+            <span id="seat-find-result" class="field-hint" style="margin:0;"></span>
+            <button type="button" class="btn btn-sm" id="preview-save-btn">Save Plan to Sheet</button>
+          </div>
+        </div>
+
+        <div class="swap-hint-bar">
+          <span id="swap-status-text"><strong>Tip:</strong> Click any two seats in a room to manually swap students.</span>
+          <button type="button" class="btn btn-sm" id="cancel-swap-btn" style="display:none;">Cancel Selection</button>
+        </div>
+
+        <div id="room-pills-bar" class="room-pills-bar"></div>
+        <div id="room-diagram-wrap">
+          <div class="empty-state">Click "Generate Seat Plan" in Tab 1 (or load a Saved Plan) to preview room grids and export PDFs.</div>
+        </div>
+      </div>
+
+      <!-- 4 In-Browser Export Cards -->
+      <div class="export-grid">
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:6px;">GU Header · Door Side Marker</span>
+            <h4>1. Room-Wise Seat Plan Display PDF</h4>
+            <p>Large-font column-wise seating chart (1 room per page) with <strong>BOARD / INVIGILATOR DESK</strong>, <strong>DOOR SIDE</strong> marker, roll ranges, and total seated.</p>
+            <div class="form-grid-2" style="margin-top:10px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="exp-plan-scope">Room Scope</label>
+                <select id="exp-plan-scope" class="form-control">
+                  <option value="ALL">All Rooms (Combined PDF)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="exp-plan-orient">Page Orientation</label>
+                <select id="exp-plan-orient" class="form-control">
+                  <option value="landscape">A4 Landscape (Large Font — Recommended)</option>
+                  <option value="portrait">A4 Portrait</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label class="check-inline">
+                <input type="checkbox" id="exp-plan-show-sub">
+                <span>Show Dept / Stream sub-label under each Roll No.</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-seatplan-pdf">Download Room Seat Plan PDF</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <span class="badge badge-green" style="margin-bottom:6px;">16 Cards / Page · Scissor Cut Grid</span>
+            <h4>2. 4×4 Desk Seat Labels PDF</h4>
+            <p>Prints crisp 4×4 cut-out desk labels with huge bold Roll Numbers, Room No., and Bench coordinates (<code>C1-R1</code>) for sticking onto exam benches.</p>
+            <div class="form-grid-2" style="margin-top:10px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="exp-lbl-scope">Room Scope</label>
+                <select id="exp-lbl-scope" class="form-control">
+                  <option value="ALL">All Rooms</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="exp-lbl-orient">4×4 Sheet Orientation</label>
+                <select id="exp-lbl-orient" class="form-control">
+                  <option value="landscape">A4 Landscape (70×48 mm cards)</option>
+                  <option value="portrait">A4 Portrait (48×70 mm cards)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;">
+              <label class="check-inline">
+                <input type="checkbox" id="exp-lbl-pagebreak" checked>
+                <span>Start each room on a fresh page</span>
+              </label>
+              <label class="check-inline">
+                <input type="checkbox" id="exp-lbl-show-name">
+                <span>Include student name</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-labels-pdf">Download 4×4 Seat Labels PDF</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:6px;">GU Header · A4 Portrait</span>
+            <h4>3. Entrance Notice Board Summary PDF</h4>
+            <p>One-page master notice listing every Room No., exact Roll Number ranges (grouped cleanly by Regular/Lateral/Arrear prefix), and room-wise totals.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-notice-pdf">Download Master Notice PDF</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <span class="badge badge-gray" style="margin-bottom:6px;">Spreadsheet / Control Room</span>
+            <h4>4. Room-Wise Student Allocation CSV</h4>
+            <p>Exports every seated student's Room No., Column, Bench Row, Roll No., Name, Department, and Candidate Type for control-room records.</p>
+          </div>
+          <button type="button" class="btn" id="btn-export-csv">Download Allocation CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: SAVED SEAT PLANS
+         ===================================================== -->
+    <section id="pane-saved" class="tab-pane">
+      <div class="panel-card">
+        <div class="section-title-row">
+          <div>
+            <h3>Saved Seat Plans (<code>Seat_Plans</code>)</h3>
+            <div class="field-hint" style="margin:2px 0 0;">Reload any saved plan to view room grids, swap seats, or re-print display boards and 4×4 labels.</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="saved-refresh-btn">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Plan ID &amp; Session</th>
+                <th>Exam &amp; Semester Label</th>
+                <th>Rooms Configured</th>
+                <th>Total Seated</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-tbody">
+              <tr><td colspan="6" class="empty-state">No saved seat plans yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { adminOnly: true });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+
+      let attendanceRows = [];
+      let savedPlans = [];
+      let currentPlanId = null;
+
+      // Room configurations in Builder
+      let roomConfigs = [
+        { roomNo: '9A', cols: 4, rows: 10, colRowsCustom: '', seatsPerBench: 1, doorSide: 'Left', startFromDoor: true },
+        { roomNo: '10', cols: 4, rows: 10, colRowsCustom: '', seatsPerBench: 1, doorSide: 'Left', startFromDoor: true }
+      ];
+
+      // Generated allocated plan: array of { roomNo, cols, maxRows, colRowCounts, seatsPerBench, doorSide, startFromDoor, grid: grid[r][c] = [student|null, ...], students: [] }
+      let generatedRooms = [];
+      let overflowStudents = [];
+      let activePreviewRoomIdx = 0;
+      let pendingSwap = null; // { roomIdx, r, c, s }
+      const logoCache = {};
+
+      document.title = 'Seat Plan & 4×4 Seat Labels — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Examination Seating Suite';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function normalizeSemNumber(semStr) {
+        const s = String(semStr || '').trim().toLowerCase();
+        if (!s) return '';
+        const dm = s.match(/\b([1-8])(?:st|nd|rd|th)?\b/);
+        if (dm) return dm[1];
+        const sm = s.match(/(?:sem|semester)[_\-\s]*([1-8])/);
+        if (sm) return sm[1];
+        if (/\b(first|i)\b/.test(s)) return '1';
+        if (/\b(second|ii)\b/.test(s)) return '2';
+        if (/\b(third|iii)\b/.test(s)) return '3';
+        if (/\b(fourth|iv)\b/.test(s)) return '4';
+        if (/\b(fifth|v)\b/.test(s)) return '5';
+        if (/\b(sixth|vi)\b/.test(s)) return '6';
+        if (/\b(seventh|vii)\b/.test(s)) return '7';
+        if (/\b(eighth|viii)\b/.test(s)) return '8';
+        return s;
+      }
+
+      function semDisplayLabel(semStr) {
+        const n = normalizeSemNumber(semStr);
+        const map = { '1': '1st Semester', '2': '2nd Semester', '3': '3rd Semester', '4': '4th Semester', '5': '5th Semester', '6': '6th Semester', '7': '7th Semester', '8': '8th Semester' };
+        return map[n] || String(semStr || '').trim();
+      }
+
+      function isArrearOrLateral(candType, rollNo) {
+        const ct = String(candType || '').toLowerCase();
+        if (/arrear|lateral|backlog|repeat|ex/.test(ct)) return true;
+        return false;
+      }
+
+      function naturalRollCompare(a, b) {
+        return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+      }
+
+      function splitRollPrefix(roll) {
+        const s = String(roll || '').trim();
+        const m = s.match(/^(.*[-/])(\d+)$/);
+        if (m) return { prefix: m[1], tail: m[2] };
+        const m2 = s.match(/^([A-Za-z]+)(\d+)$/);
+        if (m2) return { prefix: m2[1], tail: m2[2] };
+        return { prefix: '', tail: s };
+      }
+
+      function summarizeRollRanges(students) {
+        const rolls = students.map(function (st) { return st.rollNo; }).filter(Boolean).sort(naturalRollCompare);
+        if (rolls.length === 0) return [];
+        const byPrefix = {};
+        const order = [];
+        rolls.forEach(function (r) {
+          const p = splitRollPrefix(r).prefix;
+          if (!byPrefix[p]) { byPrefix[p] = []; order.push(p); }
+          byPrefix[p].push(r);
+        });
+        return order.map(function (pref) {
+          const arr = byPrefix[pref];
+          if (arr.length === 1) return arr[0] + ' (1)';
+          const first = arr[0];
+          const lastTail = splitRollPrefix(arr[arr.length - 1]).tail;
+          return first + ' to ' + (pref ? lastTail : arr[arr.length - 1]) + ' (' + arr.length + ')';
+        });
+      }
+
+      function getColRowCounts(room) {
+        const cols = Math.max(1, Math.min(10, parseInt(room.cols, 10) || 3));
+        const defRows = Math.max(1, Math.min(30, parseInt(room.rows, 10) || 10));
+        const customStr = String(room.colRowsCustom || '').trim();
+        const counts = [];
+        if (customStr) {
+          const parts = customStr.split(/[,\s]+/).map(function (x) { return parseInt(x, 10); }).filter(function (n) { return !isNaN(n) && n > 0; });
+          for (let c = 0; c < cols; c++) {
+            counts.push(parts[c] ? Math.min(30, parts[c]) : defRows);
+          }
+        } else {
+          for (let c = 0; c < cols; c++) counts.push(defRows);
+        }
+        return counts;
+      }
+
+      function getRoomCapacity(room) {
+        const spb = Math.max(1, Math.min(2, parseInt(room.seatsPerBench, 10) || 1));
+        return getColRowCounts(room).reduce(function (sum, r) { return sum + r * spb; }, 0);
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              canvas.getContext('2d').drawImage(img, 0, 0);
+              logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () { logoCache[src] = null; resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      /* ---------- Chrome & Tabs ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Seat Plan & 4×4 Labels',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge badge-amber">ADMIN</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-blue">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<a href="admin-exam-roster.html" class="btn btn-sm">Exam Roster</a>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        showAlert('global-alert', '', '');
+        if (tabName === 'preview') renderPreviewTab();
+        if (tabName === 'saved') renderSavedTab();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+      });
+
+      /* ---------- Load Data ---------- */
+      async function loadAllData() {
+        showAlert('global-alert', '', '');
+        const btn = document.getElementById('refresh-data-btn');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const res = await OfficeSuite.apiCall('batchread', {
+            tabs: ['Student_Attendance', 'Seat_Plans']
+          });
+          const R = (res && res.results) ? res.results : {};
+          attendanceRows = (R.Student_Attendance && R.Student_Attendance.ok && R.Student_Attendance.rows) ? R.Student_Attendance.rows : [];
+          savedPlans = (R.Seat_Plans && R.Seat_Plans.ok && R.Seat_Plans.rows) ? R.Seat_Plans.rows : [];
+
+          populateSourceFilters(true);
+          renderRoomConfigs();
+          updateBuilderStats();
+          renderSavedTab();
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load attendance or seat plans.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Refresh Data';
+        }
+      }
+
+      document.getElementById('refresh-data-btn').addEventListener('click', loadAllData);
+      document.getElementById('saved-refresh-btn').addEventListener('click', loadAllData);
+
+      function populateSourceFilters(preserve) {
+        const sessSel = document.getElementById('sp-session');
+        const prevSess = preserve ? sessSel.value : '';
+        const sessSet = new Set();
+        attendanceRows.forEach(function (r) { if (r.Session) sessSet.add(String(r.Session).trim()); });
+        if (serverCfg.CURRENT_SESSION) sessSet.add(String(serverCfg.CURRENT_SESSION).trim());
+        const sessions = Array.from(sessSet).filter(Boolean).sort().reverse();
+        sessSel.innerHTML = sessions.length
+          ? sessions.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('')
+          : '<option value="2026-27">2026-27</option>';
+
+        if (prevSess && sessions.indexOf(prevSess) !== -1) sessSel.value = prevSess;
+        else if (serverCfg.CURRENT_SESSION && sessions.indexOf(serverCfg.CURRENT_SESSION) !== -1) sessSel.value = serverCfg.CURRENT_SESSION;
+
+        if (!document.getElementById('sp-exam-label').value) {
+          document.getElementById('sp-exam-label').value = serverCfg.EXAM_TITLE || ('FYUGP Examination, ' + sessSel.value);
+        }
+
+        rebuildSessionDependentChecks();
+      }
+
+      function rebuildSessionDependentChecks() {
+        const sessVal = document.getElementById('sp-session').value;
+        const rowsInSess = attendanceRows.filter(function (r) { return !sessVal || String(r.Session || '').trim() === sessVal; });
+
+        // Semesters
+        const semSet = new Set();
+        rowsInSess.forEach(function (r) { const l = semDisplayLabel(r.Semester); if (l) semSet.add(l); });
+        const sems = Array.from(semSet).sort();
+        const prevCheckedSems = getCheckedValues('#sp-sem-checks');
+        const semWrap = document.getElementById('sp-sem-checks');
+        if (sems.length === 0) {
+          semWrap.innerHTML = '<span class="field-hint" style="margin:0;">No attendance rows in this session (you can still paste manual roll numbers below).</span>';
+        } else {
+          semWrap.innerHTML = sems.map(function (s, idx) {
+            const chk = prevCheckedSems.length ? (prevCheckedSems.indexOf(s) !== -1) : (idx === 0);
+            return '<label class="check-inline"><input type="checkbox" value="' + esc(s) + '"' + (chk ? ' checked' : '') + '><span>' + esc(s) + '</span></label>';
+          }).join('');
+        }
+
+        // Programs
+        const progSet = new Set();
+        rowsInSess.forEach(function (r) { if (r.Program) progSet.add(String(r.Program).trim()); });
+        const progs = Array.from(progSet).sort();
+        const prevCheckedProgs = getCheckedValues('#sp-prog-checks');
+        const progWrap = document.getElementById('sp-prog-checks');
+        if (progs.length === 0) {
+          progWrap.innerHTML = '<span class="field-hint" style="margin:0;">All Programs</span>';
+        } else {
+          progWrap.innerHTML = progs.map(function (p) {
+            const chk = prevCheckedProgs.length ? (prevCheckedProgs.indexOf(p) !== -1) : true;
+            return '<label class="check-inline"><input type="checkbox" value="' + esc(p) + '"' + (chk ? ' checked' : '') + '><span>' + esc(p) + '</span></label>';
+          }).join('');
+        }
+
+        // Departments & Paper Codes
+        const deptSet = new Set();
+        const paperMap = {};
+        rowsInSess.forEach(function (r) {
+          if (r.Department) deptSet.add(String(r.Department).trim());
+          const pc = String(r.Paper_Code || '').trim().toUpperCase();
+          if (pc && !paperMap[pc]) paperMap[pc] = String(r.Paper_Name || '').trim();
+        });
+
+        const deptSel = document.getElementById('sp-dept-filter');
+        const prevDept = deptSel.value;
+        deptSel.innerHTML = '<option value="">All Departments</option>' +
+          Array.from(deptSet).sort().map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+        if (deptSet.has(prevDept)) deptSel.value = prevDept;
+
+        const paperSel = document.getElementById('sp-paper-filter');
+        const prevPaper = paperSel.value;
+        paperSel.innerHTML = '<option value="">All Papers (Unique Students)</option>' +
+          Object.keys(paperMap).sort().map(function (pc) {
+            return '<option value="' + esc(pc) + '">' + esc(pc + (paperMap[pc] ? ' — ' + paperMap[pc] : '')) + '</option>';
+          }).join('');
+        if (paperMap[prevPaper] !== undefined) paperSel.value = prevPaper;
+
+        syncDefaultSemLabel();
+        updateBuilderStats();
+      }
+
+      function getCheckedValues(containerSelector) {
+        const out = [];
+        document.querySelectorAll(containerSelector + ' input[type="checkbox"]:checked').forEach(function (el) {
+          out.push(el.value);
+        });
+        return out;
+      }
+
+      function syncDefaultSemLabel() {
+        const sems = getCheckedValues('#sp-sem-checks');
+        const cf = document.getElementById('sp-cand-filter').value;
+        const cfTxt = cf === 'REGULAR' ? 'Regular' : (cf === 'ARREAR_LATERAL' ? 'Arrear / Lateral' : 'Regular & Arrear');
+        const semEl = document.getElementById('sp-sem-label');
+        if (sems.length > 0 && !currentPlanId) {
+          semEl.value = sems.join(' & ') + ' (' + cfTxt + ')';
+        }
+      }
+
+      /* ---------- Candidate Pool Builder ---------- */
+      function buildCandidateList() {
+        const manualOnly = document.getElementById('sp-manual-only').checked;
+        const sessVal = document.getElementById('sp-session').value;
+        const selSems = getCheckedValues('#sp-sem-checks').map(normalizeSemNumber);
+        const selProgs = getCheckedValues('#sp-prog-checks');
+        const deptFilter = document.getElementById('sp-dept-filter').value;
+        const paperFilter = document.getElementById('sp-paper-filter').value;
+        const candFilter = document.getElementById('sp-cand-filter').value;
+
+        const byRoll = {};
+
+        if (!manualOnly) {
+          attendanceRows.forEach(function (r) {
+            if (sessVal && String(r.Session || '').trim() !== sessVal) return;
+            if (selSems.length > 0 && selSems.indexOf(normalizeSemNumber(r.Semester)) === -1) return;
+            if (selProgs.length > 0 && selProgs.indexOf(String(r.Program || '').trim()) === -1) return;
+            if (deptFilter && String(r.Department || '').trim() !== deptFilter) return;
+            if (paperFilter && String(r.Paper_Code || '').trim().toUpperCase() !== paperFilter) return;
+
+            const roll = String(r.Roll_No || '').trim();
+            if (!roll) return;
+            const isArr = isArrearOrLateral(r.Candidate_Type, roll);
+            if (candFilter === 'REGULAR' && isArr) return;
+            if (candFilter === 'ARREAR_LATERAL' && !isArr) return;
+
+            if (!byRoll[roll]) {
+              byRoll[roll] = {
+                rollNo: roll,
+                name: String(r.Student_Name || '').trim(),
+                department: String(r.Department || '').trim(),
+                program: String(r.Program || '').trim(),
+                semester: semDisplayLabel(r.Semester),
+                candidateType: String(r.Candidate_Type || (isArr ? 'Arrear' : 'Regular')).trim(),
+                isArrear: isArr
+              };
+            }
+          });
+        }
+
+        // Parse optional manual rolls
+        const manualText = String(document.getElementById('sp-manual-rolls').value || '');
+        manualText.split(/\r?\n/).forEach(function (line) {
+          const t = line.trim();
+          if (!t) return;
+          // Support comma-separated roll numbers OR "Roll_No, Label"
+          const parts = t.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+          if (parts.length === 2 && !/\d{3,}/.test(parts[1])) {
+            const roll = parts[0];
+            if (!byRoll[roll]) {
+              byRoll[roll] = {
+                rollNo: roll,
+                name: '',
+                department: parts[1],
+                program: '',
+                semester: document.getElementById('sp-sem-label').value || '',
+                candidateType: /arrear|lateral/i.test(parts[1]) ? parts[1] : 'Manual',
+                isArrear: /arrear|lateral/i.test(parts[1])
+              };
+            }
+          } else {
+            parts.forEach(function (roll) {
+              if (!roll || byRoll[roll]) return;
+              byRoll[roll] = {
+                rollNo: roll,
+                name: '',
+                department: '',
+                program: '',
+                semester: document.getElementById('sp-sem-label').value || '',
+                candidateType: 'Manual',
+                isArrear: false
+              };
+            });
+          }
+        });
+
+        let list = Object.keys(byRoll).map(function (k) { return byRoll[k]; });
+        const regularFirst = document.getElementById('sp-sort-regular-first').checked;
+        const interleave = document.getElementById('sp-interleave-streams').checked;
+
+        list.sort(function (a, b) {
+          if (regularFirst && a.isArrear !== b.isArrear) return a.isArrear ? 1 : -1;
+          return naturalRollCompare(a.rollNo, b.rollNo);
+        });
+
+        if (interleave && list.length > 2) {
+          // Group by (Program or Roll prefix) and interleave round-robin
+          const buckets = {};
+          const keys = [];
+          list.forEach(function (st) {
+            const gk = (st.program || splitRollPrefix(st.rollNo).prefix.slice(0, 2) || 'G') + '|' + (st.semester || '');
+            if (!buckets[gk]) { buckets[gk] = []; keys.push(gk); }
+            buckets[gk].push(st);
+          });
+          if (keys.length >= 2) {
+            const mixed = [];
+            let remaining = list.length;
+            while (remaining > 0) {
+              for (let i = 0; i < keys.length; i++) {
+                const b = buckets[keys[i]];
+                if (b.length > 0) {
+                  mixed.push(b.shift());
+                  remaining--;
+                }
+              }
+            }
+            list = mixed;
+          }
+        }
+
+        return list;
+      }
+
+      /* ---------- Room Builder UI ---------- */
+      function renderRoomConfigs() {
+        const wrap = document.getElementById('rooms-config-list');
+        if (roomConfigs.length === 0) {
+          wrap.innerHTML = '<div class="empty-state">No rooms configured. Click "+ Add Room" to add exam halls.</div>';
+          updateBuilderStats();
+          return;
+        }
+
+        wrap.innerHTML = roomConfigs.map(function (rm, idx) {
+          const cap = getRoomCapacity(rm);
+          const colCounts = getColRowCounts(rm);
+          return (
+            '<div class="room-config-card" data-ridx="' + idx + '">' +
+              '<div class="room-config-grid">' +
+                '<div>' +
+                  '<label>Room No. / Name *</label>' +
+                  '<input type="text" class="form-control rc-inp" data-rf="roomNo" value="' + esc(rm.roomNo) + '" placeholder="e.g., 9A, 10, NB-5">' +
+                '</div>' +
+                '<div>' +
+                  '<label>Columns</label>' +
+                  '<input type="number" min="1" max="10" class="form-control rc-inp" data-rf="cols" value="' + esc(rm.cols) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label>Rows / Col</label>' +
+                  '<input type="number" min="1" max="30" class="form-control rc-inp" data-rf="rows" value="' + esc(rm.rows) + '">' +
+                '</div>' +
+                '<div>' +
+                  '<label>Seats / Bench</label>' +
+                  '<select class="form-control rc-inp" data-rf="seatsPerBench">' +
+                    '<option value="1"' + (String(rm.seatsPerBench) === '1' ? ' selected' : '') + '>1 / Bench</option>' +
+                    '<option value="2"' + (String(rm.seatsPerBench) === '2' ? ' selected' : '') + '>2 / Bench</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label>Door Side</label>' +
+                  '<select class="form-control rc-inp" data-rf="doorSide">' +
+                    '<option value="Left"' + (rm.doorSide === 'Left' ? ' selected' : '') + '>Left Side</option>' +
+                    '<option value="Right"' + (rm.doorSide === 'Right' ? ' selected' : '') + '>Right Side</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label>Custom Col Rows</label>' +
+                  '<input type="text" class="form-control rc-inp" data-rf="colRowsCustom" value="' + esc(rm.colRowsCustom || '') + '" placeholder="Optional e.g. 9,10,10,8">' +
+                '</div>' +
+                '<div style="display:flex;gap:4px;">' +
+                  '<button type="button" class="btn btn-sm rc-up" title="Move up"' + (idx === 0 ? ' disabled' : '') + '>&uarr;</button>' +
+                  '<button type="button" class="btn btn-sm rc-down" title="Move down"' + (idx === roomConfigs.length - 1 ? ' disabled' : '') + '>&darr;</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger rc-del" title="Remove room">&times;</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="room-cap-bar">' +
+                '<span>Column Heights: <strong>[' + colCounts.join(', ') + ']</strong> · Door on <strong>' + esc(rm.doorSide) + '</strong></span>' +
+                '<label class="check-inline" style="font-size:0.76rem;">' +
+                  '<input type="checkbox" class="rc-chk" data-rf="startFromDoor"' + (rm.startFromDoor !== false ? ' checked' : '') + '>' +
+                  '<span>Start Column 1 from Door Side</span>' +
+                '</label>' +
+                '<span class="badge badge-blue">Capacity: ' + cap + ' seats</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        updateBuilderStats();
+      }
+
+      document.getElementById('rooms-config-list').addEventListener('change', function (e) {
+        const card = e.target.closest('.room-config-card');
+        if (!card) return;
+        const idx = parseInt(card.getAttribute('data-ridx'), 10);
+        const field = e.target.getAttribute('data-rf');
+        if (!roomConfigs[idx] || !field) return;
+        if (e.target.type === 'checkbox') {
+          roomConfigs[idx][field] = e.target.checked;
+        } else {
+          roomConfigs[idx][field] = e.target.value;
+        }
+        renderRoomConfigs();
+      });
+
+      document.getElementById('rooms-config-list').addEventListener('click', function (e) {
+        const card = e.target.closest('.room-config-card');
+        if (!card) return;
+        const idx = parseInt(card.getAttribute('data-ridx'), 10);
+        if (e.target.closest('.rc-del')) {
+          if (roomConfigs.length <= 1) return;
+          roomConfigs.splice(idx, 1);
+          renderRoomConfigs();
+        } else if (e.target.closest('.rc-up') && idx > 0) {
+          const tmp = roomConfigs[idx - 1];
+          roomConfigs[idx - 1] = roomConfigs[idx];
+          roomConfigs[idx] = tmp;
+          renderRoomConfigs();
+        } else if (e.target.closest('.rc-down') && idx < roomConfigs.length - 1) {
+          const tmp = roomConfigs[idx + 1];
+          roomConfigs[idx + 1] = roomConfigs[idx];
+          roomConfigs[idx] = tmp;
+          renderRoomConfigs();
+        }
+      });
+
+      document.getElementById('add-room-btn').addEventListener('click', function () {
+        roomConfigs.push({
+          roomNo: 'Room-' + (roomConfigs.length + 1),
+          cols: 4,
+          rows: 10,
+          colRowsCustom: '',
+          seatsPerBench: 1,
+          doorSide: 'Left',
+          startFromDoor: true
+        });
+        renderRoomConfigs();
+      });
+
+      function updateBuilderStats() {
+        const students = buildCandidateList();
+        const totalCap = roomConfigs.reduce(function (s, r) { return s + getRoomCapacity(r); }, 0);
+        const shortage = Math.max(0, students.length - totalCap);
+        const freeSeats = Math.max(0, totalCap - students.length);
+
+        document.getElementById('builder-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Matched Students</div><div class="mini-stat-val">' + students.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Rooms Added</div><div class="mini-stat-val">' + roomConfigs.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Seat Capacity</div><div class="mini-stat-val">' + totalCap + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">' + (shortage > 0 ? 'Seat Shortage' : 'Spare Seats') + '</div><div class="mini-stat-val" style="color:' + (shortage > 0 ? '#dc2626' : '#15803d') + ';">' + (shortage > 0 ? ('-' + shortage) : freeSeats) + '</div></div>';
+
+        const warn = document.getElementById('overflow-warn');
+        if (shortage > 0) {
+          warn.classList.add('show');
+          warn.textContent = 'Capacity Warning: You have ' + students.length + ' students but only ' + totalCap + ' seats configured (' + shortage + ' student(s) will not fit). Add another room or increase rows/columns.';
+        } else {
+          warn.classList.remove('show');
+        }
+      }
+
+      ['sp-session'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', rebuildSessionDependentChecks);
+      });
+      ['sp-sem-checks', 'sp-prog-checks'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+          syncDefaultSemLabel();
+          updateBuilderStats();
+        });
+      });
+      ['sp-cand-filter', 'sp-dept-filter', 'sp-paper-filter', 'sp-fill-order', 'sp-sort-regular-first', 'sp-interleave-streams', 'sp-manual-only'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+          if (id === 'sp-cand-filter') syncDefaultSemLabel();
+          updateBuilderStats();
+        });
+      });
+      document.getElementById('sp-manual-rolls').addEventListener('input', updateBuilderStats);
+
+      /* ---------- Core Allocation Engine (Column-Wise + Door Side) ---------- */
+      function generateSeatPlan() {
+        showAlert('global-alert', '', '');
+        const students = buildCandidateList();
+        if (students.length === 0) {
+          showAlert('global-alert', 'error', 'No students found for the current filters. Select Semester(s) or paste manual roll numbers.');
+          return false;
+        }
+        if (roomConfigs.length === 0) {
+          showAlert('global-alert', 'error', 'Add at least one examination room.');
+          return false;
+        }
+
+        const fillOrder = document.getElementById('sp-fill-order').value;
+        let cursor = 0;
+        generatedRooms = [];
+
+        roomConfigs.forEach(function (rm) {
+          const cols = Math.max(1, Math.min(10, parseInt(rm.cols, 10) || 3));
+          const colRowCounts = getColRowCounts(rm);
+          const maxRows = Math.max.apply(null, colRowCounts);
+          const spb = Math.max(1, Math.min(2, parseInt(rm.seatsPerBench, 10) || 1));
+          const doorSide = rm.doorSide === 'Right' ? 'Right' : 'Left';
+          const startFromDoor = rm.startFromDoor !== false;
+
+          // Build empty grid: grid[r][c] = array of length spb (or null if bench does not exist in col c)
+          const grid = [];
+          for (let r = 0; r < maxRows; r++) {
+            const rowArr = [];
+            for (let c = 0; c < cols; c++) {
+              if (r < colRowCounts[c]) {
+                rowArr.push(spb === 2 ? [null, null] : [null]);
+              } else {
+                rowArr.push(null);
+              }
+            }
+            grid.push(rowArr);
+          }
+
+          // Visual column order when filling: if Door is on Right & startFromDoor is true, fill Col N-1 -> 0 so Col 1 is nearest the Door!
+          const colFillSeq = [];
+          if (doorSide === 'Right' && startFromDoor) {
+            for (let c = cols - 1; c >= 0; c--) colFillSeq.push(c);
+          } else {
+            for (let c = 0; c < cols; c++) colFillSeq.push(c);
+          }
+
+          const seated = [];
+          const placeAt = function (r, c, s) {
+            if (cursor >= students.length) return;
+            if (!grid[r][c]) return;
+            const st = students[cursor++];
+            grid[r][c][s] = st;
+            seated.push(st);
+          };
+
+          if (fillOrder === 'ROW_LR') {
+            for (let r = 0; r < maxRows; r++) {
+              for (let ci = 0; ci < colFillSeq.length; ci++) {
+                const c = colFillSeq[ci];
+                if (!grid[r][c]) continue;
+                for (let s = 0; s < spb; s++) placeAt(r, c, s);
+              }
+            }
+          } else {
+            // COL_DOWN or COL_SNAKE
+            for (let ci = 0; ci < colFillSeq.length; ci++) {
+              const c = colFillSeq[ci];
+              const colH = colRowCounts[c];
+              const reverseRows = (fillOrder === 'COL_SNAKE' && ci % 2 === 1);
+              for (let s = 0; s < spb; s++) {
+                for (let ri = 0; ri < colH; ri++) {
+                  const r = reverseRows ? (colH - 1 - ri) : ri;
+                  placeAt(r, c, s);
+                }
+              }
+            }
+          }
+
+          generatedRooms.push({
+            roomNo: String(rm.roomNo || ('Room-' + (generatedRooms.length + 1))).trim(),
+            cols: cols,
+            maxRows: maxRows,
+            colRowCounts: colRowCounts,
+            seatsPerBench: spb,
+            doorSide: doorSide,
+            startFromDoor: startFromDoor,
+            grid: grid,
+            students: seated
+          });
+        });
+
+        overflowStudents = students.slice(cursor);
+        activePreviewRoomIdx = 0;
+        pendingSwap = null;
+        return true;
+      }
+
+      document.getElementById('generate-plan-btn').addEventListener('click', function () {
+        if (generateSeatPlan()) {
+          switchTab('preview');
+          if (overflowStudents.length > 0) {
+            showAlert('global-alert', 'info', 'Seat plan generated, but ' + overflowStudents.length + ' student(s) could not fit. Add another room in Tab 1 to seat everyone.');
+          } else {
+            showAlert('global-alert', 'success', 'Seat plan generated across ' + generatedRooms.length + ' room(s)! Preview below or download PDFs.');
+          }
+        }
+      });
+
+      /* =====================================================
+         TAB 2: VISUAL PREVIEW, MANUAL SEAT SWAP & FINDER
+         ===================================================== */
+      function collectRoomStudents(roomObj) {
+        const out = [];
+        for (let c = 0; c < roomObj.cols; c++) {
+          for (let r = 0; r < roomObj.maxRows; r++) {
+            const cell = roomObj.grid[r] && roomObj.grid[r][c];
+            if (!cell) continue;
+            for (let s = 0; s < cell.length; s++) {
+              if (cell[s]) out.push(cell[s]);
+            }
+          }
+        }
+        roomObj.students = out;
+        return out;
+      }
+
+      function getDisplayColLabel(roomObj, visualColIdx) {
+        if (roomObj.doorSide === 'Right' && roomObj.startFromDoor) {
+          return 'Col ' + (roomObj.cols - visualColIdx);
+        }
+        return 'Col ' + (visualColIdx + 1);
+      }
+
+      function renderPreviewTab() {
+        const statsEl = document.getElementById('preview-stats');
+        const pillsEl = document.getElementById('room-pills-bar');
+        const wrapEl = document.getElementById('room-diagram-wrap');
+
+        if (generatedRooms.length === 0) {
+          statsEl.innerHTML = '';
+          pillsEl.innerHTML = '';
+          wrapEl.innerHTML = '<div class="empty-state">No seat plan generated yet. Configure rooms in Tab 1 and click "Generate Seat Plan".</div>';
+          return;
+        }
+
+        let totalSeated = 0, totalCap = 0;
+        generatedRooms.forEach(function (rm) {
+          collectRoomStudents(rm);
+          totalSeated += rm.students.length;
+          totalCap += rm.colRowCounts.reduce(function (a, b) { return a + b * rm.seatsPerBench; }, 0);
+        });
+
+        statsEl.innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Total Seated</div><div class="mini-stat-val">' + totalSeated + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Rooms Used</div><div class="mini-stat-val">' + generatedRooms.filter(function (r) { return r.students.length > 0; }).length + ' / ' + generatedRooms.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Total Capacity</div><div class="mini-stat-val">' + totalCap + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Unseated Overflow</div><div class="mini-stat-val" style="color:' + (overflowStudents.length > 0 ? '#dc2626' : '#15803d') + ';">' + overflowStudents.length + '</div></div>';
+
+        // Populate Export Room Dropdowns
+        const scopeOpts = '<option value="ALL">All Rooms (' + generatedRooms.length + ')</option>' +
+          generatedRooms.map(function (rm, i) {
+            return '<option value="' + i + '">Room ' + esc(rm.roomNo) + ' (' + rm.students.length + ' seated)</option>';
+          }).join('');
+        ['exp-plan-scope', 'exp-lbl-scope'].forEach(function (id) {
+          const sel = document.getElementById(id);
+          const prev = sel.value;
+          sel.innerHTML = scopeOpts;
+          if (prev === 'ALL' || generatedRooms[parseInt(prev, 10)]) sel.value = prev;
+        });
+
+        if (activePreviewRoomIdx >= generatedRooms.length) activePreviewRoomIdx = 0;
+
+        pillsEl.innerHTML = generatedRooms.map(function (rm, idx) {
+          return '<button type="button" class="room-pill-btn' + (idx === activePreviewRoomIdx ? ' active' : '') + '" data-rpill="' + idx + '">Room ' + esc(rm.roomNo) + ' (' + rm.students.length + ')</button>';
+        }).join('');
+
+        renderSingleRoomDiagram(activePreviewRoomIdx);
+      }
+
+      function renderSingleRoomDiagram(roomIdx) {
+        const rm = generatedRooms[roomIdx];
+        const wrapEl = document.getElementById('room-diagram-wrap');
+        if (!rm) return;
+
+        const searchQ = String(document.getElementById('seat-find-input').value || '').trim().toLowerCase();
+        const ranges = summarizeRollRanges(rm.students);
+
+        let tblHtml = '<table class="seat-table"><thead><tr>';
+        for (let c = 0; c < rm.cols; c++) {
+          tblHtml += '<th>' + esc(getDisplayColLabel(rm, c)) + '</th>';
+        }
+        tblHtml += '</tr></thead><tbody>';
+
+        for (let r = 0; r < rm.maxRows; r++) {
+          tblHtml += '<tr>';
+          for (let c = 0; c < rm.cols; c++) {
+            const cell = rm.grid[r][c];
+            if (!cell) {
+              tblHtml += '<td style="border:none;background:transparent;"></td>';
+              continue;
+            }
+            if (rm.seatsPerBench === 1) {
+              const st = cell[0];
+              const isSel = pendingSwap && pendingSwap.roomIdx === roomIdx && pendingSwap.r === r && pendingSwap.c === c && pendingSwap.s === 0;
+              const isHit = st && searchQ && ((st.rollNo + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
+              const cls = 'seat-cell' + (!st ? ' empty-seat' : '') + (isSel ? ' swap-selected' : '') + (isHit ? ' search-hit' : '');
+              tblHtml += '<td class="' + cls + '" data-seat="' + roomIdx + ',' + r + ',' + c + ',0">' +
+                (st
+                  ? '<div class="seat-roll">' + esc(st.rollNo) + '</div>' +
+                    '<div class="seat-meta">R' + (r + 1) + (st.department ? ' · ' + esc(st.department) : '') + '</div>'
+                  : '<div class="seat-meta">Empty (R' + (r + 1) + ')</div>') +
+              '</td>';
+            } else {
+              tblHtml += '<td style="padding:3px;border:1px solid #cbd9ec;border-radius:7px;background:#f8fafc;">' +
+                '<div class="seat-pair">' +
+                [0, 1].map(function (s) {
+                  const st = cell[s];
+                  const isSel = pendingSwap && pendingSwap.roomIdx === roomIdx && pendingSwap.r === r && pendingSwap.c === c && pendingSwap.s === s;
+                  const isHit = st && searchQ && ((st.rollNo + ' ' + st.name).toLowerCase().indexOf(searchQ) !== -1);
+                  const cls = 'seat-cell seat-sub' + (!st ? ' empty-seat' : '') + (isSel ? ' swap-selected' : '') + (isHit ? ' search-hit' : '');
+                  return '<div class="' + cls + '" data-seat="' + roomIdx + ',' + r + ',' + c + ',' + s + '">' +
+                    (st
+                      ? '<div class="seat-roll" style="font-size:0.73rem;">' + esc(st.rollNo) + '</div>'
+                      : '<div class="seat-meta">—</div>') +
+                  '</div>';
+                }).join('') +
+                '</div></td>';
+            }
+          }
+          tblHtml += '</tr>';
+        }
+        tblHtml += '</tbody></table>';
+
+        const doorDiv = '<div class="door-strip">DOOR SIDE (' + esc(rm.doorSide.toUpperCase()) + ')</div>';
+        wrapEl.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+            '<div><strong>Room No: ' + esc(rm.roomNo) + '</strong> · Seated: <strong>' + rm.students.length + '</strong></div>' +
+            '<div>' + ranges.map(function (rg) { return '<span class="chip">' + esc(rg) + '</span>'; }).join('') + '</div>' +
+          '</div>' +
+          '<div class="hall-diagram">' +
+            '<div class="hall-board">BLACKBOARD / INVIGILATOR DESK (FRONT)</div>' +
+            '<div class="hall-body">' +
+              (rm.doorSide === 'Left' ? doorDiv : '') +
+              '<div style="flex:1 1 auto;">' + tblHtml + '</div>' +
+              (rm.doorSide === 'Right' ? doorDiv : '') +
+            '</div>' +
+          '</div>';
+      }
+
+      document.getElementById('room-pills-bar').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-rpill]');
+        if (!btn) return;
+        activePreviewRoomIdx = parseInt(btn.getAttribute('data-rpill'), 10);
+        pendingSwap = null;
+        updateSwapHint();
+        renderPreviewTab();
+      });
+
+      function updateSwapHint() {
+        const txt = document.getElementById('swap-status-text');
+        const btn = document.getElementById('cancel-swap-btn');
+        if (!pendingSwap) {
+          txt.innerHTML = '<strong>Tip:</strong> Click any two seats in a room to manually swap students.';
+          btn.style.display = 'none';
+        } else {
+          const rm = generatedRooms[pendingSwap.roomIdx];
+          const st = rm.grid[pendingSwap.r][pendingSwap.c][pendingSwap.s];
+          txt.innerHTML = '<strong>Swap Mode:</strong> Selected <strong>' + esc(st ? st.rollNo : 'Empty Seat') + '</strong> (' + esc(getDisplayColLabel(rm, pendingSwap.c)) + ', Row ' + (pendingSwap.r + 1) + '). Now click another seat in Room ' + esc(rm.roomNo) + ' to swap.';
+          btn.style.display = 'inline-flex';
+        }
+      }
+
+      document.getElementById('cancel-swap-btn').addEventListener('click', function () {
+        pendingSwap = null;
+        updateSwapHint();
+        renderSingleRoomDiagram(activePreviewRoomIdx);
+      });
+
+      document.getElementById('room-diagram-wrap').addEventListener('click', function (e) {
+        const el = e.target.closest('[data-seat]');
+        if (!el) return;
+        const p = el.getAttribute('data-seat').split(',').map(function (n) { return parseInt(n, 10); });
+        const clicked = { roomIdx: p[0], r: p[1], c: p[2], s: p[3] };
+        if (!pendingSwap || pendingSwap.roomIdx !== clicked.roomIdx) {
+          pendingSwap = clicked;
+          updateSwapHint();
+          renderSingleRoomDiagram(activePreviewRoomIdx);
+          return;
+        }
+        if (pendingSwap.r === clicked.r && pendingSwap.c === clicked.c && pendingSwap.s === clicked.s) {
+          pendingSwap = null;
+          updateSwapHint();
+          renderSingleRoomDiagram(activePreviewRoomIdx);
+          return;
+        }
+        // Perform swap
+        const rm = generatedRooms[clicked.roomIdx];
+        const tmp = rm.grid[pendingSwap.r][pendingSwap.c][pendingSwap.s];
+        rm.grid[pendingSwap.r][pendingSwap.c][pendingSwap.s] = rm.grid[clicked.r][clicked.c][clicked.s];
+        rm.grid[clicked.r][clicked.c][clicked.s] = tmp;
+        pendingSwap = null;
+        updateSwapHint();
+        renderPreviewTab();
+      });
+
+      document.getElementById('seat-find-input').addEventListener('input', function () {
+        const q = String(this.value || '').trim().toLowerCase();
+        const resEl = document.getElementById('seat-find-result');
+        if (!q || generatedRooms.length === 0) {
+          resEl.textContent = '';
+          if (generatedRooms.length) renderSingleRoomDiagram(activePreviewRoomIdx);
+          return;
+        }
+        let found = null;
+        for (let ri = 0; ri < generatedRooms.length && !found; ri++) {
+          const rm = generatedRooms[ri];
+          for (let r = 0; r < rm.maxRows && !found; r++) {
+            for (let c = 0; c < rm.cols && !found; c++) {
+              const cell = rm.grid[r][c];
+              if (!cell) continue;
+              for (let s = 0; s < cell.length; s++) {
+                const st = cell[s];
+                if (st && (st.rollNo + ' ' + st.name).toLowerCase().indexOf(q) !== -1) {
+                  found = { ri: ri, rm: rm, r: r, c: c, st: st };
+                  break;
+                }
+              }
+            }
+          }
+        }
+        if (found) {
+          resEl.textContent = 'Found: ' + found.st.rollNo + ' → Room ' + found.rm.roomNo + ', ' + getDisplayColLabel(found.rm, found.c) + ', Row ' + (found.r + 1);
+          if (activePreviewRoomIdx !== found.ri) {
+            activePreviewRoomIdx = found.ri;
+            renderPreviewTab();
+          } else {
+            renderSingleRoomDiagram(activePreviewRoomIdx);
+          }
+        } else {
+          resEl.textContent = 'No match found.';
+          renderSingleRoomDiagram(activePreviewRoomIdx);
+        }
+      });
+
+      /* =====================================================
+         LOCAL jsPDF EXPORTS (SEAT PLAN, 4×4 LABELS, NOTICE, CSV)
+         ===================================================== */
+      function drawGuHeader(doc, guLogo, title, examLine, subLine, marginX) {
+        const pw = doc.internal.pageSize.getWidth();
+        const mx = marginX || 12;
+        let y = 11;
+        doc.setFont('times', 'bold');
+        doc.setFontSize(13.5);
+        doc.setTextColor(15, 15, 15);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2;
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
+        y += lh ? lh + 4.5 : 5;
+        doc.setFontSize(12);
+        doc.text(title, pw / 2, y, { align: 'center' });
+        y += 2.8;
+        doc.setDrawColor(80, 80, 80);
+        doc.setLineWidth(0.45);
+        doc.line(mx, y, pw - mx, y);
+        y += 5.8;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(examLine, mx, y);
+        doc.text('Centre: ' + (serverCfg.CENTRE_NAME || '183-PDUAM, Amjonga'), pw - mx, y, { align: 'right' });
+        y += 4.8;
+        if (subLine) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.text(subLine, mx, y);
+          y += 4.5;
+        }
+        return y;
+      }
+
+      // EXPORT 1: Room-Wise Seat Plan Display Board PDF
+      document.getElementById('btn-export-seatplan-pdf').addEventListener('click', async function () {
+        if (generatedRooms.length === 0) { showAlert('global-alert', 'error', 'Generate a seat plan first.'); return; }
+        const scope = document.getElementById('exp-plan-scope').value;
+        const orient = document.getElementById('exp-plan-orient').value;
+        const showSub = document.getElementById('exp-plan-show-sub').checked;
+        const roomsToPrint = scope === 'ALL' ? generatedRooms : [generatedRooms[parseInt(scope, 10)]].filter(Boolean);
+        if (roomsToPrint.length === 0) return;
+
+        const btn = this;
+        btn.disabled = true;
+        try {
+          const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: orient, unit: 'mm', format: 'a4' });
+          const pw = doc.internal.pageSize.getWidth();
+          const ph = doc.internal.pageSize.getHeight();
+          const mx = 10;
+
+          const examTitle = document.getElementById('sp-exam-label').value.trim() || serverCfg.EXAM_TITLE || 'FYUGP Examination';
+          const semLabel = document.getElementById('sp-sem-label').value.trim() || '';
+
+          roomsToPrint.forEach(function (rm, pageIdx) {
+            if (pageIdx > 0) doc.addPage();
+            collectRoomStudents(rm);
+            const ranges = summarizeRollRanges(rm.students);
+
+            let y = drawGuHeader(
+              doc,
+              guLogo,
+              'SEATING ARRANGEMENT — ROOM NO. ' + rm.roomNo,
+              examTitle + (semLabel ? '  |  ' + semLabel : ''),
+              'Total Seated: ' + rm.students.length + (ranges.length ? '   |   Roll Range: ' + ranges.join(' ; ') : ''),
+              mx
+            );
+
+            // Board bar & Door Side bar
+            const doorW = 9;
+            const tableLeft = rm.doorSide === 'Left' ? (mx + doorW + 2) : mx;
+            const tableRight = rm.doorSide === 'Right' ? (mx + doorW + 2) : mx;
+            const tableW = pw - tableLeft - tableRight;
+
+            doc.setFillColor(30, 41, 59);
+            doc.rect(tableLeft, y, tableW, 6.2, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.text('BLACKBOARD / INVIGILATOR DESK (FRONT)', tableLeft + tableW / 2, y + 4.3, { align: 'center' });
+            doc.setTextColor(15, 15, 15);
+            y += 8;
+
+            const tableStartY = y;
+            const headRow = [];
+            for (let c = 0; c < rm.cols; c++) {
+              headRow.push(getDisplayColLabel(rm, c));
+            }
+
+            const bodyRows = [];
+            for (let r = 0; r < rm.maxRows; r++) {
+              const row = [];
+              for (let c = 0; c < rm.cols; c++) {
+                const cell = rm.grid[r][c];
+                if (!cell) { row.push(''); continue; }
+                if (rm.seatsPerBench === 1) {
+                  const st = cell[0];
+                  if (!st) { row.push('—'); }
+                  else {
+                    row.push(st.rollNo + (showSub && st.department ? '\n(' + st.department + ')' : ''));
+                  }
+                } else {
+                  const s0 = cell[0] ? cell[0].rollNo : '—';
+                  const s1 = cell[1] ? cell[1].rollNo : '—';
+                  row.push(s0 + '  |  ' + s1);
+                }
+              }
+              bodyRows.push(row);
+            }
+
+            const availH = ph - tableStartY - 16;
+            const targetRowH = Math.max(7.2, Math.min(13.5, (availH - 8) / Math.max(1, rm.maxRows)));
+            const fontSz = rm.seatsPerBench === 2
+              ? (orient === 'landscape' ? 8.5 : 6.8)
+              : (orient === 'landscape' ? (rm.cols <= 4 ? 12.5 : 10) : (rm.cols <= 4 ? 10 : 8.5));
+
+            doc.autoTable({
+              startY: tableStartY,
+              head: [headRow],
+              body: bodyRows,
+              theme: 'grid',
+              margin: { left: tableLeft, right: tableRight },
+              styles: {
+                fontSize: fontSz,
+                fontStyle: 'bold',
+                halign: 'center',
+                valign: 'middle',
+                minCellHeight: targetRowH,
+                cellPadding: 1.8,
+                textColor: [15, 15, 15],
+                lineColor: [70, 70, 70],
+                lineWidth: 0.3
+              },
+              headStyles: {
+                fillColor: [232, 238, 247],
+                textColor: [15, 15, 15],
+                fontSize: 9.5,
+                minCellHeight: 7.5
+              }
+            });
+
+            const tableEndY = doc.lastAutoTable.finalY;
+            // Draw Door Side vertical box alongside table
+            const doorX = rm.doorSide === 'Left' ? mx : (pw - mx - doorW);
+            const doorH = Math.max(24, tableEndY - tableStartY);
+            doc.setFillColor(255, 251, 235);
+            doc.setDrawColor(217, 119, 6);
+            doc.setLineWidth(0.5);
+            doc.rect(doorX, tableStartY, doorW, doorH, 'FD');
+            doc.setTextColor(146, 64, 14);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text('DOOR SIDE', doorX + doorW / 2 + 1.5, tableStartY + doorH / 2, { align: 'center', angle: 90 });
+
+            // Bottom summary & signature line
+            doc.setTextColor(30, 30, 30);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            const fy = Math.min(ph - 7, tableEndY + 9);
+            doc.text('Room ' + rm.roomNo + ' Total: ' + rm.students.length, mx, fy);
+            doc.text((serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO') + ', PDUAM, Amjonga', pw - mx, fy, { align: 'right' });
+          });
+
+          const fileSuffix = scope === 'ALL' ? 'All_Rooms' : ('Room_' + roomsToPrint[0].roomNo.replace(/[^A-Za-z0-9_-]/g, ''));
+          doc.save('SeatPlan_' + fileSuffix + '.pdf');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not generate seat plan PDF.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // EXPORT 2: 4×4 Desk Seat Labels PDF (16 Labels per A4 Page)
+      document.getElementById('btn-export-labels-pdf').addEventListener('click', function () {
+        if (generatedRooms.length === 0) { showAlert('global-alert', 'error', 'Generate a seat plan first.'); return; }
+        const scope = document.getElementById('exp-lbl-scope').value;
+        const orient = document.getElementById('exp-lbl-orient').value;
+        const pageBreakByRoom = document.getElementById('exp-lbl-pagebreak').checked;
+        const showName = document.getElementById('exp-lbl-show-name').checked;
+
+        const roomsToPrint = scope === 'ALL' ? generatedRooms : [generatedRooms[parseInt(scope, 10)]].filter(Boolean);
+        const semLabel = document.getElementById('sp-sem-label').value.trim() || '';
+
+        // Build ordered label list (column-wise per room)
+        const roomBatches = [];
+        roomsToPrint.forEach(function (rm) {
+          const cards = [];
+          const colSeq = (rm.doorSide === 'Right' && rm.startFromDoor)
+            ? Array.from({ length: rm.cols }, function (_, i) { return rm.cols - 1 - i; })
+            : Array.from({ length: rm.cols }, function (_, i) { return i; });
+
+          colSeq.forEach(function (c) {
+            const colLbl = getDisplayColLabel(rm, c).replace('Col ', 'C');
+            for (let r = 0; r < rm.maxRows; r++) {
+              const cell = rm.grid[r][c];
+              if (!cell) continue;
+              for (let s = 0; s < cell.length; s++) {
+                const st = cell[s];
+                if (!st) continue;
+                cards.push({
+                  roomNo: rm.roomNo,
+                  coord: colLbl + '-R' + (r + 1) + (rm.seatsPerBench === 2 ? (s === 0 ? 'L' : 'R') : ''),
+                  rollNo: st.rollNo,
+                  name: st.name || '',
+                  dept: st.department || '',
+                  sem: st.semester || semLabel,
+                  candType: st.candidateType || ''
+                });
+              }
+            }
+          });
+          if (cards.length > 0) roomBatches.push(cards);
+        });
+
+        const batchesToRender = pageBreakByRoom
+          ? roomBatches
+          : [roomBatches.reduce(function (acc, b) { return acc.concat(b); }, [])];
+
+        if (batchesToRender.length === 0 || batchesToRender[0].length === 0) {
+          showAlert('global-alert', 'info', 'No seated students to print labels for.');
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: orient, unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        const ph = doc.internal.pageSize.getHeight();
+        const margin = 8;
+        const cols = 4;
+        const rows = 4;
+        const perPage = cols * rows;
+        const cellW = (pw - margin * 2) / cols;
+        const cellH = (ph - margin * 2) / rows;
+        let isFirstPage = true;
+
+        batchesToRender.forEach(function (cards) {
+          for (let offset = 0; offset < cards.length; offset += perPage) {
+            if (!isFirstPage) doc.addPage();
+            isFirstPage = false;
+
+            const slice = cards.slice(offset, offset + perPage);
+            slice.forEach(function (card, i) {
+              const r = Math.floor(i / cols);
+              const c = i % cols;
+              const x = margin + c * cellW;
+              const y = margin + r * cellH;
+
+              // Outer cut border
+              doc.setDrawColor(110, 110, 110);
+              doc.setLineWidth(0.3);
+              doc.rect(x, y, cellW, cellH);
+
+              // Top band (Room + Seat Coordinate)
+              doc.setFillColor(235, 241, 249);
+              doc.rect(x, y, cellW, 8.5, 'F');
+              doc.setDrawColor(180, 195, 215);
+              doc.line(x, y + 8.5, x + cellW, y + 8.5);
+
+              doc.setTextColor(25, 45, 75);
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(orient === 'landscape' ? 8.5 : 7.5);
+              doc.text('ROOM: ' + card.roomNo, x + 3, y + 5.7);
+              doc.text(card.coord, x + cellW - 3, y + 5.7, { align: 'right' });
+
+              // Huge centered Roll Number
+              doc.setTextColor(10, 10, 10);
+              doc.setFont('helvetica', 'bold');
+              const baseSz = orient === 'landscape' ? 16 : 12;
+              const rollSz = card.rollNo.length > 16 ? (baseSz - 2.5) : (card.rollNo.length > 13 ? (baseSz - 1) : baseSz);
+              doc.setFontSize(rollSz);
+              const rollY = y + cellH * 0.54;
+              doc.text(card.rollNo, x + cellW / 2, rollY, { align: 'center', maxWidth: cellW - 5 });
+
+              // Optional Student Name
+              if (showName && card.name) {
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(orient === 'landscape' ? 7.5 : 6.8);
+                doc.setTextColor(55, 65, 81);
+                doc.text(card.name.slice(0, 28), x + cellW / 2, rollY + 6.5, { align: 'center', maxWidth: cellW - 5 });
+              }
+
+              // Bottom footer line (College + Sem/Dept)
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(orient === 'landscape' ? 7 : 6.4);
+              doc.setTextColor(80, 90, 105);
+              const footTxt = [card.sem, card.dept].filter(Boolean).join(' · ') || 'PDUAM, Amjonga';
+              doc.text(footTxt, x + cellW / 2, y + cellH - 3.2, { align: 'center', maxWidth: cellW - 5 });
+            });
+          }
+        });
+
+        const suf = scope === 'ALL' ? 'All_Rooms' : ('Room_' + roomsToPrint[0].roomNo.replace(/[^A-Za-z0-9_-]/g, ''));
+        doc.save('Seat_Labels_4x4_' + suf + '.pdf');
+      });
+
+      // EXPORT 3: Entrance Notice Board Master Summary PDF
+      document.getElementById('btn-export-notice-pdf').addEventListener('click', async function () {
+        if (generatedRooms.length === 0) { showAlert('global-alert', 'error', 'Generate a seat plan first.'); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+        const examTitle = document.getElementById('sp-exam-label').value.trim() || serverCfg.EXAM_TITLE || 'FYUGP Examination';
+        const semLabel = document.getElementById('sp-sem-label').value.trim() || '';
+
+        const y = drawGuHeader(
+          doc,
+          guLogo,
+          'ROOM-WISE SEATING NOTICE',
+          examTitle,
+          semLabel ? ('Semester / Candidates: ' + semLabel) : '',
+          12
+        );
+
+        let grandTotal = 0;
+        const bodyRows = generatedRooms.map(function (rm, i) {
+          collectRoomStudents(rm);
+          grandTotal += rm.students.length;
+          const ranges = summarizeRollRanges(rm.students);
+          return [
+            String(i + 1),
+            'Room ' + rm.roomNo,
+            ranges.length ? ranges.join('\n') : '—',
+            String(rm.students.length)
+          ];
+        });
+        bodyRows.push(['', 'GRAND TOTAL', '', String(grandTotal)]);
+
+        doc.autoTable({
+          startY: y,
+          head: [['Sl.', 'Room No.', 'Roll Number Range(s)', 'Total Seated']],
+          body: bodyRows,
+          theme: 'grid',
+          margin: { left: 12, right: 12 },
+          styles: { fontSize: 10, cellPadding: 3.4, textColor: [15, 15, 15], lineColor: [70, 70, 70], lineWidth: 0.25, valign: 'middle' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'center' },
+          columnStyles: {
+            0: { cellWidth: 14, halign: 'center' },
+            1: { cellWidth: 34, halign: 'center', fontStyle: 'bold' },
+            2: { cellWidth: 'auto', fontStyle: 'bold' },
+            3: { cellWidth: 28, halign: 'center', fontStyle: 'bold' }
+          }
+        });
+
+        let fy = doc.lastAutoTable.finalY + 20;
+        if (fy > 272) { doc.addPage(); fy = 26; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(serverCfg.OFFICER_IN_CHARGE || 'Officer-in-charge / AEO', pw - 16, fy, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text('PDUAM, Amjonga, Goalpara', pw - 16, fy + 4.8, { align: 'right' });
+
+        doc.save('Seating_Notice_Summary.pdf');
+      });
+
+      // EXPORT 4: Room-Wise Student Allocation CSV
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        if (generatedRooms.length === 0) { showAlert('global-alert', 'error', 'Generate a seat plan first.'); return; }
+        const lines = ['Room_No,Column,Row,Seat_Pos,Roll_No,Student_Name,Department,Semester,Candidate_Type'];
+        generatedRooms.forEach(function (rm) {
+          for (let c = 0; c < rm.cols; c++) {
+            const colLbl = getDisplayColLabel(rm, c);
+            for (let r = 0; r < rm.maxRows; r++) {
+              const cell = rm.grid[r][c];
+              if (!cell) continue;
+              for (let s = 0; s < cell.length; s++) {
+                const st = cell[s];
+                if (!st) continue;
+                const row = [rm.roomNo, colLbl, r + 1, rm.seatsPerBench === 2 ? (s === 0 ? 'Left' : 'Right') : 'Single', st.rollNo, st.name, st.department, st.semester, st.candidateType];
+                lines.push(row.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+              }
+            }
+          }
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Seat_Plan_Allocation.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      /* =====================================================
+         SAVE & LOAD SEAT PLANS (Seat_Plans TAB)
+         ===================================================== */
+      async function saveCurrentPlan() {
+        if (generatedRooms.length === 0) {
+          if (!generateSeatPlan()) return;
+        }
+        let totalSeated = 0;
+        const compactRooms = generatedRooms.map(function (rm) {
+          collectRoomStudents(rm);
+          totalSeated += rm.students.length;
+          return {
+            roomNo: rm.roomNo,
+            cols: rm.cols,
+            maxRows: rm.maxRows,
+            colRowCounts: rm.colRowCounts,
+            seatsPerBench: rm.seatsPerBench,
+            doorSide: rm.doorSide,
+            startFromDoor: rm.startFromDoor,
+            grid: rm.grid
+          };
+        });
+
+        const jsonStr = JSON.stringify(compactRooms);
+        if (jsonStr.length > 48000) {
+          showAlert('global-alert', 'error', 'Seat plan JSON exceeds Google Sheets 50,000-char cell limit. Split large exams into separate plans by Semester or Stream.');
+          return;
+        }
+
+        const payloadData = {
+          Session: document.getElementById('sp-session').value,
+          Program: getCheckedValues('#sp-prog-checks').join(', ') || 'All',
+          Exam_Label: document.getElementById('sp-exam-label').value.trim() || 'FYUGP Examination',
+          Semester: document.getElementById('sp-sem-label').value.trim() || getCheckedValues('#sp-sem-checks').join(' & '),
+          Candidate_Filter: document.getElementById('sp-cand-filter').value,
+          Fill_Order: document.getElementById('sp-fill-order').value,
+          Total_Students: String(totalSeated),
+          Rooms_JSON: jsonStr
+        };
+
+        const b1 = document.getElementById('save-plan-btn');
+        const b2 = document.getElementById('preview-save-btn');
+        b1.disabled = true; b2.disabled = true;
+        try {
+          if (currentPlanId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Seat_Plans',
+              matchKey: 'Plan_ID',
+              matchValue: currentPlanId,
+              data: payloadData
+            });
+          } else {
+            const res = await OfficeSuite.apiCall('append', { tab: 'Seat_Plans', data: payloadData });
+            if (res && res.recordIds && res.recordIds[0]) currentPlanId = res.recordIds[0];
+          }
+          await loadAllData();
+          showAlert('global-alert', 'success', 'Saved Seat Plan (' + (currentPlanId || 'New') + ' · ' + totalSeated + ' students across ' + compactRooms.length + ' room(s)) to Google Sheet.');
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not save seat plan.');
+        } finally {
+          b1.disabled = false; b2.disabled = false;
+        }
+      }
+
+      document.getElementById('save-plan-btn').addEventListener('click', saveCurrentPlan);
+      document.getElementById('preview-save-btn').addEventListener('click', saveCurrentPlan);
+
+      document.getElementById('new-plan-btn').addEventListener('click', function () {
+        currentPlanId = null;
+        generatedRooms = [];
+        overflowStudents = [];
+        document.getElementById('sp-manual-rolls').value = '';
+        document.getElementById('sp-manual-only').checked = false;
+        syncDefaultSemLabel();
+        updateBuilderStats();
+        showAlert('global-alert', 'info', 'Started a new blank seat plan.');
+      });
+
+      function renderSavedTab() {
+        const tbody = document.getElementById('saved-tbody');
+        if (savedPlans.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No saved seat plans yet. Build a plan in Tab 1 and click "Save Plan to Sheet".</td></tr>';
+          return;
+        }
+        tbody.innerHTML = savedPlans.slice().reverse().map(function (p) {
+          let rooms = [];
+          try { rooms = JSON.parse(String(p.Rooms_JSON || '[]')); } catch (e) {}
+          const roomChips = Array.isArray(rooms)
+            ? rooms.map(function (r) { return '<span class="chip">Room ' + esc(r.roomNo) + '</span>'; }).join('')
+            : '—';
+          return (
+            '<tr>' +
+              '<td style="white-space:nowrap;"><div style="font-weight:800;">' + esc(p.Plan_ID) + '</div><div class="field-hint" style="margin:0;">' + esc(p.Session) + '</div></td>' +
+              '<td><div style="font-weight:700;">' + esc(p.Exam_Label) + '</div><div class="field-hint" style="margin:0;">' + esc(p.Semester) + ' · ' + esc(p.Fill_Order || '') + '</div></td>' +
+              '<td>' + roomChips + '</td>' +
+              '<td style="font-weight:800;">' + esc(p.Total_Students || '0') + '</td>' +
+              '<td style="white-space:nowrap;font-size:0.78rem;">' + esc(p.Updated_At || p.Timestamp || '') + '</td>' +
+              '<td><div class="row-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-plan-act="load" data-id="' + esc(p.Plan_ID) + '">Load &amp; Print</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-plan-act="delete" data-id="' + esc(p.Plan_ID) + '">Del</button>' +
+              '</div></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('saved-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-plan-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-plan-act');
+        const id = btn.getAttribute('data-id');
+        const plan = savedPlans.find(function (p) { return p.Plan_ID === id; });
+        if (!plan) return;
+
+        if (act === 'load') {
+          let rooms = [];
+          try { rooms = JSON.parse(String(plan.Rooms_JSON || '[]')); } catch (err) {}
+          if (!Array.isArray(rooms) || rooms.length === 0) {
+            showAlert('global-alert', 'error', 'Saved plan has invalid room layout data.');
+            return;
+          }
+          currentPlanId = plan.Plan_ID;
+          document.getElementById('sp-session').value = plan.Session || document.getElementById('sp-session').value;
+          document.getElementById('sp-exam-label').value = plan.Exam_Label || '';
+          document.getElementById('sp-sem-label').value = plan.Semester || '';
+          document.getElementById('sp-cand-filter').value = plan.Candidate_Filter || 'ALL';
+          document.getElementById('sp-fill-order').value = plan.Fill_Order || 'COL_DOWN';
+
+          roomConfigs = rooms.map(function (rm) {
+            const counts = Array.isArray(rm.colRowCounts) ? rm.colRowCounts : [];
+            const uniform = counts.length > 0 && counts.every(function (v) { return v === counts[0]; });
+            return {
+              roomNo: rm.roomNo,
+              cols: rm.cols,
+              rows: counts[0] || rm.maxRows || 10,
+              colRowsCustom: uniform ? '' : counts.join(','),
+              seatsPerBench: rm.seatsPerBench || 1,
+              doorSide: rm.doorSide || 'Left',
+              startFromDoor: rm.startFromDoor !== false
+            };
+          });
+
+          generatedRooms = rooms.map(function (rm) {
+            const copy = Object.assign({ students: [] }, rm);
+            collectRoomStudents(copy);
+            return copy;
+          });
+          overflowStudents = [];
+          activePreviewRoomIdx = 0;
+          pendingSwap = null;
+          renderRoomConfigs();
+          switchTab('preview');
+          showAlert('global-alert', 'success', 'Loaded saved seat plan ' + plan.Plan_ID + ' (' + plan.Semester + ').');
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete saved seat plan ' + id + ' (' + plan.Semester + ')?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', { tab: 'Seat_Plans', matchKey: 'Plan_ID', matchValue: id });
+            if (currentPlanId === id) currentPlanId = null;
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Deleted seat plan ' + id + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      renderRoomConfigs();
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
