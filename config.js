@@ -188,7 +188,6 @@ window.APP_CONFIG = {
       status: 'Ready'
     },
     {
-      {
       id: 'submit-qp',
       title: 'Confidential Document Submission',
       subtitle: 'Common course question papers, department allotment & scanned marks foils',
