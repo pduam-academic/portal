@@ -188,9 +188,10 @@ window.APP_CONFIG = {
       status: 'Ready'
     },
     {
+      {
       id: 'submit-qp',
-      title: 'Common Course Question Papers',
-      subtitle: 'HoD private upload for AEC, MDC, SEC & VAC question papers',
+      title: 'Confidential Document Submission',
+      subtitle: 'Common course question papers, department allotment & scanned marks foils',
       href: 'submit-qp.html',
       icon: 'upload',
       permission: 'SUBMIT_QP',
