@@ -133,6 +133,14 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
+      id: 'script-dispatch',
+      title: 'Top Sheet & Dispatch',
+      subtitle: 'Form No. 10 top sheets, packet labels, script dispatch register & absentees',
+      href: 'tools/admin-dispatch.html',
+      icon: 'list',
+      adminOnly: true
+    },
+    {
       id: 'attendance',
       title: 'Import Attendance',
       subtitle: 'Extract Samarth PDFs locally, verify/edit rows & manage saved data',
