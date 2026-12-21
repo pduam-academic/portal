@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practical Examination &amp; Examiners — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e6ecf5;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #d97706;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .sub-block {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .sub-block-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .internal-row {
+      display: grid;
+      grid-template-columns: 32px 1.8fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: #fff;
+      border: 1px solid #dbe4f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .internal-idx {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      padding-bottom: 8px;
+      text-align: center;
+    }
+
+    .internal-row label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .toolbar .form-control {
+      width: auto;
+      min-width: 130px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .toolbar .search-input {
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 0.83rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f4f8fd;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    table.data-table tbody tr:hover { background: #fafcff; }
+
+    .chip {
+      display: inline-block;
+      background: #eef3fa;
+      color: #29456b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .edit-banner.show { display: flex; }
+
+    .modal-box.modal-wide {
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .letter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fafcff;
+    }
+
+    .letter-item-info {
+      flex: 1 1 260px;
+      font-size: 0.84rem;
+    }
+
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+
+    @media (max-width: 820px) {
+      .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; }
+      .internal-row { grid-template-columns: 1fr; }
+      .internal-idx { text-align: left; padding-bottom: 0; }
+      .toolbar .form-control, .toolbar .search-input { width: 100%; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div class="breadcrumb">
+      <a href="examinations.html">&larr; Back to Examinations</a>
+      <span>Practical Examination Schedule · Department-Locked Internals · Appointment Letters</span>
+    </div>
+
+    <div id="status-strip" class="strip-bar"></div>
+    <div id="global-alert" class="alert" role="alert"></div>
+
+    <div id="workspace" style="display:none;">
+      <div class="admin-tabs" role="tablist" aria-label="Practical Examination Workspace">
+        <button type="button" class="tab-btn active" data-tab="form" id="tab-btn-form">1. Submit Practical Schedule</button>
+        <button type="button" class="tab-btn" data-tab="list" id="tab-btn-list">
+          <span id="tab-list-label">2. Submitted Practical Rosters</span>
+          <span id="pending-pill" class="tab-pill" style="display:none;">0</span>
+        </button>
+      </div>
+
+      <!-- =====================================================
+           TAB 1: SUBMIT / EDIT PRACTICAL ROSTER
+           ===================================================== -->
+      <section id="pane-form" class="tab-pane active">
+        <div class="panel-card">
+          <div id="edit-banner" class="edit-banner">
+            <span id="edit-banner-text">Editing Practical Roster</span>
+            <button type="button" class="btn btn-sm" id="cancel-edit-btn">Cancel Edit &amp; New Entry</button>
+          </div>
+
+          <div class="section-title-row">
+            <div>
+              <h3 id="form-heading">Practical Examination &amp; Examiner Nomination Form</h3>
+              <div class="field-hint" id="form-subhint" style="margin:2px 0 0;"></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="refresh-btn">Refresh Data</button>
+          </div>
+
+          <div id="form-alert" class="alert" role="alert"></div>
+
+          <form id="practical-form">
+            <!-- Block 1: Examination & Department Details -->
+            <div class="sub-block">
+              <div class="sub-block-title">
+                <span>1. Examination &amp; Department Details</span>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="pr-session">Academic Session *</label>
+                  <input id="pr-session" type="text" class="form-control" required placeholder="e.g., 2026-27">
+                </div>
+                <div class="form-group">
+                  <label for="pr-year">Examination Year *</label>
+                  <input id="pr-year" type="text" class="form-control" required placeholder="e.g., 2026 or 2026-27">
+                </div>
+                <div class="form-group" id="pr-status-wrap" style="display:none;">
+                  <label for="pr-status">Approval Status (Admin)</label>
+                  <select id="pr-status" class="form-control">
+                    <option value="Submitted">Submitted (Pending Approval)</option>
+                    <option value="Approved">Approved (Ready for Letters)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="pr-program">Program *</label>
+                  <select id="pr-program" class="form-control" required>
+                    <option value="">-- Select Program --</option>
+                    <option value="GU-FoABA : Bachelor of Arts(Arts FoA)">GU-FoABA : Bachelor of Arts(Arts FoA)</option>
+                    <option value="GU-FoSBSC : Bachelor of Science(Science FoS)">GU-FoSBSC : Bachelor of Science(Science FoS)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pr-dept">Department *</label>
+                  <select id="pr-dept" class="form-control" required>
+                    <option value="">-- Select Department --</option>
+                  </select>
+                  <div class="field-hint" id="dept-lock-hint"></div>
+                </div>
+                <div class="form-group">
+                  <label for="pr-sem">Semester *</label>
+                  <select id="pr-sem" class="form-control" required>
+                    <option value="">-- Select Semester --</option>
+                    <option value="First Semester">First Semester</option>
+                    <option value="Second Semester">Second Semester</option>
+                    <option value="Third Semester">Third Semester</option>
+                    <option value="Fourth Semester">Fourth Semester</option>
+                    <option value="Fifth Semester">Fifth Semester</option>
+                    <option value="Sixth Semester">Sixth Semester</option>
+                    <option value="Seventh Semester">Seventh Semester</option>
+                    <option value="Eighth Semester">Eighth Semester</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="pr-from">Date of Examination — From *</label>
+                  <input id="pr-from" type="date" class="form-control" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="pr-to">Date of Examination — To (leave blank for single day)</label>
+                  <input id="pr-to" type="date" class="form-control">
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 2: External Examiner Details -->
+            <div class="sub-block">
+              <div class="sub-block-title">
+                <span>2. External Examiner Details</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ext-name">Name of the External Examiner *</label>
+                  <input id="ext-name" type="text" class="form-control" required placeholder="e.g., Dr. / Mr. / Ms. Full Name">
+                </div>
+                <div class="form-group">
+                  <label for="ext-desig">Designation of the External Examiner *</label>
+                  <select id="ext-desig" class="form-control" required>
+                    <option value="">-- Select Designation --</option>
+                    <option value="Assistant Professor">Assistant Professor</option>
+                    <option value="Associate Professor">Associate Professor</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Head of Department">Head of Department</option>
+                    <option value="Principal">Principal</option>
+                    <option value="OTHER">Other (Specify)...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" id="ext-desig-other-wrap" style="display:none;">
+                <label for="ext-desig-other">Custom Designation *</label>
+                <input id="ext-desig-other" type="text" class="form-control" placeholder="Enter exact designation">
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="ext-inst">Institution / College Name &amp; Address *</label>
+                  <input id="ext-inst" type="text" class="form-control" required placeholder="e.g., Goalpara College, Goalpara">
+                  <div class="field-hint">Used in the letter recipient address and "Copy to: The Principal, &lt;Institution&gt;".</div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="ext-email">External Examiner Email (optional)</label>
+                  <input id="ext-email" type="email" class="form-control" placeholder="e.g., examiner@college.edu.in">
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 3: Internal Examiners (1 to 4, Dept-Locked) -->
+            <div class="sub-block">
+              <div class="sub-block-title">
+                <span>3. Internal Examiners (1 to 4 · Department Faculty Only)</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="badge badge-blue" id="dept-pool-badge">Select Department</span>
+                  <button type="button" class="btn btn-sm" id="sync-dates-btn" title="Copy main From/To dates into all Internal rows">Sync Main Dates</button>
+                  <button type="button" class="btn btn-sm" id="add-internal-btn">+ Add Internal (Max 4)</button>
+                </div>
+              </div>
+
+              <div id="internals-container"></div>
+              <div class="field-hint">Only active faculty from the selected department (including the HoD) appear in the dropdowns. You may set individual dates per internal examiner if duties are split across days.</div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <button type="submit" class="btn btn-primary" id="submit-roster-btn">Submit Practical Roster</button>
+              <button type="button" class="btn" id="reset-form-btn">Reset Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2: SUBMISSIONS & LETTER GENERATION
+           ===================================================== -->
+      <section id="pane-list" class="tab-pane">
+        <div class="stats-strip" id="list-stats-strip"></div>
+
+        <div class="panel-card">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="list-search" type="search" class="form-control search-input" placeholder="Search dept, external, college, internal...">
+              <select id="list-filter-session" class="form-control"><option value="">All Sessions</option></select>
+              <select id="list-filter-dept" class="form-control"><option value="">All Departments</option></select>
+              <select id="list-filter-sem" class="form-control"><option value="">All Semesters</option></select>
+              <select id="list-filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Approved">Approved</option>
+              </select>
+            </div>
+            <div class="toolbar-group" style="flex:0 0 auto;" id="admin-list-exports">
+              <button type="button" class="btn btn-sm" id="export-csv-btn">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="export-summary-pdf-btn">Summary Schedule PDF</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Session &amp; Sem</th>
+                  <th>Department</th>
+                  <th>Exam Date(s)</th>
+                  <th>External Examiner</th>
+                  <th>Internal Examiner(s)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="list-tbody">
+                <tr><td colspan="7" class="empty-state">Loading practical rosters...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-hint" id="list-count-hint" style="margin-top:8px;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: GENERATE APPOINTMENT LETTERS (ADMIN) -->
+  <div id="letters-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letters-modal-title">
+    <div class="modal-box modal-wide">
+      <h3 id="letters-modal-title">Generate Practical Appointment Letters</h3>
+      <div id="letters-modal-subtitle" class="field-hint" style="margin:-4px 0 12px;"></div>
+      <div id="letters-modal-alert" class="alert"></div>
+
+      <div id="letters-modal-body"></div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="btn" id="letters-modal-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    (function () {
+      const session = OfficeSuite.requireAuth('../portal.html', { permission: 'SUBMIT_EXAMINER' });
+      if (!session) return;
+
+      const cfg = window.APP_CONFIG || {};
+      const serverCfg = session.config || {};
+      const esc = OfficeSuite.escapeHtml;
+      const isAdmin = session.user.accountType === 'ADMIN';
+      const userPerms = Array.isArray(session.user.permissions) ? session.user.permissions : [];
+      const hasAccess = isAdmin || userPerms.indexOf('SUBMIT_EXAMINER') !== -1 || userPerms.indexOf('ALL') !== -1;
+      const myUsername = String(session.user.username || '').trim().toLowerCase();
+      const myDept = String(session.user.department || '').trim();
+
+      let facultyList = [];
+      let practicalRosters = [];
+      let letterLog = [];
+      let editingRecordId = null;
+      let activeLettersRosterId = null;
+      const logoCache = {};
+
+      document.title = 'Practical Examination & Examiners — ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ' · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Practical Examination Management';
+
+      /* ---------- Utility Helpers ---------- */
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!msg) { el.className = 'alert'; el.textContent = ''; return; }
+        el.className = 'alert alert-' + type + ' show';
+        el.textContent = msg;
+      }
+
+      function formatDateDisplay(isoDate) {
+        const s = String(isoDate || '').trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return s || '—';
+      }
+
+      function formatDateRange(fromIso, toIso) {
+        const f = formatDateDisplay(fromIso);
+        const t = String(toIso || '').trim() ? formatDateDisplay(toIso) : '';
+        return (t && t !== '—' && t !== f) ? (f + ' to ' + t) : f;
+      }
+
+      function formatOrdinalDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const day = d.getDate();
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const mod100 = day % 100;
+        let suffix = 'th';
+        if (mod100 < 11 || mod100 > 13) {
+          if (day % 10 === 1) suffix = 'st';
+          else if (day % 10 === 2) suffix = 'nd';
+          else if (day % 10 === 3) suffix = 'rd';
+        }
+        return day + suffix + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function parseDDMMYYYYToDate(str) {
+        const m = String(str || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        if (m) return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+        return new Date();
+      }
+
+      function parseInternals(jsonStr) {
+        try {
+          const arr = JSON.parse(String(jsonStr || '[]'));
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function getDeptFaculty(deptName) {
+        const target = String(deptName || '').trim().toLowerCase();
+        if (!target || target === 'all') return [];
+        return facultyList.filter(function (f) {
+          const active = String(f.Status || 'Active').trim().toLowerCase() !== 'inactive';
+          return active && String(f.Department || '').trim().toLowerCase() === target;
+        }).sort(function (a, b) {
+          return String(a.Full_Name || '').localeCompare(String(b.Full_Name || ''));
+        });
+      }
+
+      function loadImageAsDataUrl(src) {
+        if (logoCache[src] !== undefined) return Promise.resolve(logoCache[src]);
+        return new Promise(function (resolve) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              canvas.getContext('2d').drawImage(img, 0, 0);
+              logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
+              resolve(logoCache[src]);
+            } catch (e) {
+              logoCache[src] = null;
+              resolve(null);
+            }
+          };
+          img.onerror = function () { logoCache[src] = null; resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawCenteredLogo(doc, logoObj, centerX, y, maxH) {
+        if (!logoObj || !logoObj.dataUrl) return 0;
+        const ratio = logoObj.w / (logoObj.h || 1);
+        const h = maxH;
+        const w = h * ratio;
+        doc.addImage(logoObj.dataUrl, 'PNG', centerX - w / 2, y, w, h);
+        return h;
+      }
+
+      function fillSelect(selId, defaultLabel, values) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const uniq = Array.from(new Set(values.filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>' +
+          uniq.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        if (uniq.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      function inferDefaultYear(sess) {
+        const m = String(sess || '').match(/(20\d{2})/);
+        return m ? m[1] : String(new Date().getFullYear());
+      }
+
+      /* ---------- Chrome & Role Setup ---------- */
+      function renderChrome() {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (serverCfg.PORTAL_TITLE || cfg.OFFICE_TITLE) + ' · Practical Examinations',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+
+        document.getElementById('status-strip').innerHTML =
+          '<div class="strip-left">' +
+            '<span>' + esc(session.user.fullName) + '</span>' +
+            '<span class="badge ' + (isAdmin ? 'badge-amber' : 'badge-blue') + '">' +
+              esc(isAdmin ? 'ADMIN' : ('HoD · ' + (myDept || 'Department'))) +
+            '</span>' +
+            (serverCfg.CURRENT_SESSION ? '<span class="badge badge-gray">' + esc(serverCfg.CURRENT_SESSION) + '</span>' : '') +
+          '</div>' +
+          '<div class="strip-right">' +
+            '<a href="faculty-duties.html" class="btn btn-sm">My Duties</a>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="logout-btn">Sign Out</button>' +
+          '</div>';
+
+        document.getElementById('logout-btn').addEventListener('click', function () {
+          OfficeSuite.logout('../portal.html');
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        showAlert('global-alert', '', '');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      function setupRoleControls() {
+        const depts = (cfg.DEPARTMENTS || []).filter(function (d) { return d && d.toUpperCase() !== 'ALL'; });
+        const deptSel = document.getElementById('pr-dept');
+
+        if (isAdmin) {
+          deptSel.innerHTML = '<option value="">-- Select Department --</option>' +
+            depts.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+          deptSel.disabled = false;
+          document.getElementById('pr-status-wrap').style.display = 'block';
+          document.getElementById('dept-lock-hint').textContent = 'Selecting a department filters the Internal Examiner dropdowns automatically.';
+          document.getElementById('form-subhint').textContent = 'Admin Mode: submit, edit, approve rosters for any department and issue official Internal & External appointment letters.';
+          document.getElementById('tab-list-label').textContent = '2. All Department Rosters & Letters';
+          document.getElementById('list-filter-dept').style.display = '';
+          document.getElementById('admin-list-exports').style.display = 'flex';
+        } else {
+          const optList = myDept ? [myDept] : depts;
+          deptSel.innerHTML = optList.map(function (d) {
+            return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+          }).join('');
+          if (myDept) {
+            deptSel.value = myDept;
+            deptSel.disabled = true;
+          }
+          document.getElementById('pr-status-wrap').style.display = 'none';
+          document.getElementById('dept-lock-hint').textContent = 'Locked to your department (' + (myDept || 'N/A') + ').';
+          document.getElementById('form-subhint').textContent = 'Nominate the External Examiner and 1–4 Internal Examiners from your department (including yourself). Editable until approved by Admin.';
+          document.getElementById('tab-list-label').textContent = '2. My Department Submissions';
+          document.getElementById('list-filter-dept').style.display = 'none';
+          document.getElementById('admin-list-exports').style.display = 'none';
+        }
+
+        const defaultSess = serverCfg.CURRENT_SESSION || '2026-27';
+        document.getElementById('pr-session').value = defaultSess;
+        document.getElementById('pr-year').value = inferDefaultYear(defaultSess);
+      }
+
+      /* ---------- Internal Examiners Dynamic Builder (1 to 4) ---------- */
+      function getSelectedDepartment() {
+        return isAdmin ? document.getElementById('pr-dept').value : myDept;
+      }
+
+      function buildInternalOptionsHtml(deptFac, selectedUsername) {
+        const sel = String(selectedUsername || '').trim().toLowerCase();
+        if (deptFac.length === 0) {
+          return '<option value="">-- Select Department first --</option>';
+        }
+        return '<option value="">-- Select Internal Examiner --</option>' +
+          deptFac.map(function (f) {
+            const em = String(f.Email || '').trim().toLowerCase();
+            const isHodTag = String(f.Is_HoD || '').toLowerCase() === 'yes' ? ' [HoD]' : '';
+            const label = f.Full_Name + ' (' + (f.Designation || 'Assistant Professor') + ')' + isHodTag;
+            return '<option value="' + esc(em) + '"' + (em === sel ? ' selected' : '') + '>' + esc(label) + '</option>';
+          }).join('');
+      }
+
+      function updateDeptPoolBadge() {
+        const dept = getSelectedDepartment();
+        const pool = getDeptFaculty(dept);
+        const badge = document.getElementById('dept-pool-badge');
+        if (!dept) {
+          badge.textContent = 'Select Department';
+          badge.className = 'badge badge-gray';
+        } else {
+          badge.textContent = dept + ' Pool: ' + pool.length + ' faculty';
+          badge.className = pool.length > 0 ? 'badge badge-blue' : 'badge badge-amber';
+        }
+      }
+
+      function refreshInternalDropdownOptions() {
+        const dept = getSelectedDepartment();
+        const deptFac = getDeptFaculty(dept);
+        updateDeptPoolBadge();
+        document.querySelectorAll('#internals-container .internal-row').forEach(function (rowEl) {
+          const sel = rowEl.querySelector('.int-fac');
+          const prev = sel.value;
+          sel.innerHTML = buildInternalOptionsHtml(deptFac, prev);
+        });
+      }
+
+      function renumberInternalRows() {
+        const rows = document.querySelectorAll('#internals-container .internal-row');
+        rows.forEach(function (r, idx) {
+          r.querySelector('.internal-idx').textContent = '#' + (idx + 1);
+          const delBtn = r.querySelector('.int-del');
+          delBtn.disabled = rows.length <= 1;
+        });
+        document.getElementById('add-internal-btn').disabled = rows.length >= 4;
+      }
+
+      function addInternalRow(prefill) {
+        const wrap = document.getElementById('internals-container');
+        if (wrap.children.length >= 4) return;
+        const deptFac = getDeptFaculty(getSelectedDepartment());
+        const mainFrom = document.getElementById('pr-from').value || '';
+        const mainTo = document.getElementById('pr-to').value || '';
+
+        const uname = prefill ? (prefill.username || prefill.email || '') : '';
+        const fDate = prefill && prefill.fromDate ? prefill.fromDate : mainFrom;
+        const tDate = prefill && prefill.toDate !== undefined ? prefill.toDate : mainTo;
+
+        const div = document.createElement('div');
+        div.className = 'internal-row';
+        div.innerHTML =
+          '<div class="internal-idx">#1</div>' +
+          '<div>' +
+            '<label>Faculty Member (Same Dept) *</label>' +
+            '<select class="form-control int-fac" required>' + buildInternalOptionsHtml(deptFac, uname) + '</select>' +
+          '</div>' +
+          '<div>' +
+            '<label>Duty From *</label>' +
+            '<input type="date" class="form-control int-from" value="' + esc(fDate) + '" required>' +
+          '</div>' +
+          '<div>' +
+            '<label>Duty To (Optional)</label>' +
+            '<input type="date" class="form-control int-to" value="' + esc(tDate) + '">' +
+          '</div>' +
+          '<div>' +
+            '<button type="button" class="btn btn-sm btn-danger int-del" title="Remove row">&times;</button>' +
+          '</div>';
+
+        div.querySelector('.int-del').addEventListener('click', function () {
+          if (wrap.children.length > 1) {
+            div.remove();
+            renumberInternalRows();
+          }
+        });
+        wrap.appendChild(div);
+        renumberInternalRows();
+      }
+
+      document.getElementById('add-internal-btn').addEventListener('click', function () {
+        addInternalRow(null);
+      });
+
+      document.getElementById('sync-dates-btn').addEventListener('click', function () {
+        const mf = document.getElementById('pr-from').value;
+        const mt = document.getElementById('pr-to').value;
+        document.querySelectorAll('#internals-container .internal-row').forEach(function (r) {
+          r.querySelector('.int-from').value = mf;
+          r.querySelector('.int-to').value = mt;
+        });
+      });
+
+      // Auto-propagate main dates into empty internal date inputs when typing new form
+      ['pr-from', 'pr-to'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+          const isFrom = id === 'pr-from';
+          const val = this.value;
+          document.querySelectorAll('#internals-container .internal-row').forEach(function (r) {
+            const inp = r.querySelector(isFrom ? '.int-from' : '.int-to');
+            if (!editingRecordId && !inp.value) inp.value = val;
+          });
+        });
+      });
+
+      document.getElementById('pr-dept').addEventListener('change', function () {
+        refreshInternalDropdownOptions();
+      });
+
+      document.getElementById('ext-desig').addEventListener('change', function () {
+        const showCustom = this.value === 'OTHER';
+        document.getElementById('ext-desig-other-wrap').style.display = showCustom ? 'block' : 'none';
+        document.getElementById('ext-desig-other').required = showCustom;
+      });
+
+      function resetForm(keepSuccessAlert) {
+        editingRecordId = null;
+        if (!keepSuccessAlert) showAlert('form-alert', '', '');
+        document.getElementById('edit-banner').classList.remove('show');
+        document.getElementById('form-heading').textContent = 'Practical Examination & Examiner Nomination Form';
+        document.getElementById('submit-roster-btn').textContent = 'Submit Practical Roster';
+
+        const defaultSess = serverCfg.CURRENT_SESSION || '2026-27';
+        document.getElementById('pr-session').value = defaultSess;
+        document.getElementById('pr-year').value = inferDefaultYear(defaultSess);
+        document.getElementById('pr-status').value = 'Submitted';
+        document.getElementById('pr-program').value = '';
+        if (isAdmin) document.getElementById('pr-dept').value = '';
+        else if (myDept) document.getElementById('pr-dept').value = myDept;
+        document.getElementById('pr-sem').value = '';
+        document.getElementById('pr-from').value = '';
+        document.getElementById('pr-to').value = '';
+
+        document.getElementById('ext-name').value = '';
+        document.getElementById('ext-desig').value = '';
+        document.getElementById('ext-desig-other').value = '';
+        document.getElementById('ext-desig-other-wrap').style.display = 'none';
+        document.getElementById('ext-desig-other').required = false;
+        document.getElementById('ext-inst').value = '';
+        document.getElementById('ext-email').value = '';
+
+        document.getElementById('internals-container').innerHTML = '';
+        updateDeptPoolBadge();
+        addInternalRow(null);
+      }
+
+      document.getElementById('reset-form-btn').addEventListener('click', function () { resetForm(false); });
+      document.getElementById('cancel-edit-btn').addEventListener('click', function () { resetForm(false); });
+
+      function loadRecordIntoForm(r) {
+        editingRecordId = r.Record_ID;
+        showAlert('form-alert', '', '');
+        document.getElementById('edit-banner').classList.add('show');
+        document.getElementById('edit-banner-text').textContent =
+          'Editing ' + r.Record_ID + ' — ' + r.Department + ' (' + r.Semester + ', ' + r.Session + ')';
+        document.getElementById('form-heading').textContent = 'Edit Practical Roster (' + r.Record_ID + ')';
+        document.getElementById('submit-roster-btn').textContent = 'Update Practical Roster';
+
+        document.getElementById('pr-session').value = r.Session || '';
+        document.getElementById('pr-year').value = r.Exam_Year || inferDefaultYear(r.Session);
+        document.getElementById('pr-status').value = String(r.Status || 'Submitted') === 'Approved' ? 'Approved' : 'Submitted';
+        document.getElementById('pr-program').value = r.Program || '';
+        if (isAdmin) {
+          document.getElementById('pr-dept').value = r.Department || '';
+        }
+        document.getElementById('pr-sem').value = r.Semester || '';
+        document.getElementById('pr-from').value = r.Exam_From || '';
+        document.getElementById('pr-to').value = r.Exam_To || '';
+
+        document.getElementById('ext-name').value = r.External_Name || '';
+        const desigSel = document.getElementById('ext-desig');
+        const extDesigVal = String(r.External_Designation || '').trim();
+        const hasOpt = Array.from(desigSel.options).some(function (o) { return o.value === extDesigVal; });
+        if (hasOpt) {
+          desigSel.value = extDesigVal;
+          document.getElementById('ext-desig-other-wrap').style.display = 'none';
+          document.getElementById('ext-desig-other').value = '';
+          document.getElementById('ext-desig-other').required = false;
+        } else if (extDesigVal) {
+          desigSel.value = 'OTHER';
+          document.getElementById('ext-desig-other-wrap').style.display = 'block';
+          document.getElementById('ext-desig-other').value = extDesigVal;
+          document.getElementById('ext-desig-other').required = true;
+        } else {
+          desigSel.value = '';
+        }
+
+        document.getElementById('ext-inst').value = r.External_Institution || '';
+        document.getElementById('ext-email').value = r.External_Email || '';
+
+        const wrap = document.getElementById('internals-container');
+        wrap.innerHTML = '';
+        updateDeptPoolBadge();
+        const internals = parseInternals(r.Internals_JSON);
+        if (internals.length > 0) {
+          internals.forEach(function (it) { addInternalRow(it); });
+        } else {
+          addInternalRow(null);
+        }
+
+        switchTab('form');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ---------- Submit / Update Practical Roster ---------- */
+      document.getElementById('practical-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('form-alert', '', '');
+
+        const sessionVal = document.getElementById('pr-session').value.trim();
+        const examYear = document.getElementById('pr-year').value.trim();
+        const program = document.getElementById('pr-program').value;
+        const department = getSelectedDepartment();
+        const semester = document.getElementById('pr-sem').value;
+        const examFrom = document.getElementById('pr-from').value;
+        const examTo = document.getElementById('pr-to').value;
+
+        const extName = document.getElementById('ext-name').value.trim();
+        let extDesig = document.getElementById('ext-desig').value;
+        if (extDesig === 'OTHER') extDesig = document.getElementById('ext-desig-other').value.trim();
+        const extInst = document.getElementById('ext-inst').value.trim();
+        const extEmail = document.getElementById('ext-email').value.trim();
+
+        if (!sessionVal || !examYear || !program || !department || !semester || !examFrom || !extName || !extDesig || !extInst) {
+          showAlert('form-alert', 'error', 'Please fill in all required (*) fields.');
+          return;
+        }
+        if (examTo && examTo < examFrom) {
+          showAlert('form-alert', 'error', 'Exam "To" date cannot be earlier than "From" date.');
+          return;
+        }
+
+        const deptFac = getDeptFaculty(department);
+        const internals = [];
+        const seenUsers = {};
+        let rowErr = '';
+
+        document.querySelectorAll('#internals-container .internal-row').forEach(function (rowEl, idx) {
+          if (rowErr) return;
+          const u = String(rowEl.querySelector('.int-fac').value || '').trim().toLowerCase();
+          const fDate = rowEl.querySelector('.int-from').value;
+          const tDate = rowEl.querySelector('.int-to').value;
+          if (!u) { rowErr = 'Select an Internal Examiner in row #' + (idx + 1) + '.'; return; }
+          if (seenUsers[u]) { rowErr = 'Same Internal Examiner cannot be selected twice (row #' + (idx + 1) + ').'; return; }
+          if (!fDate) { rowErr = 'Enter duty "From" date for Internal Examiner #' + (idx + 1) + '.'; return; }
+          if (tDate && tDate < fDate) { rowErr = 'Duty "To" date cannot be before "From" date in Internal Examiner #' + (idx + 1) + '.'; return; }
+
+          const fac = deptFac.find(function (f) { return String(f.Email || '').trim().toLowerCase() === u; });
+          if (!fac) { rowErr = 'Selected Internal Examiner in row #' + (idx + 1) + ' is not in Department of ' + department + '.'; return; }
+
+          seenUsers[u] = true;
+          internals.push({
+            facultyId: fac.Faculty_ID || '',
+            username: u,
+            name: fac.Full_Name || u,
+            designation: fac.Designation || 'Assistant Professor',
+            fromDate: fDate,
+            toDate: tDate || ''
+          });
+        });
+
+        if (rowErr) { showAlert('form-alert', 'error', rowErr); return; }
+        if (internals.length === 0) {
+          showAlert('form-alert', 'error', 'Add at least one Internal Examiner.');
+          return;
+        }
+
+        const payloadData = {
+          Session: sessionVal,
+          Exam_Year: examYear,
+          Program: program,
+          Department: department,
+          Semester: semester,
+          Exam_From: examFrom,
+          Exam_To: examTo || '',
+          External_Name: extName,
+          External_Designation: extDesig,
+          External_Institution: extInst,
+          External_Email: extEmail,
+          Internals_JSON: JSON.stringify(internals),
+          Status: isAdmin ? document.getElementById('pr-status').value : 'Submitted'
+        };
+
+        const btn = document.getElementById('submit-roster-btn');
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = editingRecordId ? 'Updating...' : 'Submitting...';
+
+        try {
+          if (editingRecordId) {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Practical_Rosters',
+              matchKey: 'Record_ID',
+              matchValue: editingRecordId,
+              requiredPermission: 'SUBMIT_EXAMINER',
+              data: payloadData
+            });
+          } else {
+            await OfficeSuite.apiCall('append', {
+              tab: 'Practical_Rosters',
+              requiredPermission: 'SUBMIT_EXAMINER',
+              data: payloadData
+            });
+          }
+
+          const wasEdit = !!editingRecordId;
+          await loadAllData();
+          resetForm(true);
+          showAlert(
+            'form-alert',
+            'success',
+            wasEdit
+              ? 'Practical roster updated successfully.'
+              : 'Practical roster submitted for Department of ' + department + ' (' + semester + ').'
+          );
+        } catch (err) {
+          showAlert('form-alert', 'error', err.message || 'Could not save practical roster.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      /* ---------- Load All Data ---------- */
+      async function loadAllData() {
+        showAlert('global-alert', '', '');
+        const btn = document.getElementById('refresh-btn');
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const tabsToRead = ['Faculty_List', 'Practical_Rosters', 'Letter_Log'];
+          const res = await OfficeSuite.apiCall('batchread', { tabs: tabsToRead });
+          const R = (res && res.results) ? res.results : {};
+          facultyList = (R.Faculty_List && R.Faculty_List.rows) ? R.Faculty_List.rows : [];
+          practicalRosters = (R.Practical_Rosters && R.Practical_Rosters.rows) ? R.Practical_Rosters.rows : [];
+          letterLog = (R.Letter_Log && R.Letter_Log.rows) ? R.Letter_Log.rows : [];
+
+          refreshInternalDropdownOptions();
+          renderSubmissionsTab();
+          if (activeLettersRosterId) {
+            renderLettersModalContent(activeLettersRosterId);
+          }
+        } catch (err) {
+          showAlert('global-alert', 'error', err.message || 'Could not load practical rosters.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Refresh Data';
+        }
+      }
+
+      document.getElementById('refresh-btn').addEventListener('click', loadAllData);
+
+      /* =====================================================
+         TAB 2: SUBMISSIONS TABLE & ADMIN ACTIONS
+         ===================================================== */
+      function getFilteredRosters() {
+        const q = String(document.getElementById('list-search').value || '').trim().toLowerCase();
+        const fSess = document.getElementById('list-filter-session').value;
+        const fDept = isAdmin ? document.getElementById('list-filter-dept').value : '';
+        const fSem = document.getElementById('list-filter-sem').value;
+        const fStat = document.getElementById('list-filter-status').value;
+
+        return practicalRosters.filter(function (r) {
+          if (fSess && r.Session !== fSess) return false;
+          if (fDept && r.Department !== fDept) return false;
+          if (fSem && r.Semester !== fSem) return false;
+          if (fStat && String(r.Status || 'Submitted').toLowerCase() !== fStat.toLowerCase()) return false;
+          if (q) {
+            const hay = [
+              r.Record_ID, r.Session, r.Program, r.Department, r.Semester,
+              r.External_Name, r.External_Institution, r.External_Email, r.Internals_JSON, r.Status
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).slice().reverse();
+      }
+
+      function renderSubmissionsTab() {
+        fillSelect('list-filter-session', 'All Sessions', practicalRosters.map(function (r) { return r.Session; }));
+        if (isAdmin) fillSelect('list-filter-dept', 'All Departments', practicalRosters.map(function (r) { return r.Department; }));
+        fillSelect('list-filter-sem', 'All Semesters', practicalRosters.map(function (r) { return r.Semester; }));
+
+        const total = practicalRosters.length;
+        const pending = practicalRosters.filter(function (r) { return String(r.Status || 'Submitted').toUpperCase() !== 'APPROVED'; }).length;
+        const approved = total - pending;
+        let internalCount = 0;
+        practicalRosters.forEach(function (r) { internalCount += parseInternals(r.Internals_JSON).length; });
+
+        const pill = document.getElementById('pending-pill');
+        pill.textContent = pending;
+        pill.style.display = (isAdmin && pending > 0) ? 'inline-flex' : 'none';
+
+        document.getElementById('list-stats-strip').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Total Practical Rosters</div><div class="mini-stat-val">' + total + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Pending Approval</div><div class="mini-stat-val" style="color:' + (pending > 0 ? '#b45309' : '#15803d') + ';">' + pending + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Approved</div><div class="mini-stat-val" style="color:#15803d;">' + approved + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Internal Examiner Slots</div><div class="mini-stat-val">' + internalCount + '</div></div>';
+
+        const rows = getFilteredRosters();
+        document.getElementById('list-count-hint').textContent = 'Showing ' + rows.length + ' of ' + total + ' practical roster(s).';
+        const tbody = document.getElementById('list-tbody');
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No practical rosters submitted yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (r) {
+          const isApproved = String(r.Status || '').trim().toUpperCase() === 'APPROVED';
+          const internals = parseInternals(r.Internals_JSON);
+          const intHtml = internals.length > 0
+            ? internals.map(function (it, idx) {
+                const dt = formatDateRange(it.fromDate || r.Exam_From, it.toDate);
+                return '<div class="chip">' + (idx + 1) + '. ' + esc(it.name || it.username) + ' · ' + esc(dt) + '</div>';
+              }).join('<br>')
+            : '<span class="field-hint">None</span>';
+
+          const amIInternal = internals.some(function (it) {
+            return String(it.username || it.email || '').trim().toLowerCase() === myUsername;
+          });
+
+          let actionsHtml = '';
+          if (isAdmin) {
+            actionsHtml =
+              '<div class="row-actions">' +
+                '<button type="button" class="btn btn-sm ' + (isApproved ? '' : 'btn-primary') + '" data-act="toggle-approve" data-id="' + esc(r.Record_ID) + '">' +
+                  (isApproved ? 'Unlock' : 'Approve') +
+                '</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-act="letters" data-id="' + esc(r.Record_ID) + '">Letters PDF</button>' +
+                '<button type="button" class="btn btn-sm" data-act="edit" data-id="' + esc(r.Record_ID) + '">Edit</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-act="delete" data-id="' + esc(r.Record_ID) + '">Del</button>' +
+              '</div>';
+          } else {
+            if (!isApproved) {
+              actionsHtml =
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-act="edit" data-id="' + esc(r.Record_ID) + '">Edit</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-act="delete" data-id="' + esc(r.Record_ID) + '">Del</button>' +
+                '</div>';
+            } else {
+              actionsHtml =
+                '<div class="row-actions">' +
+                  (amIInternal ? '<button type="button" class="btn btn-primary btn-sm" data-act="hod-self-letter" data-id="' + esc(r.Record_ID) + '">My Internal Letter</button>' : '') +
+                  '<span class="field-hint" style="margin:0;">Locked (Approved)</span>' +
+                '</div>';
+            }
+          }
+
+          return (
+            '<tr>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(r.Semester || '—') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(r.Session || '') + ' · Exam ' + esc(r.Exam_Year || '') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc((r.Program || '').split(':')[0].trim()) + '</div>' +
+              '</td>' +
+              '<td style="font-weight:700;">' + esc(r.Department || '—') + '</td>' +
+              '<td style="white-space:nowrap;font-weight:600;">' + esc(formatDateRange(r.Exam_From, r.Exam_To)) + '</td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + esc(r.External_Name || '—') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(r.External_Designation || '') + '</div>' +
+                '<div class="field-hint" style="margin:0;">' + esc(r.External_Institution || '') + '</div>' +
+                (r.External_Email ? '<div class="field-hint" style="margin:0;">' + esc(r.External_Email) + '</div>' : '') +
+              '</td>' +
+              '<td>' + intHtml + '</td>' +
+              '<td><span class="badge ' + (isApproved ? 'badge-green' : 'badge-amber') + '">' + esc(r.Status || 'Submitted') + '</span></td>' +
+              '<td>' + actionsHtml + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['list-search', 'list-filter-session', 'list-filter-dept', 'list-filter-sem', 'list-filter-status'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'list-search' ? 'input' : 'change', renderSubmissionsTab);
+      });
+
+      document.getElementById('list-tbody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-act');
+        const id = btn.getAttribute('data-id');
+        const row = practicalRosters.find(function (r) { return r.Record_ID === id; });
+        if (!row) return;
+
+        if (act === 'edit') {
+          loadRecordIntoForm(row);
+        } else if (act === 'delete') {
+          if (!window.confirm('Delete practical roster for ' + row.Department + ' (' + row.Semester + ')?')) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('delete', {
+              tab: 'Practical_Rosters',
+              matchKey: 'Record_ID',
+              matchValue: id,
+              requiredPermission: 'SUBMIT_EXAMINER'
+            });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Deleted practical roster ' + id + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Delete failed.');
+            btn.disabled = false;
+          }
+        } else if (act === 'toggle-approve') {
+          const isApproved = String(row.Status || '').toUpperCase() === 'APPROVED';
+          const nextStatus = isApproved ? 'Submitted' : 'Approved';
+          const msg = isApproved
+            ? 'Unlock this roster back to Submitted so the HoD can edit it?'
+            : 'Approve practical roster for ' + row.Department + ' (' + row.Semester + ')? Internal examiners will be able to see it under My Exam Duties.';
+          if (!window.confirm(msg)) return;
+          btn.disabled = true;
+          try {
+            await OfficeSuite.apiCall('update', {
+              tab: 'Practical_Rosters',
+              matchKey: 'Record_ID',
+              matchValue: id,
+              data: { Status: nextStatus }
+            });
+            await loadAllData();
+            showAlert('global-alert', 'success', 'Roster ' + id + ' marked as ' + nextStatus + '.');
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not update status.');
+            btn.disabled = false;
+          }
+        } else if (act === 'letters') {
+          openLettersModal(id);
+        } else if (act === 'hod-self-letter') {
+          const internals = parseInternals(row.Internals_JSON);
+          const mySlot = internals.find(function (it) {
+            return String(it.username || it.email || '').trim().toLowerCase() === myUsername;
+          });
+          if (!mySlot) return;
+          btn.disabled = true;
+          const orig = btn.textContent;
+          btn.textContent = 'Generating...';
+          try {
+            await generateInternalLettersPdf(row, [mySlot]);
+          } catch (err) {
+            showAlert('global-alert', 'error', err.message || 'Could not generate letter.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        }
+      });
+
+      /* =====================================================
+         OFFICIAL PRACTICAL LETTER PDF GENERATOR (jsPDF)
+         Clean English Principal's Header (No Assamese line),
+         Identical Top & Bottom Memo Nos., Blank Foxit Signature
+         ===================================================== */
+      function buildInternalDutyHash(roster, slot) {
+        const fromStr = formatDateDisplay(slot.fromDate || roster.Exam_From);
+        const toStr = slot.toDate ? formatDateDisplay(slot.toDate) : '';
+        // Strictly matches tools/faculty-duties.html so both portals reuse the exact same Memo No.
+        return 'PRAC-INT-' + roster.Record_ID + '-' + fromStr + '-' + toStr;
+      }
+
+      function buildExternalDutyHash(roster) {
+        const fromStr = formatDateDisplay(roster.Exam_From);
+        const toStr = roster.Exam_To ? formatDateDisplay(roster.Exam_To) : '';
+        return 'PRAC-EXT-' + roster.Record_ID + '-' + fromStr + '-' + toStr + '-' +
+          String(roster.External_Name || '').trim().toLowerCase() + '-' +
+          String(roster.External_Institution || '').trim().toLowerCase();
+      }
+
+      function drawPracticalLetterPage(doc, govtLogo, opts) {
+        const pw = doc.internal.pageSize.getWidth();
+        const principalName = serverCfg.PRINCIPAL_NAME || 'Dr. Navajyoti Sarmah';
+        const sigName = serverCfg.SIGNATORY_NAME || 'Dr. Hari Prasad Goutam';
+        const sigTitle = serverCfg.SIGNATORY_TITLE || 'Vice-Principal';
+        const ordDate = formatOrdinalDate(parseDDMMYYYYToDate(opts.issueDate));
+
+        // 1. Clean English Principal's Header with Govt Logo (Assam Sarkar inside logo, NO Assamese college name)
+        let y = 11;
+        const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 16);
+        y += lh ? lh + 4.5 : 5;
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(15, 15, 15);
+        doc.text('OFFICE OF THE PRINCIPAL', pw / 2, y, { align: 'center' });
+        y += 5;
+        doc.setFontSize(12);
+        doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+        y += 4.8;
+        doc.setFontSize(10);
+        doc.text('AMJONGA, GOALPARA-783124', pw / 2, y, { align: 'center' });
+        y += 4.5;
+        doc.setFont('times', 'normal');
+        doc.setFontSize(8.5);
+        doc.text(
+          'Website:' + (serverCfg.OFFICE_WEBSITE || 'www.pduamamjonga.ac.in') +
+          ' ::: Email:' + (serverCfg.OFFICE_EMAIL || 'modelcollegeamjonga@gmail.com') +
+          ' ::: Contact No.: ' + (serverCfg.OFFICE_PHONE || '9435849434'),
+          pw / 2, y, { align: 'center' }
+        );
+        y += 2.5;
+        doc.setDrawColor(40, 40, 40);
+        doc.setLineWidth(0.5);
+        doc.line(20, y, pw - 20, y);
+        y += 9;
+
+        // 2. Top Memo No. & Date (strictly identical to bottom)
+        doc.setFont('times', 'bold');
+        doc.setFontSize(10.5);
+        doc.text('Memo No: ' + opts.memoNo, 20, y);
+        doc.text('Dated Amjonga the ' + ordDate, pw - 20, y, { align: 'right' });
+        y += 10;
+
+        // 3. From block
+        doc.setFont('times', 'bold');
+        doc.setFontSize(11);
+        doc.text('From:', 20, y);
+        doc.setFont('times', 'normal');
+        doc.text(principalName, 34, y);
+        y += 5.2;
+        doc.text('Principal', 34, y);
+        y += 5.2;
+        doc.text('PDUAM, Amjonga, Goalpara', 34, y);
+        y += 10;
+
+        // 4. To block
+        doc.setFont('times', 'bold');
+        doc.text('To:', 20, y);
+        doc.setFont('times', 'normal');
+        const toLine1 = doc.splitTextToSize(opts.recipientName + (opts.recipientDesig ? ', ' + opts.recipientDesig : ''), pw - 54);
+        doc.text(toLine1, 34, y);
+        y += toLine1.length * 5.2;
+        const toLine2 = doc.splitTextToSize(opts.recipientAddress, pw - 54);
+        doc.text(toLine2, 34, y);
+        y += toLine2.length * 5.2 + 7;
+
+        // 5. Subject
+        const roleLabel = opts.isExternal ? 'External Examiner' : 'Internal Examiner';
+        const articleRole = opts.isExternal ? 'an External Examiner' : 'an Internal Examiner';
+        doc.setFont('times', 'bold');
+        const subj = 'Sub: Appointment as ' + roleLabel + ' for the Practical Examination of FYUGP ' + opts.semester + ' (GU) Examination, ' + opts.examYear;
+        const subjLines = doc.splitTextToSize(subj, pw - 40);
+        doc.text(subjLines, 20, y);
+        y += subjLines.length * 5.4 + 6;
+
+        // 6. Salutation & Body
+        doc.setFont('times', 'normal');
+        doc.text('Dear Sir/Madam,', 20, y);
+        y += 8;
+
+        const para = 'The undersigned is pleased to appoint you, authorized by the Gauhati University, Guwahati, Assam, as ' + articleRole +
+          ' in the Subject of ' + opts.department + ' in connection with the FYUGP ' + opts.semester + ' (GU) Examination, ' + opts.examYear + '.';
+        const paraLines = doc.splitTextToSize(para, pw - 40);
+        doc.text(paraLines, 20, y);
+        y += paraLines.length * 5.4 + 5;
+
+        doc.text('Your kind co-operation is highly solicited.', 28, y);
+        y += 9;
+
+        doc.setFont('times', 'bold');
+        doc.text('Date of Practical Examination: ' + opts.dateText, 28, y);
+        y += 16;
+
+        // 7. Blank Foxit-ready signature block above Dr. Hari Prasad Goutam, Vice-Principal, For Principal
+        doc.setFont('times', 'normal');
+        doc.text('Yours Faithfully,', pw - 22, y, { align: 'right' });
+        y += 20;
+        doc.setFont('times', 'bold');
+        doc.text(sigName, pw - 22, y, { align: 'right' });
+        y += 5;
+        doc.setFont('times', 'normal');
+        doc.text(sigTitle, pw - 22, y, { align: 'right' });
+        y += 5;
+        doc.text('For Principal,', pw - 22, y, { align: 'right' });
+        y += 5;
+        doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+        y += 11;
+
+        // 8. Bottom Memo No. (strictly identical to top)
+        doc.setFont('times', 'bold');
+        doc.setFontSize(10);
+        doc.text('Memo No: ' + opts.memoNo, 20, y);
+        doc.text('Dated Amjonga the ' + ordDate, pw - 20, y, { align: 'right' });
+        y += 7.5;
+
+        // 9. Dynamic Copy to:
+        doc.text('Copy to:', 20, y);
+        y += 5.4;
+        doc.setFont('times', 'normal');
+        opts.copyToLines.forEach(function (line, idx) {
+          const wrapped = doc.splitTextToSize((idx + 1) + '. ' + line, pw - 48);
+          doc.text(wrapped, 28, y);
+          y += wrapped.length * 5;
+        });
+
+        y += 13;
+        doc.text('For Principal,', pw - 22, y, { align: 'right' });
+        y += 5;
+        doc.text('PDUAM, Amjonga, Goalpara', pw - 22, y, { align: 'right' });
+      }
+
+      async function generateExternalLetterPdf(roster) {
+        const sessionVal = roster.Session || serverCfg.CURRENT_SESSION || '2026-27';
+        const examYear = roster.Exam_Year || inferDefaultYear(sessionVal);
+        const dateText = formatDateRange(roster.Exam_From, roster.Exam_To);
+        const extInst = String(roster.External_Institution || '').trim();
+        const extAddress = /^dept\.?\b|^department\b/i.test(extInst)
+          ? extInst
+          : ('Department of ' + roster.Department + ', ' + extInst);
+
+        const memoRes = await OfficeSuite.apiCall('issuememos', {
+          examId: roster.Record_ID,
+          session: sessionVal,
+          category: 'Practical External',
+          categoryCode: 'Prac-Ext.',
+          subject: 'External Examiner — ' + roster.Department + ' (' + roster.Semester + ')',
+          recipients: [{
+            facultyId: '',
+            username: '',
+            name: roster.External_Name,
+            designationCollege: (roster.External_Designation || '') + ', ' + extInst,
+            dutyHash: buildExternalDutyHash(roster),
+            remarks: roster.Program + ' · ' + roster.Semester + ' (' + dateText + ')'
+          }]
+        });
+
+        const memoInfo = (memoRes.assigned && memoRes.assigned[0])
+          ? memoRes.assigned[0]
+          : { memoNo: 'ACAD/Exam/Prac-Ext./' + sessionVal + '/-', issueDate: '' };
+
+        const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        drawPracticalLetterPage(doc, govtLogo, {
+          isExternal: true,
+          memoNo: memoInfo.memoNo,
+          issueDate: memoInfo.issueDate,
+          recipientName: roster.External_Name,
+          recipientDesig: roster.External_Designation,
+          recipientAddress: extAddress,
+          department: roster.Department,
+          semester: roster.Semester,
+          examYear: examYear,
+          dateText: dateText,
+          copyToLines: [
+            'The Controller of Examination, Gauhati University, Guwahati-14',
+            'The Principal, ' + extInst + ' for kind information and necessary action.',
+            'Office File'
+          ]
+        });
+
+        const safeName = String(roster.External_Name || 'External').replace(/[^A-Za-z0-9]+/g, '_');
+        doc.save('External_Examiner_' + roster.Department + '_' + roster.Semester.replace(/\s+/g, '_') + '_' + safeName + '.pdf');
+
+        const logRes = await OfficeSuite.apiCall('read', { tab: 'Letter_Log' });
+        letterLog = logRes.rows || [];
+        return memoInfo;
+      }
+
+      async function generateInternalLettersPdf(roster, slots) {
+        if (!slots || slots.length === 0) throw new Error('No internal examiners selected.');
+        const sessionVal = roster.Session || serverCfg.CURRENT_SESSION || '2026-27';
+        const examYear = roster.Exam_Year || inferDefaultYear(sessionVal);
+
+        const recipients = slots.map(function (s) {
+          const dateText = formatDateRange(s.fromDate || roster.Exam_From, s.toDate);
+          return {
+            facultyId: s.facultyId || '',
+            username: String(s.username || s.email || '').trim().toLowerCase(),
+            name: s.name || s.username,
+            designationCollege: (s.designation || 'Assistant Professor') + ', Department of ' + roster.Department + ', PDUAM, Amjonga',
+            dutyHash: buildInternalDutyHash(roster, s),
+            remarks: roster.Program + ' · ' + roster.Semester + ' (' + dateText + ')'
+          };
+        });
+
+        const memoRes = await OfficeSuite.apiCall('issuememos', {
+          examId: roster.Record_ID,
+          session: sessionVal,
+          category: 'Practical Internal',
+          categoryCode: 'Prac-Int.',
+          subject: 'Internal Examiner — ' + roster.Department + ' (' + roster.Semester + ')',
+          recipients: recipients
+        });
+
+        const memoMap = {};
+        (memoRes.assigned || []).forEach(function (m) {
+          memoMap[String(m.username || '').toLowerCase()] = m;
+        });
+
+        const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        slots.forEach(function (s, idx) {
+          if (idx > 0) doc.addPage();
+          const u = String(s.username || s.email || '').trim().toLowerCase();
+          const memoInfo = memoMap[u] || { memoNo: 'ACAD/Exam/Prac-Int./' + sessionVal + '/-', issueDate: '' };
+          const dateText = formatDateRange(s.fromDate || roster.Exam_From, s.toDate);
+
+          drawPracticalLetterPage(doc, govtLogo, {
+            isExternal: false,
+            memoNo: memoInfo.memoNo,
+            issueDate: memoInfo.issueDate,
+            recipientName: s.name || u,
+            recipientDesig: s.designation || 'Assistant Professor',
+            recipientAddress: 'Department of ' + roster.Department + ', PDUAM, Amjonga',
+            department: roster.Department,
+            semester: roster.Semester,
+            examYear: examYear,
+            dateText: dateText,
+            copyToLines: [
+              'The Controller of Examination, Gauhati University, Guwahati-14',
+              'Office File'
+            ]
+          });
+        });
+
+        const suffix = slots.length === 1
+          ? String(slots[0].name || 'Internal').replace(/[^A-Za-z0-9]+/g, '_')
+          : 'All_Internals';
+        doc.save('Internal_Examiner_' + roster.Department + '_' + roster.Semester.replace(/\s+/g, '_') + '_' + suffix + '.pdf');
+
+        const logRes = await OfficeSuite.apiCall('read', { tab: 'Letter_Log' });
+        letterLog = logRes.rows || [];
+        return memoRes;
+      }
+
+      /* ---------- Letters Modal (Admin) ---------- */
+      function findActiveMemo(examId, catCode, username, name) {
+        const u = String(username || '').trim().toLowerCase();
+        const n = String(name || '').trim().toLowerCase();
+        return letterLog.slice().reverse().find(function (l) {
+          if (l.Exam_ID !== examId || l.Category_Code !== catCode) return false;
+          if (String(l.Status || '').toLowerCase() !== 'issued') return false;
+          if (u) return String(l.Recipient_Username || '').trim().toLowerCase() === u;
+          return String(l.Recipient_Name || '').trim().toLowerCase() === n;
+        }) || null;
+      }
+
+      function renderLettersModalContent(recordId) {
+        const r = practicalRosters.find(function (x) { return x.Record_ID === recordId; });
+        if (!r) return;
+        const isApproved = String(r.Status || '').toUpperCase() === 'APPROVED';
+        const internals = parseInternals(r.Internals_JSON);
+
+        document.getElementById('letters-modal-title').textContent =
+          'Practical Appointment Letters — ' + r.Department + ' (' + r.Semester + ')';
+        document.getElementById('letters-modal-subtitle').textContent =
+          r.Program + ' · Session: ' + r.Session + ' · Exam Date(s): ' + formatDateRange(r.Exam_From, r.Exam_To) +
+          ' · Status: ' + (r.Status || 'Submitted');
+
+        let html = '';
+        if (!isApproved) {
+          html += '<div class="alert alert-info show" style="margin-bottom:12px;">Note: This roster is still <strong>Submitted</strong> (not Approved yet). Approving it also makes the Internal Examiner letters available to faculty under My Exam Duties.</div>';
+        }
+
+        const extMemo = findActiveMemo(r.Record_ID, 'Prac-Ext.', '', r.External_Name);
+        html +=
+          '<div class="sub-block" style="margin-bottom:12px;">' +
+            '<div class="sub-block-title"><span>External Examiner Letter (Prac-Ext.)</span></div>' +
+            '<div class="letter-item">' +
+              '<div class="letter-item-info">' +
+                '<strong>' + esc(r.External_Name) + '</strong> (' + esc(r.External_Designation) + ')<br>' +
+                '<span class="field-hint" style="margin:0;">' + esc(r.External_Institution) + ' · ' + esc(formatDateRange(r.Exam_From, r.Exam_To)) + '</span>' +
+                (extMemo ? '<div class="field-hint" style="margin:2px 0 0;color:#15803d;font-weight:600;">Active Memo: ' + esc(extMemo.Memo_No) + ' (' + esc(extMemo.Issue_Date) + ')</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-gen-letter="external">Download External PDF</button>' +
+            '</div>' +
+          '</div>';
+
+        html +=
+          '<div class="sub-block" style="margin-bottom:0;">' +
+            '<div class="sub-block-title">' +
+              '<span>Internal Examiner Letters (Prac-Int.)</span>' +
+              (internals.length > 1 ? '<button type="button" class="btn btn-primary btn-sm" data-gen-letter="all-internals">Download All ' + internals.length + ' Internals (Combined PDF)</button>' : '') +
+            '</div>' +
+            internals.map(function (it, idx) {
+              const intMemo = findActiveMemo(r.Record_ID, 'Prac-Int.', it.username, it.name);
+              return (
+                '<div class="letter-item">' +
+                  '<div class="letter-item-info">' +
+                    '<strong>' + (idx + 1) + '. ' + esc(it.name || it.username) + '</strong> (' + esc(it.designation || 'Assistant Professor') + ')<br>' +
+                    '<span class="field-hint" style="margin:0;">Duty Date(s): ' + esc(formatDateRange(it.fromDate || r.Exam_From, it.toDate)) + '</span>' +
+                    (intMemo ? '<div class="field-hint" style="margin:2px 0 0;color:#15803d;font-weight:600;">Active Memo: ' + esc(intMemo.Memo_No) + ' (' + esc(intMemo.Issue_Date) + ')</div>' : '') +
+                  '</div>' +
+                  '<button type="button" class="btn btn-sm" data-gen-letter="internal" data-int-idx="' + idx + '">Download PDF</button>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+
+        document.getElementById('letters-modal-body').innerHTML = html;
+      }
+
+      function openLettersModal(recordId) {
+        activeLettersRosterId = recordId;
+        showAlert('letters-modal-alert', '', '');
+        renderLettersModalContent(recordId);
+        document.getElementById('letters-modal').classList.add('open');
+      }
+
+      document.getElementById('letters-modal-close').addEventListener('click', function () {
+        document.getElementById('letters-modal').classList.remove('open');
+        activeLettersRosterId = null;
+      });
+      document.getElementById('letters-modal').addEventListener('click', function (e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          activeLettersRosterId = null;
+        }
+      });
+
+      document.getElementById('letters-modal-body').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-gen-letter]');
+        if (!btn || !activeLettersRosterId) return;
+        const r = practicalRosters.find(function (x) { return x.Record_ID === activeLettersRosterId; });
+        if (!r) return;
+
+        const kind = btn.getAttribute('data-gen-letter');
+        showAlert('letters-modal-alert', '', '');
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'Issuing Memo...';
+
+        try {
+          if (kind === 'external') {
+            const m = await generateExternalLetterPdf(r);
+            showAlert('letters-modal-alert', 'success', 'External Examiner letter downloaded (' + m.memoNo + ').');
+          } else if (kind === 'all-internals') {
+            const internals = parseInternals(r.Internals_JSON);
+            const res = await generateInternalLettersPdf(r, internals);
+            showAlert('letters-modal-alert', 'success', 'Downloaded ' + internals.length + ' Internal Examiner letters (New memos: ' + res.newlyIssued + ').');
+          } else if (kind === 'internal') {
+            const idx = parseInt(btn.getAttribute('data-int-idx'), 10);
+            const internals = parseInternals(r.Internals_JSON);
+            if (!internals[idx]) return;
+            const res = await generateInternalLettersPdf(r, [internals[idx]]);
+            const mNo = (res.assigned && res.assigned[0]) ? res.assigned[0].memoNo : '';
+            showAlert('letters-modal-alert', 'success', 'Internal Examiner letter downloaded (' + mNo + ').');
+          }
+          renderLettersModalContent(activeLettersRosterId);
+        } catch (err) {
+          showAlert('letters-modal-alert', 'error', err.message || 'Could not generate letter.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
+      /* ---------- Admin Summary Schedule Exports (CSV & PDF) ---------- */
+      document.getElementById('export-csv-btn').addEventListener('click', function () {
+        const rows = getFilteredRosters();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No practical rosters to export.'); return; }
+        const cols = ['Record_ID', 'Session', 'Exam_Year', 'Program', 'Department', 'Semester', 'Exam_From', 'Exam_To', 'External_Name', 'External_Designation', 'External_Institution', 'External_Email', 'Internals', 'Status'];
+        const csvLines = [cols.join(',')].concat(rows.map(function (r) {
+          const intSummary = parseInternals(r.Internals_JSON).map(function (it) {
+            return it.name + ' (' + formatDateRange(it.fromDate || r.Exam_From, it.toDate) + ')';
+          }).join('; ');
+          const obj = Object.assign({}, r, { Internals: intSummary });
+          return cols.map(function (c) { return '"' + String(obj[c] || '').replace(/"/g, '""') + '"'; }).join(',');
+        }));
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'PDUAM_Practical_Examinations_Summary.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('export-summary-pdf-btn').addEventListener('click', async function () {
+        const rows = getFilteredRosters().slice().reverse();
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No practical rosters to print.'); return; }
+        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = doc.internal.pageSize.getWidth();
+
+        let y = 11;
+        doc.setFont('times', 'bold');
+        doc.setFontSize(13);
+        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
+        y += 2;
+        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 13);
+        y += lh ? lh + 4.5 : 5;
+        doc.setFontSize(11.5);
+        doc.text('Practical Examination Schedule & Examiner Summary', pw / 2, y, { align: 'center' });
+        y += 3;
+        doc.setLineWidth(0.4);
+        doc.line(12, y, pw - 12, y);
+        y += 6;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('Centre: ' + (serverCfg.CENTRE_NAME || '183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga'), 12, y);
+        y += 4;
+
+        doc.autoTable({
+          startY: y,
+          head: [['Sl.', 'Session / Sem', 'Department', 'Exam Date(s)', 'External Examiner & College', 'Internal Examiner(s)', 'Status']],
+          body: rows.map(function (r, idx) {
+            const ints = parseInternals(r.Internals_JSON).map(function (it, i) {
+              return (i + 1) + '. ' + (it.name || it.username) + ' (' + formatDateRange(it.fromDate || r.Exam_From, it.toDate) + ')';
+            }).join('\n');
+            const ext = (r.External_Name || '') + '\n' + (r.External_Designation || '') + ', ' + (r.External_Institution || '') +
+              (r.External_Email ? '\n' + r.External_Email : '');
+            return [
+              String(idx + 1),
+              (r.Session || '') + '\n' + (r.Semester || ''),
+              r.Department || '',
+              formatDateRange(r.Exam_From, r.Exam_To),
+              ext,
+              ints || '—',
+              r.Status || 'Submitted'
+            ];
+          }),
+          theme: 'grid',
+          margin: { left: 10, right: 10 },
+          styles: { fontSize: 8, cellPadding: 2.4, textColor: [20, 20, 20], lineColor: [80, 80, 80], lineWidth: 0.2, valign: 'top' },
+          headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold' },
+          columnStyles: {
+            0: { cellWidth: 10, halign: 'center' },
+            1: { cellWidth: 30 },
+            2: { cellWidth: 28, fontStyle: 'bold' },
+            3: { cellWidth: 32 },
+            4: { cellWidth: 74 },
+            5: { cellWidth: 82 },
+            6: { cellWidth: 21, halign: 'center' }
+          }
+        });
+
+        doc.save('PDUAM_Practical_Schedule_Summary.pdf');
+      });
+
+      /* ---------- Boot ---------- */
+      renderChrome();
+      if (!hasAccess) {
+        showAlert('global-alert', 'error', 'Access denied: your account does not have the SUBMIT_EXAMINER permission.');
+        return;
+      }
+      document.getElementById('workspace').style.display = 'block';
+      setupRoleControls();
+      addInternalRow(null);
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
