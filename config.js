@@ -125,6 +125,14 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
+      id: 'seat-plan',
+      title: 'Seat Plan & Labels',
+      subtitle: 'Column-wise room seat plans (Door Side), entrance notice & 4×4 desk labels',
+      href: 'tools/admin-seat-plan.html',
+      icon: 'layers',
+      adminOnly: true
+    },
+    {
       id: 'attendance',
       title: 'Import Attendance',
       subtitle: 'Extract Samarth PDFs locally, verify/edit rows & manage saved data',
