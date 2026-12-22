@@ -61,12 +61,8 @@ window.APP_CONFIG = {
   PERMISSIONS_CATALOG: [
     { tag: 'VIEW_DUTY', label: 'View Exam Duties & Exchanges', group: 'Examinations' },
     { tag: 'SUBMIT_EXAMINER', label: 'Submit Practical Examiners', group: 'Examinations' },
-    { tag: 'SUBMIT_QP', label: 'Submit Common Course QPs', group: 'Examinations' },
-    { tag: 'DOWNLOAD_FOIL', label: 'Download Marks Foils', group: 'Examinations' },
-    { tag: 'DOWNLOAD_TOPSHEET', label: 'Download Top Sheets', group: 'Examinations' },
-    { tag: 'DOWNLOAD_DISPATCH', label: 'Download Dispatch Registers', group: 'Examinations' },
-    { tag: 'DOWNLOAD_LETTER', label: 'Download Appointment Letters', group: 'Examinations' },
-    { tag: 'DOWNLOAD_EXAM_DOCS', label: 'Internal, Final & Zone Docs', group: 'Examinations' }
+    { tag: 'SUBMIT_QP', label: 'Confidential Docs (Common Papers, QPs & Marks Foils)', group: 'Examinations' },
+    { tag: 'DOWNLOAD_FOIL', label: 'Download Marks Foils & Practical Attendance', group: 'Examinations' }
   ],
 
   // Editable department list used in Admin Settings & dropdowns
@@ -93,18 +89,14 @@ window.APP_CONFIG = {
     {
       id: 'examinations',
       title: 'Examinations',
-      subtitle: 'Marks foils, practical examiners, common course QPs, top sheets & dispatch',
+      subtitle: 'Marks foils, practical examiners, common course allotment, QPs & scanned foils',
       href: 'tools/examinations.html',
       icon: 'exam',
       adminOnly: false,
       anyPermissions: [
         'SUBMIT_EXAMINER',
         'SUBMIT_QP',
-        'DOWNLOAD_FOIL',
-        'DOWNLOAD_TOPSHEET',
-        'DOWNLOAD_DISPATCH',
-        'DOWNLOAD_LETTER',
-        'DOWNLOAD_EXAM_DOCS'
+        'DOWNLOAD_FOIL'
       ]
     },
     {
@@ -206,38 +198,11 @@ window.APP_CONFIG = {
     {
       id: 'submit-qp',
       title: 'Confidential Document Submission',
-      subtitle: 'Common course question papers, department allotment & scanned marks foils',
+      subtitle: 'Common course allotment, question papers & scanned marks foils',
       href: 'submit-qp.html',
       icon: 'upload',
       permission: 'SUBMIT_QP',
-      status: 'Ready' 
-    },
-    {
-      id: 'top-sheet',
-      title: 'Top Sheets',
-      subtitle: 'Form No. 10 & lateral-entry top sheets generated in-browser',
-      href: 'top-sheet.html',
-      icon: 'layers',
-      permission: 'DOWNLOAD_TOPSHEET',
-      status: 'Upcoming'
-    },
-    {
-      id: 'dispatch-register',
-      title: 'Dispatch Registers',
-      subtitle: 'Packet labels, dispatch registers & end-of-exam absentee list (PDF)',
-      href: 'dispatch-register.html',
-      icon: 'list',
-      permission: 'DOWNLOAD_DISPATCH',
-      status: 'Upcoming'
-    },
-    {
-      id: 'exam-docs',
-      title: 'Internal, Final & Zone Docs',
-      subtitle: 'Common examination circulars, Zone formats & reference sheets',
-      href: 'exam-docs.html',
-      icon: 'folder',
-      permission: 'DOWNLOAD_EXAM_DOCS',
-      status: 'Upcoming'
+      status: 'Ready'
     }
   ]
 };
