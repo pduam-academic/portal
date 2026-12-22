@@ -407,13 +407,16 @@
     <div id="global-alert" class="alert" role="alert"></div>
 
     <div id="workspace" style="display:none;">
-      <!-- Navigation Tabs: All 4 visible to Admin; Tabs 3 & 4 visible to HoD -->
+      <!-- Navigation Tabs: All 4 visible to Admin; HoDs see Assigned Common Papers + QP Upload + Marks Foil -->
       <div class="admin-tabs" id="main-tabs-bar" role="tablist" aria-label="Confidential Document Submission">
         <button type="button" class="tab-btn admin-only-tab" data-tab="tracker" id="tab-btn-tracker" style="display:none;">
           1. Status Tracker &amp; Receipts <span id="tracker-pill" class="tab-pill" style="display:none;">0</span>
         </button>
         <button type="button" class="tab-btn admin-only-tab" data-tab="catalog" id="tab-btn-catalog" style="display:none;">
           2. Common Papers &amp; Assignment
+        </button>
+        <button type="button" class="tab-btn hod-only-tab" data-tab="hod-assigned" id="tab-btn-hod-assigned" style="display:none;">
+          1. My Assigned Common Papers <span id="hod-asg-pill" class="tab-pill" style="display:none;background:#155da8;">0</span>
         </button>
         <button type="button" class="tab-btn" data-tab="upload-qp" id="tab-btn-upload-qp">
           <span id="lbl-tab-qp">Upload Question Paper</span>
@@ -558,7 +561,7 @@
             </div>
             <div style="display:none;gap:8px;flex-wrap:wrap;" id="cat-assign-actions">
               <button type="button" class="btn btn-primary btn-sm" id="add-assign-btn">+ Assign Paper to Dept(s)</button>
-              <button type="button" class="btn btn-sm" id="assign-pdf-btn">Allotment List PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" id="assign-pdf-btn" style="background:#0f766e;border-color:#0f766e;">VP Notice PDF (Letter Pad)</button>
               <button type="button" class="btn btn-sm" id="assign-csv-btn">Export CSV</button>
             </div>
           </div>
@@ -619,20 +622,69 @@
                 <thead>
                   <tr>
                     <th>Session &amp; Sem</th>
-                    <th>Paper Type</th>
+                    <th>Course</th>
                     <th>Paper Code &amp; Name</th>
-                    <th>Assigned Department</th>
+                    <th>Concern Dept.</th>
+                    <th>Name of the HoD</th>
                     <th>Remarks</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="assign-tbody">
-                  <tr><td colspan="6" class="empty-state">No common course assignments yet. Click "+ Assign Paper to Dept(s)".</td></tr>
+                  <tr><td colspan="7" class="empty-state">No common course assignments yet. Click "+ Assign Paper to Dept(s)".</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="field-hint" id="assign-count-hint" style="margin-top:8px;"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           HoD TAB 1: MY ASSIGNED COMMON COURSE PAPERS
+           ===================================================== -->
+      <section id="pane-hod-assigned" class="tab-pane">
+        <div class="stats-strip" id="hod-asg-stats"></div>
+
+        <div class="panel-card">
+          <div class="section-title-row">
+            <div>
+              <h3 id="hod-asg-heading">My Department's Assigned Common Course Papers</h3>
+              <div class="field-hint" style="margin:2px 0 0;">Common courses (AEC, VAC, MDC, SEC) allotted to your department by the Office of the Vice-Principal.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="hod-asg-refresh-btn">Refresh</button>
+              <button type="button" class="btn btn-primary btn-sm" id="hod-asg-pdf-btn">Download Dept Allotment PDF</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select id="hod-asg-session" class="form-control"><option value="">All Sessions</option></select>
+              <select id="hod-asg-sem" class="form-control"><option value="">All Semesters</option></select>
+              <select id="hod-asg-type" class="form-control"><option value="">All Courses</option></select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Session &amp; Sem</th>
+                  <th>Paper Code &amp; Name</th>
+                  <th>QP Status</th>
+                  <th>Marks Foil</th>
+                  <th>Remarks</th>
+                  <th>Quick Actions</th>
+                </tr>
+              </thead>
+              <tbody id="hod-asg-tbody">
+                <tr><td colspan="7" class="empty-state">Loading assigned common papers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="field-hint" id="hod-asg-count-hint" style="margin-top:8px;"></div>
         </div>
       </section>
 
@@ -1012,24 +1064,74 @@
       <h3 id="assign-modal-title">Assign Common Course Paper to Department(s)</h3>
       <div id="assign-modal-alert" class="alert"></div>
       <form id="assign-form">
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="am-session">Session *</label>
-            <select id="am-session" class="form-control" required></select>
-          </div>
-          <div class="form-group">
-            <label for="am-sem">Filter by Semester</label>
-            <select id="am-sem" class="form-control"><option value="">All Semesters</option></select>
-          </div>
-        </div>
         <div class="form-group">
-          <label for="am-paper">Select Common Course Paper *</label>
-          <select id="am-paper" class="form-control" required>
-            <option value="">-- Select Paper --</option>
+          <label for="am-mode">Assignment Entry Mode</label>
+          <select id="am-mode" class="form-control">
+            <option value="CATALOG">From Common Papers Catalog (Recommended)</option>
+            <option value="CUSTOM">General / Notice Row (e.g., Major Oriented, To be Notified by HoD, N/A)</option>
           </select>
         </div>
+
+        <div id="am-catalog-fields">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="am-session">Session *</label>
+              <select id="am-session" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="am-sem">Filter by Semester</label>
+              <select id="am-sem" class="form-control"><option value="">All Semesters</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="am-paper">Select Common Course Paper *</label>
+            <select id="am-paper" class="form-control">
+              <option value="">-- Select Paper --</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="am-custom-fields" style="display:none;">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="am-c-session">Session *</label>
+              <input id="am-c-session" type="text" class="form-control" placeholder="2026-27">
+            </div>
+            <div class="form-group">
+              <label for="am-c-sem">Semester *</label>
+              <select id="am-c-sem" class="form-control">
+                <option value="1st Semester">1st Semester</option>
+                <option value="2nd Semester">2nd Semester</option>
+                <option value="3rd Semester">3rd Semester</option>
+                <option value="4th Semester">4th Semester</option>
+                <option value="5th Semester">5th Semester</option>
+                <option value="6th Semester">6th Semester</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="am-c-type">Course Type *</label>
+              <select id="am-c-type" class="form-control">
+                <option value="Ability Enhancement Course">AEC</option>
+                <option value="Value Added Course">VAC</option>
+                <option value="Multidisciplinary Course">MDC</option>
+                <option value="Skill Enhancement Course">SEC</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="am-c-name">Paper Name / Notice Text *</label>
+              <input id="am-c-name" type="text" class="form-control" placeholder="e.g., Major Oriented / To be Notified by HoD / N/A">
+            </div>
+            <div class="form-group">
+              <label for="am-c-code">Paper Code (optional)</label>
+              <input id="am-c-code" type="text" class="form-control" placeholder="Leave blank for general notice rows">
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
-          <label>Tick Department(s) Teaching This Paper * (tick multiple for co-taught papers)</label>
+          <label>Tick Concern Department(s) * (tick multiple for co-taught papers)</label>
           <div id="am-depts-grid" class="dept-checkbox-grid"></div>
         </div>
         <div class="form-group">
@@ -1039,6 +1141,76 @@
         <div class="modal-actions">
           <button type="button" class="btn" id="am-cancel">Cancel</button>
           <button type="submit" class="btn btn-primary" id="am-save">Save Assignment(s)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VP LETTER PAD DISTRIBUTION NOTICE PDF OPTIONS (ADMIN) -->
+  <div id="vp-notice-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vp-notice-title">
+    <div class="modal-box modal-wide">
+      <h3 id="vp-notice-title">Download VP Letter Pad — Common Course Distribution Notice</h3>
+      <div id="vp-notice-alert" class="alert"></div>
+      <form id="vp-notice-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="vpn-session">Session *</label>
+            <select id="vpn-session" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="vpn-sem-scope">Semester Scope</label>
+            <select id="vpn-sem-scope" class="form-control">
+              <option value="ALL">All Assigned Semesters</option>
+              <option value="ODD">Odd Semesters (1st &amp; 3rd)</option>
+              <option value="EVEN">Even Semesters (2nd &amp; 4th)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="vpn-no">Notice / Memo No. *</label>
+            <input id="vpn-no" type="text" class="form-control" required placeholder="e.g., ACAD/MISC/2026-27/17">
+          </div>
+          <div class="form-group">
+            <label for="vpn-date">Date *</label>
+            <input id="vpn-date" type="date" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vpn-heading">Notice Heading *</label>
+          <input id="vpn-heading" type="text" class="form-control" required value="NOTICE ON COMMON COURSE DISTRIBUTION">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="vpn-website">Letterhead Website *</label>
+            <input id="vpn-website" type="text" class="form-control" required value="www.pduamamjonga.ac.in" list="vpn-web-opts">
+            <datalist id="vpn-web-opts">
+              <option value="www.pduamamjonga.ac.in"></option>
+              <option value="pduam.pages.dev"></option>
+            </datalist>
+            <div class="field-hint">Official college domain recommended for printed/signed notices.</div>
+          </div>
+          <div class="form-group">
+            <label for="vpn-email">Letterhead Email *</label>
+            <input id="vpn-email" type="text" class="form-control" required value="acadpduam@gmail.com">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="vpn-pagesize">Page Size</label>
+            <select id="vpn-pagesize" class="form-control">
+              <option value="legal">Legal Portrait (216 × 356 mm — Exact 1-Page VP Pad)</option>
+              <option value="a4">A4 Portrait (210 × 297 mm)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vpn-signatory">Signatory Name</label>
+            <input id="vpn-signatory" type="text" class="form-control" value="Dr. Hari Prasad Goutam">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="vpn-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="vpn-download">Generate VP Notice PDF</button>
         </div>
       </form>
     </div>
@@ -1086,6 +1258,7 @@
       let foilSubmissions = [];
       let attendanceRows = [];
       let masterPapers = [];
+      let facultyList = [];
 
       let marksfoilTabExists = true;
       let editingPaperId = null;
@@ -1222,6 +1395,46 @@
         return (cfg.DEPARTMENTS || []).filter(function (d) { return d && d.toUpperCase() !== 'ALL'; });
       }
 
+      function shortCourseCode(paperType, paperCode) {
+        const t = String(paperType || '').toUpperCase();
+        const c = String(paperCode || '').toUpperCase();
+        if (/AEC|ABILITY/.test(t) || /^AEC/.test(c)) return 'AEC';
+        if (/VAC|VALUE/.test(t) || /^VAC/.test(c)) return 'VAC';
+        if (/MDC|MULTIDISCIPLINARY|IDC/.test(t) || /^(MDC|IDC)/.test(c)) return 'MDC';
+        if (/SEC|SKILL/.test(t) || /^SEC/.test(c)) return 'SEC';
+        return String(paperType || 'Common').trim();
+      }
+
+      function shortSemOrdinal(semStr) {
+        const n = normalizeSemNumber(semStr);
+        const map = { '1': '1st', '2': '2nd', '3': '3rd', '4': '4th', '5': '5th', '6': '6th', '7': '7th', '8': '8th' };
+        return map[n] || String(semStr || '').trim();
+      }
+
+      function getHodNameForDept(deptName) {
+        const d = String(deptName || '').trim();
+        if (!d) return '—';
+        const dl = d.toLowerCase();
+        if (dl === 'n/a' || dl === 'na') return 'N/A';
+        if (dl === 'concern dept.' || dl === 'concern dept' || dl === 'all') return 'Concern HoD';
+        const hod = facultyList.find(function (f) {
+          const active = String(f.Status || 'Active').trim().toLowerCase() !== 'inactive';
+          return active &&
+            String(f.Is_HoD || '').trim().toLowerCase() === 'yes' &&
+            String(f.Department || '').trim().toLowerCase() === dl;
+        });
+        if (hod && hod.Full_Name) return String(hod.Full_Name).trim();
+        return 'HoD, ' + d;
+      }
+
+      function formatDateSlash(isoDate) {
+        const m = String(isoDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return m[3] + '/' + m[2] + '/' + m[1];
+        const d = new Date();
+        const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+
       function getAssignedDeptsForPaper(sessVal, paperCode) {
         const s = String(sessVal || '').trim().toLowerCase();
         const c = String(paperCode || '').trim().toUpperCase();
@@ -1351,6 +1564,7 @@
 
         if (isAdmin) {
           document.querySelectorAll('.admin-only-tab').forEach(function (el) { el.style.display = 'inline-flex'; });
+          document.querySelectorAll('.hod-only-tab').forEach(function (el) { el.style.display = 'none'; });
           document.getElementById('lbl-tab-qp').textContent = '3. Upload Question Paper';
           document.getElementById('lbl-tab-foil').textContent = '4. Submit Marks Foil';
 
@@ -1367,8 +1581,10 @@
           switchMainTab('tracker');
         } else {
           document.querySelectorAll('.admin-only-tab').forEach(function (el) { el.style.display = 'none'; });
-          document.getElementById('lbl-tab-qp').textContent = '1. Upload Question Paper';
-          document.getElementById('lbl-tab-foil').textContent = '2. Submit Marks Foil';
+          document.querySelectorAll('.hod-only-tab').forEach(function (el) { el.style.display = 'inline-flex'; });
+          document.getElementById('lbl-tab-qp').textContent = '2. Upload Question Paper';
+          document.getElementById('lbl-tab-foil').textContent = '3. Submit Marks Foil';
+          document.getElementById('hod-asg-heading').textContent = 'Department of ' + (myDept || '') + ' — Assigned Common Course Papers';
 
           const opts = myDept ? [myDept] : depts;
           const html = opts.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
@@ -1384,14 +1600,14 @@
           document.getElementById('mf-dept-hint').textContent = 'Bound to Department of ' + (myDept || 'N/A') + '.';
           document.getElementById('my-qp-heading').textContent = 'Department of ' + (myDept || '') + ' — Submitted Question Papers';
           document.getElementById('my-mf-heading').textContent = 'Department of ' + (myDept || '') + ' — Submitted Marks Foils';
-          switchMainTab('upload-qp');
+          switchMainTab('hod-assigned');
         }
       }
 
       /* ---------- Data Loading (Single Batch Read) ---------- */
       async function loadAllData() {
         showAlert('global-alert', '', '');
-        ['tracker-refresh-btn', 'qp-refresh-btn', 'mf-refresh-btn'].forEach(function (id) {
+        ['tracker-refresh-btn', 'qp-refresh-btn', 'mf-refresh-btn', 'hod-asg-refresh-btn'].forEach(function (id) {
           const b = document.getElementById(id);
           if (b) b.disabled = true;
         });
@@ -1404,7 +1620,8 @@
               'Common_Course_Assignments',
               'Marksfoil_Submissions',
               'Student_Attendance',
-              'Master_Papers'
+              'Master_Papers',
+              'Faculty_List'
             ]
           });
           const R = (res && res.results) ? res.results : {};
@@ -1415,14 +1632,18 @@
           foilSubmissions = marksfoilTabExists && R.Marksfoil_Submissions.rows ? R.Marksfoil_Submissions.rows : [];
           attendanceRows = (R.Student_Attendance && R.Student_Attendance.ok && R.Student_Attendance.rows) ? R.Student_Attendance.rows : [];
           masterPapers = (R.Master_Papers && R.Master_Papers.ok && R.Master_Papers.rows) ? R.Master_Papers.rows : [];
+          facultyList = (R.Faculty_List && R.Faculty_List.ok && R.Faculty_List.rows) ? R.Faculty_List.rows : [];
 
           if (isAdmin) {
             document.getElementById('mf-init-banner').classList.toggle('show', !marksfoilTabExists);
             renderTrackerTab();
             renderCatalogTab();
             renderAssignmentsTab();
-          } else if (!marksfoilTabExists) {
-            showAlert('mf-upload-alert', 'info', 'Marks Foil submission is being prepared by the Examination Cell. Ask Admin to click "Initialize Marks Foil Tab" once.');
+          } else {
+            if (!marksfoilTabExists) {
+              showAlert('mf-upload-alert', 'info', 'Marks Foil submission is being prepared by the Examination Cell. Ask Admin to click "Initialize Marks Foil Tab" once.');
+            }
+            renderHodAssignedTab();
           }
 
           populateQpUploadCascades(true);
@@ -1432,7 +1653,7 @@
         } catch (err) {
           showAlert('global-alert', 'error', err.message || 'Could not load document vault data.');
         } finally {
-          ['tracker-refresh-btn', 'qp-refresh-btn', 'mf-refresh-btn'].forEach(function (id) {
+          ['tracker-refresh-btn', 'qp-refresh-btn', 'mf-refresh-btn', 'hod-asg-refresh-btn'].forEach(function (id) {
             const b = document.getElementById(id);
             if (b) b.disabled = false;
           });
@@ -2210,6 +2431,7 @@
 
       /* =====================================================
          ADMIN TAB 2B: COMMON COURSE DEPARTMENT ASSIGNMENT
+         + EXACT VP LETTER PAD PDF (NOTICE ON COMMON COURSE DISTRIBUTION)
          ===================================================== */
       function renderAssignmentsTab() {
         if (!isAdmin) return;
@@ -2222,38 +2444,50 @@
         const fSem = document.getElementById('asg-sem').value;
         const fDept = document.getElementById('asg-dept').value;
 
+        const courseRank = { AEC: 1, VAC: 2, MDC: 3, SEC: 4 };
         const filtered = assignments.filter(function (a) {
           if (fSess && a.Session !== fSess) return false;
           if (fSem && a.Semester !== fSem) return false;
           if (fDept && a.Department !== fDept) return false;
           if (q) {
-            const hay = [a.Session, a.Semester, a.Paper_Type, a.Paper_Code, a.Paper_Name, a.Department, a.Remarks].join(' ').toLowerCase();
+            const hodN = getHodNameForDept(a.Department);
+            const hay = [a.Session, a.Semester, a.Paper_Type, a.Paper_Code, a.Paper_Name, a.Department, hodN, a.Remarks].join(' ').toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
         }).sort(function (a, b) {
           const s1 = String(b.Session || '').localeCompare(String(a.Session || ''));
           if (s1 !== 0) return s1;
-          const s2 = String(a.Semester || '').localeCompare(String(b.Semester || ''));
-          if (s2 !== 0) return s2;
-          const c1 = String(a.Paper_Code || '').localeCompare(String(b.Paper_Code || ''));
+          const rA = courseRank[shortCourseCode(a.Paper_Type, a.Paper_Code)] || 9;
+          const rB = courseRank[shortCourseCode(b.Paper_Type, b.Paper_Code)] || 9;
+          if (rA !== rB) return rA - rB;
+          const smA = parseInt(normalizeSemNumber(a.Semester), 10) || 9;
+          const smB = parseInt(normalizeSemNumber(b.Semester), 10) || 9;
+          if (smA !== smB) return smA - smB;
+          const c1 = String(a.Paper_Name || a.Paper_Code || '').localeCompare(String(b.Paper_Name || b.Paper_Code || ''));
           return c1 !== 0 ? c1 : String(a.Department || '').localeCompare(String(b.Department || ''));
         });
 
         document.getElementById('assign-count-hint').textContent = 'Showing ' + filtered.length + ' of ' + assignments.length + ' department assignment(s).';
         const tbody = document.getElementById('assign-tbody');
         if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No department assignments yet. Click "+ Assign Paper to Dept(s)" to map common papers to departments.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No department assignments yet. Click "+ Assign Paper to Dept(s)" to map common papers to departments.</td></tr>';
           return;
         }
 
         tbody.innerHTML = filtered.map(function (a) {
+          const cShort = shortCourseCode(a.Paper_Type, a.Paper_Code);
+          const hodName = getHodNameForDept(a.Department);
           return (
             '<tr>' +
               '<td style="white-space:nowrap;"><div style="font-weight:700;">' + esc(a.Semester) + '</div><div class="field-hint" style="margin:0;">' + esc(a.Session) + '</div></td>' +
-              '<td><span class="chip">' + esc(a.Paper_Type) + '</span></td>' +
-              '<td><div style="font-weight:800;">' + esc(a.Paper_Code) + '</div><div class="field-hint" style="margin:0;">' + esc(a.Paper_Name) + '</div></td>' +
+              '<td><span class="chip">' + esc(cShort) + '</span></td>' +
+              '<td>' +
+                '<div style="font-weight:800;">' + esc(a.Paper_Name || a.Paper_Code) + '</div>' +
+                (a.Paper_Code ? '<div class="field-hint" style="margin:0;">' + esc(a.Paper_Code) + '</div>' : '') +
+              '</td>' +
               '<td><span class="badge badge-blue">' + esc(a.Department) + '</span></td>' +
+              '<td style="font-weight:600;font-size:0.82rem;">' + esc(hodName) + '</td>' +
               '<td style="font-size:0.8rem;">' + esc(a.Remarks || '—') + '</td>' +
               '<td><button type="button" class="btn btn-sm btn-danger" data-del-asg="' + esc(a.Record_ID) + '">Remove</button></td>' +
             '</tr>'
@@ -2280,7 +2514,16 @@
         }
       });
 
-      // Assign Modal
+      // Assign Modal (Catalog Paper OR General Notice Row)
+      function toggleAssignModalMode() {
+        const mode = document.getElementById('am-mode').value;
+        document.getElementById('am-catalog-fields').style.display = mode === 'CATALOG' ? 'block' : 'none';
+        document.getElementById('am-custom-fields').style.display = mode === 'CUSTOM' ? 'block' : 'none';
+        syncAssignDeptCheckboxes();
+      }
+
+      document.getElementById('am-mode').addEventListener('change', toggleAssignModalMode);
+
       function populateAssignModalPapers() {
         const sessVal = document.getElementById('am-session').value;
         const semVal = document.getElementById('am-sem').value;
@@ -2298,10 +2541,16 @@
       }
 
       function syncAssignDeptCheckboxes() {
-        const paperId = document.getElementById('am-paper').value;
-        const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
-        const existingDepts = paper ? getAssignedDeptsForPaper(paper.Session, paper.Paper_Code).map(function (d) { return d.toLowerCase(); }) : [];
-        const depts = getAllDepartments();
+        const mode = document.getElementById('am-mode').value;
+        let existingDepts = [];
+        if (mode === 'CATALOG') {
+          const paperId = document.getElementById('am-paper').value;
+          const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
+          existingDepts = paper ? getAssignedDeptsForPaper(paper.Session, paper.Paper_Code).map(function (d) { return d.toLowerCase(); }) : [];
+        }
+        const depts = mode === 'CUSTOM'
+          ? ['Concern Dept.', 'N/A'].concat(getAllDepartments())
+          : getAllDepartments();
         document.getElementById('am-depts-grid').innerHTML = depts.map(function (d) {
           const already = existingDepts.indexOf(d.toLowerCase()) !== -1;
           return '<label class="check-inline">' +
@@ -2313,17 +2562,20 @@
 
       document.getElementById('add-assign-btn').addEventListener('click', function () {
         showAlert('assign-modal-alert', '', '');
-        const uniqSess = Array.from(new Set(catalogPapers.map(function (p) { return p.Session; }).filter(Boolean))).sort().reverse();
-        if (uniqSess.length === 0) {
-          showAlert('global-alert', 'info', 'Add Common Course Papers in the Catalog first before assigning departments.');
-          return;
-        }
+        const uniqSess = Array.from(new Set(
+          catalogPapers.map(function (p) { return p.Session; }).concat([serverCfg.CURRENT_SESSION || '2026-27']).filter(Boolean)
+        )).sort().reverse();
         document.getElementById('am-session').innerHTML = uniqSess.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
-        const defSess = serverCfg.CURRENT_SESSION || '';
+        const defSess = serverCfg.CURRENT_SESSION || uniqSess[0] || '2026-27';
         if (uniqSess.indexOf(defSess) !== -1) document.getElementById('am-session').value = defSess;
+        document.getElementById('am-c-session').value = defSess;
+        document.getElementById('am-c-name').value = '';
+        document.getElementById('am-c-code').value = '';
         fillSelect('am-sem', 'All Semesters', catalogPapers.map(function (p) { return p.Semester; }));
         document.getElementById('am-remarks').value = '';
+        document.getElementById('am-mode').value = catalogPapers.length > 0 ? 'CATALOG' : 'CUSTOM';
         populateAssignModalPapers();
+        toggleAssignModalMode();
         document.getElementById('assign-modal').classList.add('open');
       });
 
@@ -2336,28 +2588,43 @@
       document.getElementById('assign-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         showAlert('assign-modal-alert', '', '');
-        const paperId = document.getElementById('am-paper').value;
-        const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
-        if (!paper) { showAlert('assign-modal-alert', 'error', 'Select a Common Course Paper.'); return; }
+        const mode = document.getElementById('am-mode').value;
+        let baseMeta = null;
+
+        if (mode === 'CATALOG') {
+          const paperId = document.getElementById('am-paper').value;
+          const paper = catalogPapers.find(function (p) { return p.Paper_ID === paperId; });
+          if (!paper) { showAlert('assign-modal-alert', 'error', 'Select a Common Course Paper.'); return; }
+          baseMeta = {
+            Session: paper.Session,
+            Semester: paper.Semester,
+            Paper_Type: paper.Paper_Type,
+            Paper_Code: paper.Paper_Code,
+            Paper_Name: paper.Paper_Name
+          };
+        } else {
+          const cs = document.getElementById('am-c-session').value.trim();
+          const csem = document.getElementById('am-c-sem').value;
+          const ctype = document.getElementById('am-c-type').value;
+          const cname = document.getElementById('am-c-name').value.trim();
+          const ccode = document.getElementById('am-c-code').value.trim().toUpperCase();
+          if (!cs || !cname) { showAlert('assign-modal-alert', 'error', 'Session and Paper Name / Notice Text are required.'); return; }
+          baseMeta = { Session: cs, Semester: csem, Paper_Type: ctype, Paper_Code: ccode, Paper_Name: cname };
+        }
 
         const pickedDepts = [];
         document.querySelectorAll('#am-depts-grid .am-dept-chk:checked:not(:disabled)').forEach(function (chk) {
           pickedDepts.push(chk.value);
         });
-        if (pickedDepts.length === 0) { showAlert('assign-modal-alert', 'error', 'Tick at least one new department to assign.'); return; }
+        if (pickedDepts.length === 0) { showAlert('assign-modal-alert', 'error', 'Tick at least one department to assign.'); return; }
 
         const remarks = document.getElementById('am-remarks').value.trim();
         const rows = pickedDepts.map(function (d) {
-          return {
-            Session: paper.Session,
-            Semester: paper.Semester,
-            Paper_Type: paper.Paper_Type,
-            Paper_Code: paper.Paper_Code,
-            Paper_Name: paper.Paper_Name,
+          return Object.assign({}, baseMeta, {
             Department: d,
             Status: 'Locked',
             Remarks: remarks
-          };
+          });
         });
 
         const btn = document.getElementById('am-save');
@@ -2371,7 +2638,7 @@
           });
           document.getElementById('assign-modal').classList.remove('open');
           await loadAllData();
-          showAlert('global-alert', 'success', 'Assigned ' + paper.Paper_Code + ' to ' + pickedDepts.join(', ') + '.');
+          showAlert('global-alert', 'success', 'Assigned "' + (baseMeta.Paper_Code || baseMeta.Paper_Name) + '" to ' + pickedDepts.join(', ') + '.');
         } catch (err) {
           showAlert('assign-modal-alert', 'error', err.message || 'Could not save assignments.');
         } finally {
@@ -2382,52 +2649,471 @@
 
       document.getElementById('assign-csv-btn').addEventListener('click', function () {
         if (assignments.length === 0) { showAlert('global-alert', 'info', 'No assignments to export.'); return; }
-        const cols = ['Session', 'Semester', 'Paper_Type', 'Paper_Code', 'Paper_Name', 'Department', 'Remarks'];
+        const cols = ['Session', 'Course', 'Semester', 'Paper_Code', 'Paper_Name', 'Department', 'HoD_Name', 'Remarks'];
         const lines = [cols.join(',')].concat(assignments.map(function (a) {
-          return cols.map(function (c) { return '"' + String(a[c] || '').replace(/"/g, '""') + '"'; }).join(',');
+          const obj = Object.assign({}, a, {
+            Course: shortCourseCode(a.Paper_Type, a.Paper_Code),
+            HoD_Name: getHodNameForDept(a.Department)
+          });
+          return cols.map(function (c) { return '"' + String(obj[c] || '').replace(/"/g, '""') + '"'; }).join(',');
         }));
         downloadTextFile(lines.join('\r\n'), 'PDUAM_Common_Course_Allotment.csv', 'text/csv;charset=utf-8;');
       });
 
-      document.getElementById('assign-pdf-btn').addEventListener('click', async function () {
-        if (assignments.length === 0) { showAlert('global-alert', 'info', 'No assignments to print.'); return; }
-        const fSess = document.getElementById('asg-session').value;
-        const rows = assignments.filter(function (a) { return !fSess || a.Session === fSess; });
-        const guLogo = await loadImageAsDataUrl('../assets/gu_logo.png');
+      /* ---------- VP LETTER PAD PDF MODAL & EXACT GENERATOR (Matches Comm Course Dist-27.pdf) ---------- */
+      document.getElementById('assign-pdf-btn').addEventListener('click', function () {
+        if (assignments.length === 0) {
+          showAlert('global-alert', 'info', 'Assign at least one common paper to a department before generating the VP Notice PDF.');
+          return;
+        }
+        showAlert('vp-notice-alert', '', '');
+        const uniqSess = Array.from(new Set(assignments.map(function (a) { return a.Session; }).filter(Boolean))).sort().reverse();
+        const vpnSess = document.getElementById('vpn-session');
+        vpnSess.innerHTML = uniqSess.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+        const curFilterSess = document.getElementById('asg-session').value;
+        if (curFilterSess && uniqSess.indexOf(curFilterSess) !== -1) vpnSess.value = curFilterSess;
+        else if (serverCfg.CURRENT_SESSION && uniqSess.indexOf(serverCfg.CURRENT_SESSION) !== -1) vpnSess.value = serverCfg.CURRENT_SESSION;
+
+        const selSess = vpnSess.value || serverCfg.CURRENT_SESSION || '2026-27';
+        if (!document.getElementById('vpn-no').value) {
+          document.getElementById('vpn-no').value = 'ACAD/MISC/' + selSess + '/1';
+        }
+        const today = new Date();
+        const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        document.getElementById('vpn-date').value = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+        document.getElementById('vpn-website').value = serverCfg.OFFICE_WEBSITE || 'www.pduamamjonga.ac.in';
+        document.getElementById('vpn-email').value = 'acadpduam@gmail.com';
+        document.getElementById('vpn-signatory').value = serverCfg.SIGNATORY_NAME || 'Dr. Hari Prasad Goutam';
+
+        document.getElementById('vp-notice-modal').classList.add('open');
+      });
+
+      document.getElementById('vpn-cancel').addEventListener('click', function () {
+        document.getElementById('vp-notice-modal').classList.remove('open');
+      });
+      document.getElementById('vp-notice-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+
+      document.getElementById('vp-notice-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        showAlert('vp-notice-alert', '', '');
+        const sessVal = document.getElementById('vpn-session').value;
+        const semScope = document.getElementById('vpn-sem-scope').value;
+        const noticeNo = document.getElementById('vpn-no').value.trim();
+        const dateIso = document.getElementById('vpn-date').value;
+        const heading = document.getElementById('vpn-heading').value.trim() || 'NOTICE ON COMMON COURSE DISTRIBUTION';
+        const website = document.getElementById('vpn-website').value.trim() || 'www.pduamamjonga.ac.in';
+        const email = document.getElementById('vpn-email').value.trim() || 'acadpduam@gmail.com';
+        const pageSize = document.getElementById('vpn-pagesize').value;
+        const sigName = document.getElementById('vpn-signatory').value.trim() || 'Dr. Hari Prasad Goutam';
+
+        // Filter assignments for Session & Semester scope
+        const scoped = assignments.filter(function (a) {
+          if (sessVal && a.Session !== sessVal) return false;
+          const n = parseInt(normalizeSemNumber(a.Semester), 10);
+          if (semScope === 'ODD' && (isNaN(n) || n % 2 === 0)) return false;
+          if (semScope === 'EVEN' && (isNaN(n) || n % 2 === 1)) return false;
+          return true;
+        });
+
+        if (scoped.length === 0) {
+          showAlert('vp-notice-alert', 'error', 'No assignments found for the selected Session and Semester scope.');
+          return;
+        }
+
+        // Group co-taught papers on a single row (same Course + Semester + Paper_Code/Paper_Name)
+        // Exception: "To be Notified by HoD" stays 1 row per department, matching Comm Course Dist-27.pdf!
+        const groupedMap = {};
+        const groupedOrder = [];
+        scoped.forEach(function (a) {
+          const course = shortCourseCode(a.Paper_Type, a.Paper_Code);
+          const semNum = normalizeSemNumber(a.Semester) || '9';
+          const semOrd = shortSemOrdinal(a.Semester);
+          const pName = String(a.Paper_Name || a.Paper_Code || '').trim();
+          const pCode = String(a.Paper_Code || '').trim().toUpperCase();
+          const keepPerDept = /to be notified/i.test(pName);
+          const key = course + '||' + semNum + '||' + (pCode || pName.toLowerCase()) + (keepPerDept ? ('||' + String(a.Department || '').toLowerCase()) : '');
+
+          if (!groupedMap[key]) {
+            groupedMap[key] = {
+              course: course,
+              semNum: parseInt(semNum, 10) || 9,
+              semOrd: semOrd,
+              paperName: pName,
+              paperCode: pCode,
+              depts: []
+            };
+            groupedOrder.push(key);
+          }
+          const d = String(a.Department || '').trim();
+          if (d && groupedMap[key].depts.indexOf(d) === -1) groupedMap[key].depts.push(d);
+        });
+
+        // Sort strictly: Course (AEC -> VAC -> MDC -> SEC), then Semester (1st -> 3rd ...), then Paper Name
+        const courseOrder = { AEC: 1, VAC: 2, MDC: 3, SEC: 4 };
+        const flatRows = groupedOrder.map(function (k) { return groupedMap[k]; }).sort(function (a, b) {
+          const ca = courseOrder[a.course] || 9;
+          const cb = courseOrder[b.course] || 9;
+          if (ca !== cb) return ca - cb;
+          if (a.semNum !== b.semNum) return a.semNum - b.semNum;
+          return a.paperName.localeCompare(b.paperName);
+        });
+
+        // Compute rowSpan merges for Column 0 (Course) and Column 1 (Semester within Course)
+        const courseSpanAt = {};
+        const semSpanAt = {};
+        for (let i = 0; i < flatRows.length; ) {
+          let j = i;
+          while (j < flatRows.length && flatRows[j].course === flatRows[i].course) j++;
+          courseSpanAt[i] = j - i;
+          for (let k = i; k < j; ) {
+            let m = k;
+            while (m < j && flatRows[m].semOrd === flatRows[k].semOrd) m++;
+            semSpanAt[k] = m - k;
+            k = m;
+          }
+          i = j;
+        }
+
+        const tableBody = flatRows.map(function (row, idx) {
+          const deptText = row.depts.join(' & ') || '—';
+          const hodText = row.depts.map(getHodNameForDept).join(' & ') || '—';
+          const outRow = [];
+          if (courseSpanAt[idx]) {
+            outRow.push({
+              content: row.course,
+              rowSpan: courseSpanAt[idx],
+              styles: { fontSize: 12, valign: 'middle', halign: 'left' }
+            });
+          }
+          if (semSpanAt[idx]) {
+            outRow.push({
+              content: row.semOrd,
+              rowSpan: semSpanAt[idx],
+              styles: { fontSize: 11.5, valign: 'middle', halign: 'left' }
+            });
+          }
+          outRow.push({ content: row.paperName });
+          outRow.push({ content: deptText });
+          outRow.push({ content: hodText });
+          return outRow;
+        });
+
+        const btn = document.getElementById('vpn-download');
+        btn.disabled = true;
+        btn.textContent = 'Generating PDF...';
+        try {
+          const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: pageSize === 'legal' ? [215.9, 355.6] : 'a4'
+          });
+          const pw = doc.internal.pageSize.getWidth();
+          const ph = doc.internal.pageSize.getHeight();
+          const mx = 18;
+
+          // 1. Centered Govt of Assam Emblem
+          let y = 9;
+          const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 13.5);
+          y += lh ? lh + 5.5 : 6;
+
+          // 2. Exact VP Letter Pad Header (Times New Roman Bold)
+          doc.setTextColor(0, 0, 0);
+          doc.setFont('times', 'bold');
+          doc.setFontSize(14);
+          doc.text('OFFICE OF THE VICE-PRINCIPAL', pw / 2, y, { align: 'center' });
+          y += 6.2;
+          doc.setFontSize(13.5);
+          doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+          y += 5.8;
+          doc.setFontSize(11.5);
+          doc.text('AMJONGA: 783124 :: DIST.: GOALPARA :: ASSAM :: INDIA', pw / 2, y, { align: 'center' });
+          y += 5.5;
+          doc.setFontSize(11.2);
+          doc.text('Website: ' + website + ' :::::: Email: ' + email, pw / 2, y, { align: 'center' });
+          y += 3.2;
+
+          // Full Horizontal Rule
+          doc.setDrawColor(0, 0, 0);
+          doc.setLineWidth(0.4);
+          doc.line(mx, y, pw - mx, y);
+          y += 5.5;
+
+          // 3. No. & Date Row
+          doc.setFont('times', 'normal');
+          doc.setFontSize(11.5);
+          doc.text('No: ' + noticeNo, mx + 2, y);
+          doc.text('Date: ' + formatDateSlash(dateIso), pw - mx - 2, y, { align: 'right' });
+          y += 11;
+
+          // 4. Centered Bold Notice Heading
+          doc.setFont('times', 'bold');
+          doc.setFontSize(12);
+          doc.text(heading, pw / 2, y, { align: 'center' });
+          y += 5;
+
+          // 5. Exact 5-Column Merged Table
+          const tblW = pw - mx * 2;
+          doc.autoTable({
+            startY: y,
+            head: [['Name\nof the\nCourse', 'Semester', 'Paper Name', 'Concern\nDept.', 'Name of the HoD']],
+            body: tableBody,
+            theme: 'grid',
+            margin: { left: mx, right: mx },
+            styles: {
+              font: 'times',
+              fontSize: pageSize === 'legal' ? 11 : 10,
+              fontStyle: 'normal',
+              cellPadding: pageSize === 'legal' ? 2.4 : 2,
+              textColor: [0, 0, 0],
+              lineColor: [0, 0, 0],
+              lineWidth: 0.28,
+              valign: 'middle'
+            },
+            headStyles: {
+              fillColor: [255, 255, 255],
+              textColor: [0, 0, 0],
+              fontStyle: 'normal',
+              fontSize: 11.2,
+              halign: 'left',
+              valign: 'middle'
+            },
+            columnStyles: {
+              0: { cellWidth: tblW * 0.095 },
+              1: { cellWidth: tblW * 0.105 },
+              2: { cellWidth: tblW * 0.345 },
+              3: { cellWidth: tblW * 0.175 },
+              4: { cellWidth: tblW * 0.28 }
+            }
+          });
+
+          // 6. Clean Blank Foxit DSC-Ready Signature Block (Bottom Right)
+          let sigY = doc.lastAutoTable.finalY + 26;
+          if (sigY > ph - 22) { doc.addPage(); sigY = 36; }
+
+          doc.setFont('times', 'normal');
+          doc.setFontSize(11.5);
+          const sigCenterX = pw - mx - 24;
+          doc.text(sigName, sigCenterX, sigY, { align: 'center' });
+          doc.text('Vice-Principal,', sigCenterX, sigY + 5.6, { align: 'center' });
+          doc.text('PDUAM, Amjonga', sigCenterX, sigY + 11.2, { align: 'center' });
+
+          document.getElementById('vp-notice-modal').classList.remove('open');
+          doc.save('Common_Course_Distribution_' + (sessVal || 'Notice') + '.pdf');
+        } catch (err) {
+          showAlert('vp-notice-alert', 'error', err.message || 'Could not generate VP Notice PDF.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Generate VP Notice PDF';
+        }
+      });
+
+      /* =====================================================
+         HoD TAB 1: MY ASSIGNED COMMON COURSE PAPERS
+         ===================================================== */
+      function renderHodAssignedTab() {
+        if (isAdmin) return;
+        const myAsg = assignments.filter(function (a) {
+          const d = String(a.Department || '').trim().toLowerCase();
+          return d === myDept.toLowerCase() || d === 'all' || d === 'concern dept.' || d === 'concern dept';
+        });
+
+        fillSelect('hod-asg-session', 'All Sessions', myAsg.map(function (a) { return a.Session; }));
+        fillSelect('hod-asg-sem', 'All Semesters', myAsg.map(function (a) { return a.Semester; }));
+        fillSelect('hod-asg-type', 'All Courses', myAsg.map(function (a) { return shortCourseCode(a.Paper_Type, a.Paper_Code); }));
+
+        const sessSel = document.getElementById('hod-asg-session');
+        if (!sessSel.dataset.initDone) {
+          sessSel.dataset.initDone = '1';
+          const defSess = serverCfg.CURRENT_SESSION || '';
+          if (defSess && Array.from(sessSel.options).some(function (o) { return o.value === defSess; })) {
+            sessSel.value = defSess;
+          }
+        }
+
+        const fSess = sessSel.value;
+        const fSem = document.getElementById('hod-asg-sem').value;
+        const fType = document.getElementById('hod-asg-type').value;
+
+        const courseRank = { AEC: 1, VAC: 2, MDC: 3, SEC: 4 };
+        const filtered = myAsg.filter(function (a) {
+          if (fSess && a.Session !== fSess) return false;
+          if (fSem && a.Semester !== fSem) return false;
+          if (fType && shortCourseCode(a.Paper_Type, a.Paper_Code) !== fType) return false;
+          return true;
+        }).sort(function (a, b) {
+          const rA = courseRank[shortCourseCode(a.Paper_Type, a.Paper_Code)] || 9;
+          const rB = courseRank[shortCourseCode(b.Paper_Type, b.Paper_Code)] || 9;
+          if (rA !== rB) return rA - rB;
+          const sA = parseInt(normalizeSemNumber(a.Semester), 10) || 9;
+          const sB = parseInt(normalizeSemNumber(b.Semester), 10) || 9;
+          if (sA !== sB) return sA - sB;
+          return String(a.Paper_Name || '').localeCompare(String(b.Paper_Name || ''));
+        });
+
+        let qpDone = 0, foilDone = 0;
+        filtered.forEach(function (a) {
+          if (a.Paper_Code && findExistingQpSubmission(a.Session, a.Paper_Code, myDept)) qpDone++;
+          const hasFoil = foilSubmissions.some(function (f) {
+            return String(f.Session || '').trim().toLowerCase() === String(a.Session || '').trim().toLowerCase() &&
+              String(f.Paper_Code || '').trim().toUpperCase() === String(a.Paper_Code || '').trim().toUpperCase() &&
+              String(f.Department || '').trim().toLowerCase() === myDept.toLowerCase();
+          });
+          if (hasFoil) foilDone++;
+        });
+
+        const pill = document.getElementById('hod-asg-pill');
+        pill.textContent = filtered.length;
+        pill.style.display = filtered.length > 0 ? 'inline-flex' : 'none';
+
+        document.getElementById('hod-asg-stats').innerHTML =
+          '<div class="mini-stat"><div class="mini-stat-label">Assigned Papers</div><div class="mini-stat-val">' + filtered.length + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">QPs Submitted</div><div class="mini-stat-val" style="color:#15803d;">' + qpDone + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">QPs Pending</div><div class="mini-stat-val" style="color:' + ((filtered.length - qpDone) > 0 ? '#dc2626' : '#15803d') + ';">' + Math.max(0, filtered.length - qpDone) + '</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-label">Marks Foils Sent</div><div class="mini-stat-val" style="color:#1d4ed8;">' + foilDone + '</div></div>';
+
+        document.getElementById('hod-asg-count-hint').textContent = 'Showing ' + filtered.length + ' common course paper(s) assigned to Department of ' + myDept + '.';
+        const tbody = document.getElementById('hod-asg-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No common course papers have been explicitly assigned to Department of ' + esc(myDept) + ' yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (a) {
+          const course = shortCourseCode(a.Paper_Type, a.Paper_Code);
+          const qpSub = a.Paper_Code ? findExistingQpSubmission(a.Session, a.Paper_Code, myDept) : null;
+          const foilSub = a.Paper_Code ? foilSubmissions.find(function (f) {
+            return String(f.Session || '').trim().toLowerCase() === String(a.Session || '').trim().toLowerCase() &&
+              String(f.Paper_Code || '').trim().toUpperCase() === String(a.Paper_Code || '').trim().toUpperCase() &&
+              String(f.Department || '').trim().toLowerCase() === myDept.toLowerCase();
+          }) : null;
+
+          let foilBadge = '<span class="badge badge-gray">Not Sent</span>';
+          if (foilSub) {
+            foilBadge = isFoilReceived(foilSub)
+              ? '<span class="badge badge-green">Received ✓</span>'
+              : '<span class="badge badge-amber">Submitted</span>';
+          }
+
+          return (
+            '<tr>' +
+              '<td><span class="chip" style="font-weight:800;">' + esc(course) + '</span></td>' +
+              '<td style="white-space:nowrap;"><div style="font-weight:700;">' + esc(a.Semester) + '</div><div class="field-hint" style="margin:0;">' + esc(a.Session) + '</div></td>' +
+              '<td>' +
+                '<div style="font-weight:800;">' + esc(a.Paper_Name || a.Paper_Code) + '</div>' +
+                (a.Paper_Code ? '<div class="field-hint" style="margin:0;">' + esc(a.Paper_Code) + '</div>' : '') +
+              '</td>' +
+              '<td>' + (qpSub ? '<span class="badge badge-green">Uploaded ✓</span>' : '<span class="badge badge-red">Pending</span>') + '</td>' +
+              '<td>' + foilBadge + '</td>' +
+              '<td style="font-size:0.8rem;">' + esc(a.Remarks || '—') + '</td>' +
+              '<td><div class="row-actions">' +
+                (a.Paper_Code
+                  ? '<button type="button" class="btn btn-primary btn-sm" data-hod-jump="qp" data-sess="' + esc(a.Session) + '" data-sem="' + esc(a.Semester) + '" data-type="' + esc(a.Paper_Type) + '" data-code="' + esc(a.Paper_Code) + '">Upload QP &rarr;</button>' +
+                    '<button type="button" class="btn btn-sm" data-hod-jump="foil" data-sess="' + esc(a.Session) + '" data-sem="' + esc(a.Semester) + '" data-code="' + esc(a.Paper_Code) + '">Marks Foil &rarr;</button>'
+                  : '<span class="field-hint" style="margin:0;">General Notice</span>') +
+              '</div></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['hod-asg-session', 'hod-asg-sem', 'hod-asg-type'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', renderHodAssignedTab);
+      });
+      document.getElementById('hod-asg-refresh-btn').addEventListener('click', loadAllData);
+
+      // Quick Jump buttons from HoD Assigned Common Papers -> pre-select in QP or Marks Foil tab
+      document.getElementById('hod-asg-tbody').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-hod-jump]');
+        if (!btn) return;
+        const target = btn.getAttribute('data-hod-jump');
+        const s = btn.getAttribute('data-sess');
+        const sem = btn.getAttribute('data-sem');
+        const ptype = btn.getAttribute('data-type');
+        const code = btn.getAttribute('data-code');
+
+        if (target === 'qp') {
+          switchMainTab('upload-qp');
+          if (s) document.getElementById('up-session').value = s;
+          cascadeQpSemester(false);
+          if (sem) document.getElementById('up-sem').value = sem;
+          cascadeQpType(false);
+          if (ptype) document.getElementById('up-type').value = ptype;
+          cascadeQpPapers(false);
+          const match = catalogPapers.find(function (p) {
+            return p.Session === s && String(p.Paper_Code || '').trim().toUpperCase() === String(code || '').trim().toUpperCase();
+          });
+          if (match) {
+            document.getElementById('up-paper').value = match.Paper_ID;
+            updateQpOverwriteWarning();
+          }
+        } else if (target === 'foil') {
+          switchMainTab('submit-foil');
+          if (s) document.getElementById('mf-session').value = s;
+          cascadeMfSemesters(false);
+          const semLbl = semDisplayLabel(sem);
+          if (semLbl) document.getElementById('mf-sem').value = semLbl;
+          cascadeMfPapers(false);
+          if (code && mfPaperLookup[code]) {
+            document.getElementById('mf-paper').value = code;
+            document.getElementById('mf-foil-type').value = 'Common Course';
+            updateMfStatusWarning();
+          }
+        }
+      });
+
+      // HoD Personal Department Allotment Slip PDF
+      document.getElementById('hod-asg-pdf-btn').addEventListener('click', async function () {
+        const fSess = document.getElementById('hod-asg-session').value;
+        const rows = assignments.filter(function (a) {
+          const d = String(a.Department || '').trim().toLowerCase();
+          return (d === myDept.toLowerCase() || d === 'all') && (!fSess || a.Session === fSess);
+        });
+        if (rows.length === 0) { showAlert('global-alert', 'info', 'No assigned common papers to print.'); return; }
+        const govtLogo = await loadImageAsDataUrl('../assets/govt_logo.png');
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pw = doc.internal.pageSize.getWidth();
-        let y = 12;
+        const mx = 16;
+        let y = 10;
+        const lh = drawCenteredLogo(doc, govtLogo, pw / 2, y, 13);
+        y += lh ? lh + 5 : 6;
         doc.setFont('times', 'bold');
-        doc.setFontSize(13.5);
-        doc.text('GAUHATI UNIVERSITY', pw / 2, y, { align: 'center' });
-        y += 2;
-        const lh = drawCenteredLogo(doc, guLogo, pw / 2, y, 14);
-        y += lh ? lh + 5 : 5;
-        doc.setFontSize(11.5);
-        doc.text('Common Course Paper — Department Allotment List', pw / 2, y, { align: 'center' });
+        doc.setFontSize(13);
+        doc.text('OFFICE OF THE VICE-PRINCIPAL', pw / 2, y, { align: 'center' });
+        y += 5.5;
+        doc.setFontSize(12);
+        doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA', pw / 2, y, { align: 'center' });
+        y += 5;
+        doc.setFontSize(10);
+        doc.text('AMJONGA: 783124 :: DIST.: GOALPARA :: ASSAM :: INDIA', pw / 2, y, { align: 'center' });
         y += 3;
         doc.setLineWidth(0.4);
-        doc.line(12, y, pw - 12, y);
-        y += 6.5;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.5);
-        doc.text('Session: ' + (fSess || 'All Sessions'), 12, y);
-        doc.text('Centre: 183-PDUAM, Amjonga', pw - 12, y, { align: 'right' });
-        y += 4.5;
+        doc.line(mx, y, pw - mx, y);
+        y += 7;
+        doc.setFontSize(11.5);
+        doc.text('ASSIGNED COMMON COURSE PAPERS — DEPARTMENT OF ' + myDept.toUpperCase(), pw / 2, y, { align: 'center' });
+        y += 6;
+        doc.setFont('times', 'normal');
+        doc.setFontSize(10.5);
+        doc.text('Session: ' + (fSess || 'All') + '   |   HoD: ' + getHodNameForDept(myDept), mx, y);
+        y += 4;
 
         doc.autoTable({
           startY: y,
-          head: [['Sl.', 'Semester', 'Paper Type', 'Paper Code', 'Paper Name', 'Assigned Dept']],
+          head: [['Sl.', 'Course', 'Semester', 'Paper Code', 'Paper Name', 'Remarks']],
           body: rows.map(function (a, i) {
-            return [String(i + 1), a.Semester || '', a.Paper_Type || '', a.Paper_Code || '', a.Paper_Name || '', a.Department || ''];
+            return [String(i + 1), shortCourseCode(a.Paper_Type, a.Paper_Code), shortSemOrdinal(a.Semester), a.Paper_Code || '—', a.Paper_Name || '', a.Remarks || '—'];
           }),
           theme: 'grid',
-          margin: { left: 10, right: 10 },
-          styles: { fontSize: 8, cellPadding: 2.3, textColor: [20, 20, 20], lineColor: [80, 80, 80], lineWidth: 0.2 },
-          headStyles: { fillColor: [232, 238, 247], textColor: [20, 20, 20], fontStyle: 'bold' }
+          margin: { left: mx, right: mx },
+          styles: { font: 'times', fontSize: 10, cellPadding: 2.4, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.25 },
+          headStyles: { fillColor: [240, 244, 250], textColor: [0, 0, 0], fontStyle: 'bold' }
         });
-        doc.save('Common_Course_Allotment_' + (fSess || 'All') + '.pdf');
+        doc.save('Assigned_Common_Papers_' + myDept.replace(/\s+/g, '_') + '.pdf');
       });
 
       /* =====================================================
