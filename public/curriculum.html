@@ -5,6 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Curriculum — PDUAM Academic Portal</title>
   <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .syllabus-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+
+    .syllabus-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .syllabus-link-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      border-color: var(--brand);
+    }
+
+    .syllabus-link-card.fyugp {
+      border-left-color: #0f766e;
+    }
+
+    .syllabus-link-card.fyugp:hover {
+      border-color: #0f766e;
+    }
+
+    .syllabus-link-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      line-height: 1.25;
+    }
+
+    .syllabus-link-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+  </style>
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
@@ -24,6 +75,50 @@
       showSemesterFilter: true,
       emptyMessage: 'No curriculum or syllabus documents have been published yet.'
     });
+
+    (function () {
+      var cfg = window.APP_CONFIG || {};
+      var hsUrl = cfg.HS_SYLLABUS_URL || 'https://ahsec.assam.gov.in/all_syllabus_XI_XII/';
+      var fyugpUrl = cfg.FYUGP_SYLLABUS_URL || 'https://gauhati.ac.in/syllabus/';
+      var esc = (window.OfficeSuite && OfficeSuite.escapeHtml) ? OfficeSuite.escapeHtml : function (s) { return String(s || ''); };
+
+      function mountSyllabusLinks() {
+        var app = document.getElementById('public-app');
+        if (!app || document.getElementById('syllabus-quick-links')) return;
+
+        var box = document.createElement('div');
+        box.id = 'syllabus-quick-links';
+        box.className = 'syllabus-links-grid';
+        box.innerHTML =
+          '<a class="syllabus-link-card" href="' + esc(hsUrl) + '" target="_blank" rel="noopener">' +
+            '<div>' +
+              '<div class="syllabus-link-title">HS Syllabus (AHSEC / ASSEB)</div>' +
+              '<div class="syllabus-link-sub">Official Class XI &amp; XII syllabi · ahsec.assam.gov.in</div>' +
+            '</div>' +
+            '<span class="btn btn-primary btn-sm" style="white-space:nowrap;">Open &nearr;</span>' +
+          '</a>' +
+          '<a class="syllabus-link-card fyugp" href="' + esc(fyugpUrl) + '" target="_blank" rel="noopener">' +
+            '<div>' +
+              '<div class="syllabus-link-title">FYUGP Syllabus (Gauhati University)</div>' +
+              '<div class="syllabus-link-sub">Official UG FYUGP syllabi · gauhati.ac.in</div>' +
+            '</div>' +
+            '<span class="btn btn-primary btn-sm" style="background:#0f766e;border-color:#0f766e;white-space:nowrap;">Open &nearr;</span>' +
+          '</a>';
+
+        var anchor = app.querySelector('.breadcrumb');
+        if (anchor && anchor.parentNode === app) {
+          anchor.insertAdjacentElement('afterend', box);
+        } else {
+          app.insertAdjacentElement('afterbegin', box);
+        }
+      }
+
+      mountSyllabusLinks();
+      var appEl = document.getElementById('public-app');
+      if (appEl && window.MutationObserver) {
+        new MutationObserver(mountSyllabusLinks).observe(appEl, { childList: true });
+      }
+    })();
   </script>
 </body>
 </html>
