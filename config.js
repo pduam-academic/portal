@@ -14,6 +14,8 @@ window.APP_CONFIG = {
   PUBLIC_SITE_TITLE: 'PDUAM Academic Portal',
   OFFICE_TITLE: 'PDUAM Office Suite',
   GU_NOTICES_URL: 'https://sites.google.com/a/gauhati.ac.in/notifications/college/examination',
+  HS_SYLLABUS_URL: 'https://ahsec.assam.gov.in/all_syllabus_XI_XII/',
+  FYUGP_SYLLABUS_URL: 'https://gauhati.ac.in/syllabus/',
 
   // Local image paths (stored in assets/ to avoid CORS issues in jsPDF)
   COLLEGE_LOGO: 'assets/college_logo.png',
