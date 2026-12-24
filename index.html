@@ -5,12 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDUAM Academic Portal — Amjonga</title>
   <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .student-portal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #93c5fd;
+      border-left: 5px solid var(--brand);
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .student-portal-banner:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.12);
+    }
+    .spb-left { display: flex; align-items: center; gap: 12px; }
+    .spb-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--brand); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .spb-title { font-size: 1.02rem; font-weight: 800; color: var(--brand-dark); margin: 0 0 2px 0; }
+    .spb-sub { font-size: 0.83rem; color: #334155; margin: 0; }
+    .spb-cta {
+      background: var(--brand); color: #fff; font-weight: 700; font-size: 0.85rem;
+      padding: 9px 15px; border-radius: 8px; white-space: nowrap;
+    }
+  </style>
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
 
   <main class="page-container">
     <div id="public-banner-slot"></div>
+
+    <!-- Dedicated Student Portal Banner (Option 2) -->
+    <a class="student-portal-banner" href="students.html">
+      <div class="spb-left">
+        <span class="spb-icon" id="spb-icon-slot"></span>
+        <div>
+          <div class="spb-title">Student Portal</div>
+          <p class="spb-sub">Check your enrolled courses, register Common Courses (AEC/VAC/MDC/SEC) &amp; submit correction requests</p>
+        </div>
+      </div>
+      <span class="spb-cta">Student Login &rarr;</span>
+    </a>
+
     <section id="public-grid" class="card-grid" aria-label="Academic Portal Sections"></section>
 
     <section class="panel-card">
@@ -45,9 +93,11 @@
         root: '',
         portalLine: cfg.PUBLIC_SITE_TITLE,
         actionHref: 'portal.html',
-        actionLabel: 'Office Suite Login',
+        actionLabel: 'Staff / Office Login',
         actionIcon: 'lock'
       });
+
+      document.getElementById('spb-icon-slot').innerHTML = OfficeSuite.icon('users');
 
       // Optional slim pale-yellow highlight bar
       const bannerSlot = document.getElementById('public-banner-slot');
