@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Database &amp; Request Manager — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    .tab-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { padding:8px 13px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; font-weight:700; font-size:0.84rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .tab-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .tab-badge { background:#dc2626; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 7px; border-radius:999px; }
+    .tab-btn.active .tab-badge { background:#fff; color:var(--brand); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .toast-box { padding:10px 14px; border-radius:8px; font-size:0.86rem; margin-bottom:14px; display:none; }
+    .toast-box.ok { display:block; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+    .toast-box.err { display:block; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .toast-box.info { display:block; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:11px; }
+    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+    .filter-bar .field { min-width:130px; flex:1; }
+    .field label { display:block; font-size:0.78rem; font-weight:700; color:var(--brand-dark); margin-bottom:4px; }
+    .field input, .field select, .field textarea { width:100%; box-sizing:border-box; padding:7px 9px; border:1px solid var(--border); border-radius:7px; font-size:0.85rem; font-family:inherit; background:#fff; }
+    .field textarea { min-height:60px; resize:vertical; }
+
+    .stat-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; }
+    .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+    .stat-lbl { font-size:0.74rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .stat-val { font-size:1.18rem; font-weight:800; color:var(--brand-dark); margin-top:2px; }
+
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+    .pill-ok { background:#dcfce7; color:#166534; }
+    .pill-warn { background:#fef3c7; color:#92400e; }
+    .pill-err { background:#fee2e2; color:#991b1b; }
+    .pill-info { background:#dbeafe; color:#1e40af; }
+    .pill-muted { background:#e2e8f0; color:#475569; }
+
+    .tbl-wrap { overflow-x:auto; max-height:540px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; }
+    table.data-tbl { width:100%; border-collapse:collapse; font-size:0.81rem; }
+    table.data-tbl th, table.data-tbl td { padding:7px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    table.data-tbl thead th { position:sticky; top:0; background:#f8fafc; font-weight:700; color:var(--brand-dark); white-space:nowrap; z-index:2; border-bottom:2px solid var(--border); }
+    table.data-tbl tbody tr:hover { background:#f8fafc; }
+
+    .act-row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .section-head h3 { margin:0; }
+    .sub-hint { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+
+    .cat-details { margin-bottom:14px; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fbfdff; }
+    .cat-details summary { cursor:pointer; font-weight:700; color:var(--brand-dark); font-size:0.86rem; }
+
+    .bulk-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
+    .bulk-bar input[type="text"] { flex:1; min-width:180px; padding:7px 9px; border:1px solid var(--border); border-radius:7px; font-size:0.84rem; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:1000; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:#fff; border-radius:10px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,0.25); }
+    .paper-check-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:6px; max-height:190px; overflow-y:auto; border:1px solid var(--border); border-radius:7px; padding:8px; background:#f8fafc; }
+    .paper-check-item { display:flex; gap:6px; align-items:flex-start; font-size:0.78rem; padding:4px; background:#fff; border:1px solid #e2e8f0; border-radius:5px; }
+
+    .preview-box { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:12px; display:none; }
+    .split-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; }
+    .btn-danger { color:#b91c1c; border-color:#fca5a5; background:#fff; }
+    .btn-danger:hover { background:#fef2f2; }
+    .btn-success { background:#15803d; color:#fff; border-color:#15803d; }
+    .btn-success:hover { background:#166534; }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div id="status-strip" class="status-strip"></div>
+    <div id="toast" class="toast-box"></div>
+
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab-btn active" data-tab="tab-students">Students &amp; Exports</button>
+      <button class="tab-btn" data-tab="tab-requests" id="btn-tab-requests" style="display:none;">
+        Requests &amp; Samarth Sync <span class="tab-badge" id="req-badge" style="display:none;">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-courses" id="btn-tab-courses" style="display:none;">Courses &amp; Bulk Assign</button>
+      <button class="tab-btn" data-tab="tab-imports" id="btn-tab-imports" style="display:none;">Imports (Excel / PDF)</button>
+      <button class="tab-btn" data-tab="tab-locks" id="btn-tab-locks" style="display:none;">Seat Locks &amp; Caps</button>
+      <button class="tab-btn" data-tab="tab-settings" id="btn-tab-settings" style="display:none;">Batches &amp; Settings</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: STUDENTS DIRECTORY, CATEGORY STATS & EXPORTS
+         ===================================================== -->
+    <section id="tab-students" class="tab-panel active">
+      <div class="stat-strip" id="stu-stat-strip"></div>
+
+      <div class="panel-card">
+        <div class="section-head">
+          <div>
+            <h3 id="stu-panel-title">Student Directory</h3>
+            <div class="sub-hint" id="stu-panel-sub">Loading student database...</div>
+          </div>
+          <div class="act-row">
+            <button class="btn btn-sm" id="btn-add-stu" type="button" style="display:none;" onclick="openStudentModal(null)">+ Add Student</button>
+            <button class="btn btn-sm" type="button" onclick="exportStudentsCsv()">Export CSV</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="exportStudentsPdf()">Export PDF</button>
+            <button class="btn btn-sm" type="button" onclick="openSessionalPlaceholder()">Sessional Attendance Sheet</button>
+            <button class="btn btn-sm" type="button" onclick="loadBootstrap()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field" id="wrap-flt-dept" style="display:none;">
+            <label for="flt-dept">Department</label>
+            <select id="flt-dept" onchange="renderStudentsView()"></select>
+          </div>
+          <div class="field">
+            <label for="flt-group">Student Group</label>
+            <select id="flt-group" onchange="renderStudentsView()">
+              <option value="MAJOR">Major Only</option>
+              <option value="MINOR">Minor Only</option>
+              <option value="COMMON">Assigned Common / Dept Paper</option>
+              <option value="ALL">All Assigned</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flt-batch">Batch</label>
+            <select id="flt-batch" onchange="renderStudentsView()"></select>
+          </div>
+          <div class="field">
+            <label for="flt-prog">Program</label>
+            <select id="flt-prog" onchange="renderStudentsView()">
+              <option value="">All Programs</option>
+              <option value="B.A.">B.A.</option>
+              <option value="B.Sc.">B.Sc.</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flt-sem">Semester</label>
+            <select id="flt-sem" onchange="renderStudentsView()">
+              <option value="">All Semesters</option>
+              <option value="1">Sem 1</option><option value="2">Sem 2</option>
+              <option value="3">Sem 3</option><option value="4">Sem 4</option>
+              <option value="5">Sem 5</option><option value="6">Sem 6</option>
+              <option value="7">Sem 7</option><option value="8">Sem 8</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flt-gender">Gender</label>
+            <select id="flt-gender" onchange="renderStudentsView()">
+              <option value="">All</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flt-cat">Category</label>
+            <select id="flt-cat" onchange="renderStudentsView()">
+              <option value="">All Categories</option>
+              <option value="General">General</option>
+              <option value="OBC/MOBC">OBC/MOBC</option>
+              <option value="SC">SC</option>
+              <option value="ST (Plains)">ST (Plains)</option>
+              <option value="ST (Hills)">ST (Hills)</option>
+              <option value="EWS">EWS</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flt-paper">Assigned Paper</label>
+            <select id="flt-paper" onchange="renderStudentsView()"></select>
+          </div>
+          <div class="field" style="min-width:170px;">
+            <label for="flt-q">Search</label>
+            <input type="text" id="flt-q" placeholder="Name, Reg/Enrol/GU Roll" oninput="renderStudentsView()">
+          </div>
+        </div>
+
+        <!-- Category x Gender Summary -->
+        <details class="cat-details" open>
+          <summary>Category &times; Gender Summary (Filtered Students)</summary>
+          <div style="margin-top:10px;">
+            <div class="act-row" style="margin-bottom:8px;">
+              <button class="btn btn-sm" type="button" onclick="exportCategorySummaryCsv()">Export Summary CSV</button>
+              <button class="btn btn-sm" type="button" onclick="exportCategorySummaryPdf()">Export Summary PDF</button>
+            </div>
+            <div class="tbl-wrap" style="max-height:260px;">
+              <table class="data-tbl">
+                <thead>
+                  <tr><th>Category</th><th>Male</th><th>Female</th><th>Other / Unspecified</th><th>Total</th></tr>
+                </thead>
+                <tbody id="cat-summary-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Sl.</th>
+                <th>Reg. / Enrol. / GU Roll</th>
+                <th>Student Name &amp; Parents</th>
+                <th>Gender / Cat.</th>
+                <th>Batch / Sem</th>
+                <th>Major &amp; Minor(s)</th>
+                <th>Assigned Papers (Current Sem)</th>
+                <th>Contact</th>
+                <th id="th-stu-act" style="display:none;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr><td colspan="9" style="color:var(--muted);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: REQUESTS APPROVAL & SAMARTH SYNC QUEUE (ADMIN)
+         ===================================================== -->
+    <section id="tab-requests" class="tab-panel">
+      <div class="panel-card">
+        <div class="section-head">
+          <div>
+            <h3>Student Requests &amp; Samarth Sync Queue</h3>
+            <div class="sub-hint">Update on official Samarth portal first, then select rows and click <strong>Approve &amp; Mark Samarth Synced</strong>.</div>
+          </div>
+          <div class="act-row">
+            <button class="btn btn-sm" type="button" onclick="exportPendingSamarthCsv()">Pending Samarth CSV</button>
+            <button class="btn btn-sm" type="button" onclick="exportPendingSamarthPdf()">Printable Samarth Checklist PDF</button>
+            <button class="btn btn-sm" type="button" onclick="loadBootstrap()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field">
+            <label>Status</label>
+            <select id="rflt-status" onchange="renderRequestsView()">
+              <option value="Pending">Pending Only</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
+              <option value="">All Statuses</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Request Type</label>
+            <select id="rflt-type" onchange="renderRequestsView()">
+              <option value="">All Types</option>
+              <option value="COMMON_COURSE_REG">Common Course Reg.</option>
+              <option value="COURSE_CHANGE">Course Change</option>
+              <option value="EXAM_FORM_UPDATE">Exam Form Update</option>
+              <option value="PROFILE_UPDATE">Profile / Contact Update</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Semester</label>
+            <select id="rflt-sem" onchange="renderRequestsView()">
+              <option value="">All Semesters</option>
+              <option value="1">Sem 1</option><option value="2">Sem 2</option>
+              <option value="3">Sem 3</option><option value="4">Sem 4</option>
+              <option value="5">Sem 5</option><option value="6">Sem 6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Existing Major</label>
+            <select id="rflt-major" onchange="renderRequestsView()"></select>
+          </div>
+          <div class="field">
+            <label>Samarth Sync</label>
+            <select id="rflt-sync" onchange="renderRequestsView()">
+              <option value="">All</option>
+              <option value="No">Pending Samarth Sync (No)</option>
+              <option value="Yes">Synced (Yes)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Search</label>
+            <input type="text" id="rflt-q" placeholder="Name, Reg/Enrol, Paper..." oninput="renderRequestsView()">
+          </div>
+        </div>
+
+        <div class="bulk-bar">
+          <strong id="req-sel-count" style="font-size:0.83rem;">0 selected</strong>
+          <input type="text" id="bulk-req-remarks" placeholder="Optional remarks (recommended when rejecting)">
+          <button class="btn btn-success btn-sm" type="button" onclick="bulkDecide('APPROVE_SYNCED')">Approve &amp; Mark Samarth Synced &#10003;</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="bulkDecide('APPROVE_PENDING')">Approve (Samarth Pending)</button>
+          <button class="btn btn-sm btn-danger" type="button" onclick="bulkDecide('REJECT')">Reject Selected</button>
+          <button class="btn btn-sm" type="button" onclick="bulkMarkSamarth()">Mark Updated in Samarth &#10003;</button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="chk-req-all" onchange="toggleAllReqChecks(this.checked)"></th>
+                <th>Req. ID &amp; Date</th>
+                <th>Student / Enrol. No.</th>
+                <th>Existing Major &amp; Sem</th>
+                <th>Request Details (From &rarr; To)</th>
+                <th>Doc</th>
+                <th>Status &amp; Samarth</th>
+              </tr>
+            </thead>
+            <tbody id="requests-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: COURSE MASTER & CASCADING BULK ASSIGNER (ADMIN)
+         ===================================================== -->
+    <section id="tab-courses" class="tab-panel">
+      <!-- Bulk Paper Assigner -->
+      <div class="panel-card">
+        <div class="section-head">
+          <div>
+            <h3>Bulk Assign / Remove Course Paper</h3>
+            <div class="sub-hint">Pick a paper from Course Master, load students by Semester (narrow by Program/Department if needed), check students, and assign in one click.</div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field" style="grid-column:span 2;">
+            <label for="ba-course">Target Paper (from Course Master) *</label>
+            <select id="ba-course" onchange="onBulkCourseSelect()"></select>
+          </div>
+          <div class="field">
+            <label for="ba-sem">Student Semester *</label>
+            <select id="ba-sem" onchange="renderBulkAssignList()">
+              <option value="1">Sem 1</option><option value="2">Sem 2</option>
+              <option value="3">Sem 3</option><option value="4">Sem 4</option>
+              <option value="5">Sem 5</option><option value="6">Sem 6</option>
+              <option value="">All Semesters</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ba-prog">Program</label>
+            <select id="ba-prog" onchange="renderBulkAssignList()">
+              <option value="">All Programs</option>
+              <option value="B.A.">B.A.</option>
+              <option value="B.Sc.">B.Sc.</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ba-dept">Filter by Major / Minor Dept</label>
+            <select id="ba-dept" onchange="renderBulkAssignList()"></select>
+          </div>
+          <div class="field">
+            <label for="ba-dept-role">Dept Match Mode</label>
+            <select id="ba-dept-role" onchange="renderBulkAssignList()">
+              <option value="MAJOR">Major Only</option>
+              <option value="MINOR">Minor Only</option>
+              <option value="ANY">Major or Minor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ba-assigned-flt">Assignment Filter</label>
+            <select id="ba-assigned-flt" onchange="renderBulkAssignList()">
+              <option value="">All Matching Students</option>
+              <option value="UNASSIGNED">Not Yet Assigned This Paper</option>
+              <option value="ASSIGNED">Already Assigned This Paper</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ba-q">Search Student</label>
+            <input type="text" id="ba-q" placeholder="Name / Reg / Enrol" oninput="renderBulkAssignList()">
+          </div>
+        </div>
+
+        <div class="bulk-bar">
+          <strong id="ba-sel-count" style="font-size:0.83rem;">0 selected</strong>
+          <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="ba-replace-cat" checked>
+            Replace existing paper of same category (recommended for AEC/VAC/MDC/SEC)
+          </label>
+          <button class="btn btn-primary btn-sm" type="button" onclick="runBulkAssign()">Assign Selected Paper</button>
+          <button class="btn btn-sm btn-danger" type="button" onclick="runBulkRemove()">Remove Paper from Selected</button>
+        </div>
+
+        <div class="tbl-wrap" style="max-height:360px;">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="chk-ba-all" onchange="toggleAllBaChecks(this.checked)"></th>
+                <th>Reg. / Enrol. No.</th>
+                <th>Student Name</th>
+                <th>Prog / Sem</th>
+                <th>Major / Minor</th>
+                <th>Current Papers (Sem)</th>
+                <th>Target Status</th>
+              </tr>
+            </thead>
+            <tbody id="ba-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Course Master Form + Import -->
+      <div class="panel-card">
+        <div class="section-head">
+          <h3>Course Master (Add / Edit / Bulk Import)</h3>
+          <div class="act-row">
+            <button class="btn btn-sm" type="button" onclick="downloadCourseTemplate()">Download CSV Template</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Import Courses Excel/CSV
+              <input type="file" id="crs-import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleCourseFileImport(event)">
+            </label>
+          </div>
+        </div>
+
+        <form id="course-form" onsubmit="saveCourseForm(event)">
+          <input type="hidden" id="c-id">
+          <div class="form-grid">
+            <div class="field">
+              <label for="c-sem">Semester *</label>
+              <select id="c-sem" required>
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+                <option value="5">5</option><option value="6">6</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-type">Paper Type *</label>
+              <select id="c-type" required>
+                <option value="Major">Major</option>
+                <option value="Minor">Minor</option>
+                <option value="AEC">AEC</option>
+                <option value="VAC">VAC</option>
+                <option value="MDC">MDC</option>
+                <option value="SEC">SEC</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-dept">Department / Subject</label>
+              <select id="c-dept"></select>
+            </div>
+            <div class="field">
+              <label for="c-code">Paper Code *</label>
+              <input type="text" id="c-code" required placeholder="e.g. VAC0100102">
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label for="c-name">Paper Name *</label>
+              <input type="text" id="c-name" required placeholder="e.g. Environmental Studies">
+            </div>
+            <div class="field">
+              <label for="c-mdc">MDC Track (optional, links Sem 1–3)</label>
+              <input type="text" id="c-mdc" placeholder="e.g. Natural Sciences / Makers of Modern Assam">
+            </div>
+            <div class="field">
+              <label for="c-dept-res">Dept-Restricted? (Sem 1–2 SEC)</label>
+              <select id="c-dept-res"><option value="FALSE">No (Open to All)</option><option value="TRUE">Yes (Own Dept Only)</option></select>
+            </div>
+            <div class="field">
+              <label for="c-auto">Fixed / Auto-Selected?</label>
+              <select id="c-auto"><option value="FALSE">No (Student Choice)</option><option value="TRUE">Yes (Fixed e.g. VAC / 2nd Sem Comm. Eng)</option></select>
+            </div>
+            <div class="field">
+              <label for="c-active">Active</label>
+              <select id="c-active"><option value="TRUE">Active</option><option value="FALSE">Inactive</option></select>
+            </div>
+          </div>
+          <div class="act-row" style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary btn-sm">Save Course</button>
+            <button type="button" class="btn btn-sm" onclick="resetCourseForm()">Clear</button>
+          </div>
+        </form>
+
+        <div class="tbl-wrap" style="margin-top:14px;max-height:360px;">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Sem</th><th>Type</th><th>Department</th><th>Paper Code</th><th>Paper Name</th><th>Rules</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="courses-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 4: IMPORTS (SAMARTH EXCEL + GU ROLL NO PDF)
+         ===================================================== -->
+    <section id="tab-imports" class="tab-panel">
+      <div class="split-grid">
+        <!-- Stage 1 & 2: Samarth Excel/CSV Upsert -->
+        <div class="panel-card">
+          <h3 style="margin-top:0;">1. Samarth Admission / Enrollment Excel Upsert</h3>
+          <div class="sub-hint" style="margin-bottom:12px;">
+            Auto-maps Assam Samarth exports (<code>Registration ID</code>, <code>ROLL NUMBER</code> &rarr; Enrol. No., split <code>DOB DAY/MONTH/YEAR</code>, <code>CATEGORY</code>, <code>PROGRAMME NAME</code>, <code>ADMISSION SCHEME</code>, <code>SUBJECT 1/2/3</code>). Safe to re-upload across multiple admission rounds and when Enrollment Nos. are generated.
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="imp-year">Admission Year (for Auto Batch)</label>
+              <input type="text" id="imp-year" value="2026" placeholder="2026">
+            </div>
+            <div class="field">
+              <label for="imp-batch-mode">Batch Assignment</label>
+              <select id="imp-batch-mode">
+                <option value="AUTO">Auto by Year + Program (e.g. 2026-BA / 2026-BSC)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="imp-sem">Semester</label>
+              <select id="imp-sem">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+                <option value="5">5</option><option value="6">6</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="imp-file">Samarth Excel / CSV File *</label>
+              <input type="file" id="imp-file" accept=".xlsx,.xls,.csv" onchange="parseSamarthFile(event)">
+            </div>
+          </div>
+
+          <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;">
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="imp-only-granted" checked> Import only <code>ADMISSION GRANTED / ACCEPTED</code> rows (if column exists)
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="imp-overwrite-sub"> Overwrite existing Major/Minor subjects on matched students
+            </label>
+          </div>
+
+          <div id="imp-preview" class="preview-box">
+            <div id="imp-summary" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+            <div class="tbl-wrap" style="max-height:240px;margin-bottom:10px;">
+              <table class="data-tbl">
+                <thead>
+                  <tr><th>Action</th><th>Reg. No.</th><th>Enrol. No.</th><th>Name</th><th>DOB</th><th>Prog / Cat</th><th>Major / Minor</th></tr>
+                </thead>
+                <tbody id="imp-preview-tbody"></tbody>
+              </table>
+            </div>
+            <div class="act-row">
+              <button class="btn btn-primary btn-sm" id="btn-commit-samarth" type="button" onclick="commitSamarthImport()">Confirm &amp; Import to Sheet</button>
+              <button class="btn btn-sm" type="button" onclick="clearSamarthPreview()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 3: GU Attendance Sheet PDF Roll No. Importer -->
+        <div class="panel-card">
+          <h3 style="margin-top:0;">2. GU Roll No. Import (Attendance Sheet PDF)</h3>
+          <div class="sub-hint" style="margin-bottom:12px;">
+            Reads GU Attendance PDFs locally in your browser using <code>PDF.js</code>, matches existing students by <strong>Enrollment No.</strong> (or Reg. No.), and lets you review/edit GU Roll Nos. before saving.
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="pdf-file">GU Attendance Sheet PDF *</label>
+              <input type="file" id="pdf-file" accept=".pdf" onchange="parseGuPdfFile(event)">
+            </div>
+            <div class="field">
+              <label for="pdf-roll-regex">GU Roll No. Pattern (Regex, optional)</label>
+              <input type="text" id="pdf-roll-regex" value="[A-Z]{2,4}-\d{3}-\d{3}-\d{3,5}">
+            </div>
+          </div>
+          <div class="sub-hint" style="margin-top:6px;">
+            Default matches patterns like <code>UA-251-183-0001</code> / <code>US-241-183-0042</code>. If your PDF uses a different roll format, adjust the regex and re-select the PDF.
+          </div>
+
+          <div id="pdf-preview" class="preview-box">
+            <div id="pdf-summary" style="font-weight:700;font-size:0.86rem;margin-bottom:8px;"></div>
+            <div class="tbl-wrap" style="max-height:240px;margin-bottom:10px;">
+              <table class="data-tbl">
+                <thead>
+                  <tr><th>Use</th><th>Enrol. No.</th><th>Matched Student (Sheet)</th><th>Extracted GU Roll No. (Editable)</th></tr>
+                </thead>
+                <tbody id="pdf-preview-tbody"></tbody>
+              </table>
+            </div>
+            <div class="act-row">
+              <button class="btn btn-primary btn-sm" id="btn-commit-gu" type="button" onclick="commitGuRollImport()">Save Checked GU Roll Nos.</button>
+              <button class="btn btn-sm" type="button" onclick="document.getElementById('pdf-preview').style.display='none'">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 5: SEAT LOCKS & CAPS MANAGER (ADMIN)
+         ===================================================== -->
+    <section id="tab-locks" class="tab-panel">
+      <div class="panel-card">
+        <h3 style="margin-top:0;">Add / Edit Subject Seat Lock or Cap</h3>
+        <div class="sub-hint" style="margin-bottom:10px;">
+          Example: Lock <strong>Political Science</strong> under Category <code>Major</code> (manual toggle or Max Cap = 60) while keeping Political Science open as <code>Minor</code>. Counts confirmed enrollments in <code>Students_Master</code> / <code>Student_Papers</code>.
+        </div>
+        <form id="lock-form" onsubmit="saveLockForm(event)">
+          <input type="hidden" id="lk-id">
+          <div class="form-grid">
+            <div class="field">
+              <label for="lk-cat">Category *</label>
+              <select id="lk-cat" required>
+                <option value="Major">Major</option>
+                <option value="Minor">Minor</option>
+                <option value="AEC">AEC</option>
+                <option value="VAC">VAC</option>
+                <option value="MDC">MDC</option>
+                <option value="SEC">SEC</option>
+                <option value="ALL">ALL</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lk-sub">Subject Name or Paper Code *</label>
+              <input type="text" id="lk-sub" list="dept-datalist" required placeholder="e.g. Political Science or AEC0100102">
+              <datalist id="dept-datalist"></datalist>
+            </div>
+            <div class="field">
+              <label for="lk-sem">Semester (blank = All)</label>
+              <input type="text" id="lk-sem" placeholder="e.g. 1">
+            </div>
+            <div class="field">
+              <label for="lk-scope">Applies To</label>
+              <select id="lk-scope">
+                <option value="All">All</option>
+                <option value="New Only">New Only</option>
+                <option value="Change Only">Change Only</option>
+                <option value="Exam Form">Exam Form</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lk-manual">Manual Lock</label>
+              <select id="lk-manual"><option value="FALSE">OFF (Cap Only)</option><option value="TRUE">ON (Force Locked)</option></select>
+            </div>
+            <div class="field">
+              <label for="lk-cap">Max Seat Cap (optional)</label>
+              <input type="number" id="lk-cap" min="1" placeholder="e.g. 50">
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="lk-msg">Custom Message Shown to Students When Locked / Full</label>
+            <input type="text" id="lk-msg" placeholder="e.g. Political Science (Major) seats are full. No change is allowed.">
+          </div>
+          <div class="act-row" style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary btn-sm">Save Lock Rule</button>
+            <button type="button" class="btn btn-sm" onclick="resetLockForm()">Clear</button>
+          </div>
+        </form>
+
+        <div class="tbl-wrap" style="margin-top:14px;">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Category</th><th>Subject / Code</th><th>Sem &amp; Scope</th><th>Enrolled / Cap</th><th>Status</th><th>Custom Message</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="locks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 6: BATCHES, PROMOTION & PORTAL SETTINGS (ADMIN)
+         ===================================================== -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="split-grid">
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Student Portal Request Windows &amp; Config</h3>
+          <form id="cfg-form" onsubmit="savePortalConfig(event)">
+            <div class="form-grid">
+              <div class="field"><label for="cfg-session">Active Session</label><input type="text" id="cfg-session" placeholder="2026-27"></div>
+              <div class="field"><label for="cfg-maxmb">Max Upload Size (MB)</label><input type="number" id="cfg-maxmb" min="1" max="15"></div>
+              <div class="field">
+                <label for="cfg-cc">New Common Course Registration</label>
+                <select id="cfg-cc"><option value="TRUE">Open</option><option value="FALSE">Closed</option></select>
+              </div>
+              <div class="field">
+                <label for="cfg-cc-sems">Open Semesters (comma-separated)</label>
+                <input type="text" id="cfg-cc-sems" placeholder="1,2,3">
+              </div>
+              <div class="field">
+                <label for="cfg-chg">Course Change Requests</label>
+                <select id="cfg-chg"><option value="TRUE">Open</option><option value="FALSE">Closed</option></select>
+              </div>
+              <div class="field">
+                <label for="cfg-exam">Exam Form Update Requests</label>
+                <select id="cfg-exam"><option value="TRUE">Open</option><option value="FALSE">Closed</option></select>
+              </div>
+              <div class="field">
+                <label for="cfg-prof">Profile / Contact Update Requests</label>
+                <select id="cfg-prof"><option value="TRUE">Open</option><option value="FALSE">Closed</option></select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="cfg-notice">Student Portal Notice Banner</label>
+              <textarea id="cfg-notice"></textarea>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="submit" class="btn btn-primary btn-sm">Save Portal Settings</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Batches &amp; Semester Promotion</h3>
+          <form id="batch-form" onsubmit="saveBatchForm(event)" style="margin-bottom:12px;">
+            <div class="form-grid">
+              <div class="field"><label for="b-year">Admission Year *</label><input type="text" id="b-year" required placeholder="2026"></div>
+              <div class="field">
+                <label for="b-prog">Program *</label>
+                <select id="b-prog"><option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option></select>
+              </div>
+              <div class="field">
+                <label for="b-sem">Current Sem *</label>
+                <select id="b-sem">
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="submit" class="btn btn-primary btn-sm">Add / Update Batch</button>
+            </div>
+          </form>
+
+          <div class="tbl-wrap" style="max-height:300px;">
+            <table class="data-tbl">
+              <thead>
+                <tr><th>Batch ID</th><th>Program</th><th>Sem</th><th>Students</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="batches-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SINGLE STUDENT EDITOR MODAL (ADMIN) -->
+  <div id="stu-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-head">
+        <h3 id="stu-modal-title">Edit Student</h3>
+        <button class="btn btn-sm" type="button" onclick="closeStudentModal()">Close</button>
+      </div>
+      <form id="stu-edit-form" onsubmit="saveStudentModal(event)">
+        <div class="form-grid">
+          <div class="field"><label>Registration No. *</label><input type="text" id="se-reg" required></div>
+          <div class="field"><label>Enrollment No. (Samarth Roll)</label><input type="text" id="se-enr"></div>
+          <div class="field"><label>GU Roll No.</label><input type="text" id="se-gu"></div>
+          <div class="field"><label>Student Name *</label><input type="text" id="se-name" required></div>
+          <div class="field"><label>Gender</label><select id="se-gender"><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
+          <div class="field"><label>DOB (ddmmyyyy) *</label><input type="text" id="se-dob" required placeholder="07072005"></div>
+          <div class="field"><label>Category</label><select id="se-cat"><option value="">-</option><option value="General">General</option><option value="OBC/MOBC">OBC/MOBC</option><option value="SC">SC</option><option value="ST (Plains)">ST (Plains)</option><option value="ST (Hills)">ST (Hills)</option><option value="EWS">EWS</option></select></div>
+          <div class="field"><label>Father's Name</label><input type="text" id="se-father"></div>
+          <div class="field"><label>Mother's Name</label><input type="text" id="se-mother"></div>
+          <div class="field"><label>Mobile (10-digit)</label><input type="text" id="se-mobile"></div>
+          <div class="field"><label>Email</label><input type="email" id="se-email"></div>
+          <div class="field"><label>Batch</label><input type="text" id="se-batch" placeholder="2026-BA"></div>
+          <div class="field"><label>Program</label><select id="se-prog"><option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option></select></div>
+          <div class="field"><label>Program Type</label><select id="se-ptype"><option value="1 Major 1 Minor">1 Major 1 Minor</option><option value="2 Minor">2 Minor</option></select></div>
+          <div class="field"><label>Current Semester</label><select id="se-sem" onchange="renderModalPaperChecks()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+          <div class="field"><label>Major</label><select id="se-major"></select></div>
+          <div class="field"><label>Minor 1</label><select id="se-min1"></select></div>
+          <div class="field"><label>Minor 2</label><select id="se-min2"></select></div>
+          <div class="field"><label>MDC Track (Sem 1–3 Lock)</label><input type="text" id="se-mdc"></div>
+          <div class="field"><label>Status</label><select id="se-status"><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="Cancelled">Cancelled</option></select></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="font-size:0.8rem;font-weight:700;color:var(--brand-dark);display:block;margin-bottom:6px;">
+            Assigned Papers for Current Semester (from Course Master):
+          </label>
+          <div id="se-papers-grid" class="paper-check-grid"></div>
+        </div>
+
+        <div class="act-row" style="margin-top:14px;justify-content:space-between;">
+          <div class="act-row">
+            <button type="submit" class="btn btn-primary btn-sm">Save Student &amp; Papers</button>
+            <button type="button" class="btn btn-sm" onclick="closeStudentModal()">Cancel</button>
+          </div>
+          <button type="button" id="btn-del-stu" class="btn btn-sm btn-danger" style="display:none;" onclick="deleteModalStudent()">Delete Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    var STATE = null;
+    var AUTH_CREDS = null;
+    var PARSED_SAMARTH = [];
+    var PARSED_GU_PDF = [];
+    var cfg = window.APP_CONFIG || {};
+
+    function esc(s) {
+      if (window.OfficeSuite && OfficeSuite.escapeHtml) return OfficeSuite.escapeHtml(s);
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type) {
+      var el = document.getElementById('toast');
+      el.className = 'toast-box ' + (type || 'ok');
+      el.textContent = msg;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function extractAuthCredentials(session) {
+      function pull(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        if (obj.auth && obj.auth.username && obj.auth.password) return obj.auth;
+        if (obj.username && obj.password) {
+          return { username: obj.username, password: obj.password, accountType: obj.accountType || (obj.user && obj.user.accountType) || 'USER' };
+        }
+        return null;
+      }
+      var found = pull(session);
+      if (found) return found;
+      var stores = [window.sessionStorage, window.localStorage];
+      for (var s = 0; s < stores.length; s++) {
+        try {
+          for (var i = 0; i < stores[s].length; i++) {
+            var raw = stores[s].getItem(stores[s].key(i));
+            if (!raw || raw.charAt(0) !== '{') continue;
+            var hit = pull(JSON.parse(raw));
+            if (hit) return hit;
+          }
+        } catch (ignore) {}
+      }
+      return null;
+    }
+
+    async function stuApi(action, body) {
+      var url = cfg.STUDENT_API_URL;
+      if (!url) throw new Error('STUDENT_API_URL is not configured in config.js.');
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action, auth: AUTH_CREDS }, body || {}))
+      });
+      var data = await res.json();
+      if (!data || !data.ok) throw new Error((data && data.error) ? data.error : 'Server error.');
+      return data;
+    }
+
+    function initTabs() {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+    }
+
+    async function loadBootstrap() {
+      try {
+        STATE = await stuApi('staffbootstrap', {});
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    function isAdmin() {
+      return STATE && STATE.staff && STATE.staff.role === 'ADMIN';
+    }
+
+    function getStudentPapers(regNo, sem) {
+      var regU = String(regNo || '').trim().toUpperCase();
+      return (STATE.studentPapers || []).filter(function(p) {
+        if (String(p.Reg_No || '').trim().toUpperCase() !== regU) return false;
+        if (sem && String(p.Semester || '').trim() !== String(sem).trim()) return false;
+        return true;
+      });
+    }
+
+    function formatPapersInline(papers) {
+      if (!papers || !papers.length) return '-';
+      return papers.map(function(p) { return p.Paper_Type + ': ' + p.Paper_Code; }).join(' | ');
+    }
+
+    function naturalCompare(a, b) {
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    function renderAll() {
+      var st = STATE.staff;
+      var adm = isAdmin();
+
+      document.getElementById('status-strip').innerHTML =
+        '<div class="strip-left"><strong>' + esc(st.fullName) + '</strong> · ' +
+        (adm ? '<span class="pill pill-ok">Vice-Principal / Admin</span>' : ('Department of <strong>' + esc(st.department) + '</strong> · <span class="pill pill-info">HoD (Read &amp; Export)</span>')) +
+        ' · Session: <strong>' + esc((STATE.config && STATE.config.ACTIVE_SESSION) || '2026-27') + '</strong></div>' +
+        '<div class="strip-right"><a href="../portal.html" class="btn btn-sm">Dashboard</a></div>';
+
+      ['btn-tab-requests', 'btn-tab-courses', 'btn-tab-imports', 'btn-tab-locks', 'btn-tab-settings'].forEach(function(id) {
+        document.getElementById(id).style.display = adm ? '' : 'none';
+      });
+      document.getElementById('btn-add-stu').style.display = adm ? '' : 'none';
+      document.getElementById('th-stu-act').style.display = adm ? '' : 'none';
+      document.getElementById('wrap-flt-dept').style.display = adm ? '' : 'none';
+
+      document.getElementById('stu-panel-title').textContent = adm
+        ? 'Master Student Database (All Departments)'
+        : ('Department of ' + st.department + ' — Student Records');
+      document.getElementById('stu-panel-sub').textContent = adm
+        ? 'Filter across all departments, inspect Category × Gender counts, edit individual students, or export CSV/PDF.'
+        : 'Default view shows Major students of your department. Switch Student Group to view/export Minor or Assigned Common Course students.';
+
+      populateSharedDropdowns();
+      renderStudentsView();
+
+      if (adm) {
+        renderRequestsView();
+        renderCoursesTable();
+        populateBulkAssignDropdowns();
+        renderBulkAssignList();
+        renderLocksTable();
+        populateSettingsAndBatches();
+      }
+    }
+
+    function populateSharedDropdowns() {
+      var depts = STATE.departments || [];
+      var deptOptsAll = '<option value="">All Departments</option>' + depts.map(function(d) {
+        return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+      }).join('');
+      var deptOptsBlank = '<option value="">-- None --</option>' + depts.map(function(d) {
+        return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+      }).join('');
+
+      var fd = document.getElementById('flt-dept');
+      var prevFd = fd.value;
+      fd.innerHTML = deptOptsAll;
+      fd.value = prevFd;
+
+      // Default Admin to ALL group (unless they pick a dept); HoD defaults to MAJOR
+      var fg = document.getElementById('flt-group');
+      if (!fg.dataset.inited) {
+        fg.value = isAdmin() ? 'ALL' : 'MAJOR';
+        fg.dataset.inited = '1';
+      }
+
+      // Batches
+      var batchSet = {};
+      (STATE.batches || []).forEach(function(b) { if (b.Batch_ID) batchSet[b.Batch_ID] = true; });
+      (STATE.students || []).forEach(function(s) { if (s.Batch) batchSet[s.Batch] = true; });
+      var batches = Object.keys(batchSet).sort().reverse();
+      var fb = document.getElementById('flt-batch');
+      var prevFb = fb.value;
+      fb.innerHTML = '<option value="">All Batches</option>' + batches.map(function(b) {
+        return '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+      }).join('');
+      fb.value = prevFb;
+
+      // Assigned Paper filter
+      var paperMap = {};
+      (STATE.studentPapers || []).forEach(function(p) {
+        if (p.Paper_Code) paperMap[p.Paper_Code] = p.Paper_Type + ' · ' + p.Paper_Code + ' — ' + p.Paper_Name;
+      });
+      var fp = document.getElementById('flt-paper');
+      var prevFp = fp.value;
+      fp.innerHTML = '<option value="">All Papers</option>' + Object.keys(paperMap).sort().map(function(code) {
+        return '<option value="' + esc(code) + '">' + esc(paperMap[code]) + '</option>';
+      }).join('');
+      fp.value = prevFp;
+
+      // Admin-only dropdowns
+      if (isAdmin()) {
+        document.getElementById('rflt-major').innerHTML = deptOptsAll;
+        document.getElementById('ba-dept').innerHTML = deptOptsAll;
+        document.getElementById('c-dept').innerHTML = '<option value="ALL">ALL (Common)</option>' + depts.map(function(d) {
+          return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+        }).join('');
+        document.getElementById('se-major').innerHTML = deptOptsBlank;
+        document.getElementById('se-min1').innerHTML = deptOptsBlank;
+        document.getElementById('se-min2').innerHTML = deptOptsBlank;
+        document.getElementById('dept-datalist').innerHTML = depts.map(function(d) {
+          return '<option value="' + esc(d) + '">';
+        }).join('') + (STATE.courses || []).map(function(c) {
+          return '<option value="' + esc(c.Paper_Code) + '">' + esc(c.Paper_Name) + '</option>';
+        }).join('');
+
+        var bm = document.getElementById('imp-batch-mode');
+        var prevBm = bm.value;
+        bm.innerHTML = '<option value="AUTO">Auto by Year + Program (e.g. 2026-BA / 2026-BSC)</option>' +
+          batches.map(function(b) { return '<option value="' + esc(b) + '">Fixed Batch: ' + esc(b) + '</option>'; }).join('');
+        if (prevBm) bm.value = prevBm;
+      }
+    }
+
+    /* =====================================================
+       TAB 1: STUDENTS FILTERING, STATS & EXPORTS
+       ===================================================== */
+    function getFilteredStudents() {
+      var dept = isAdmin() ? document.getElementById('flt-dept').value : (STATE.staff.department || '');
+      var deptL = dept.trim().toLowerCase();
+      var grp = document.getElementById('flt-group').value;
+      var batch = document.getElementById('flt-batch').value;
+      var prog = document.getElementById('flt-prog').value;
+      var sem = document.getElementById('flt-sem').value;
+      var gender = document.getElementById('flt-gender').value;
+      var cat = document.getElementById('flt-cat').value;
+      var paper = document.getElementById('flt-paper').value;
+      var q = document.getElementById('flt-q').value.trim().toLowerCase();
+
+      var list = (STATE.students || []).filter(function(s) {
+        if (batch && String(s.Batch) !== batch) return false;
+        if (prog && String(s.Program) !== prog) return false;
+        if (sem && String(s.Current_Semester) !== sem) return false;
+        if (gender && String(s.Gender) !== gender) return false;
+        if (cat && String(s.Category) !== cat) return false;
+
+        var myPapers = getStudentPapers(s.Reg_No, sem || '');
+        if (paper) {
+          var hasP = myPapers.some(function(p) { return String(p.Paper_Code).toUpperCase() === paper.toUpperCase(); });
+          if (!hasP) return false;
+        }
+
+        if (deptL) {
+          var isMaj = String(s.Major || '').toLowerCase() === deptL;
+          var isMin = String(s.Minor_1 || '').toLowerCase() === deptL || String(s.Minor_2 || '').toLowerCase() === deptL;
+          var isCom = myPapers.some(function(p) { return String(p.Department || '').toLowerCase() === deptL; });
+          if (grp === 'MAJOR' && !isMaj) return false;
+          if (grp === 'MINOR' && !isMin) return false;
+          if (grp === 'COMMON' && !isCom) return false;
+          if (grp === 'ALL' && !isMaj && !isMin && !isCom) return false;
+        }
+
+        if (q) {
+          var hay = [s.Reg_No, s.Enrol_No, s.GU_Roll_No, s.Student_Name, s.Mobile, s.Email, s.Major, s.Minor_1].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      list.sort(function(a, b) {
+        var r1 = a.GU_Roll_No || a.Enrol_No || a.Reg_No;
+        var r2 = b.GU_Roll_No || b.Enrol_No || b.Reg_No;
+        return naturalCompare(r1, r2);
+      });
+      return list;
+    }
+
+    function computeCategoryMatrix(rows) {
+      var order = ['General', 'OBC/MOBC', 'SC', 'ST (Plains)', 'ST (Hills)', 'EWS'];
+      var map = {};
+      order.forEach(function(c) { map[c] = { cat: c, M: 0, F: 0, O: 0, T: 0 }; });
+
+      rows.forEach(function(s) {
+        var c = s.Category || 'Unspecified';
+        if (!map[c]) map[c] = { cat: c, M: 0, F: 0, O: 0, T: 0 };
+        var g = String(s.Gender || '').toLowerCase();
+        if (g === 'male') map[c].M++;
+        else if (g === 'female') map[c].F++;
+        else map[c].O++;
+        map[c].T++;
+      });
+
+      var out = Object.keys(map).map(function(k) { return map[k]; }).filter(function(r) {
+        return order.indexOf(r.cat) !== -1 || r.T > 0;
+      });
+      var totals = out.reduce(function(acc, r) {
+        acc.M += r.M; acc.F += r.F; acc.O += r.O; acc.T += r.T; return acc;
+      }, { cat: 'TOTAL', M: 0, F: 0, O: 0, T: 0 });
+      return { rows: out, totals: totals };
+    }
+
+    function renderStudentsView() {
+      var rows = getFilteredStudents();
+      var mat = computeCategoryMatrix(rows);
+      var adm = isAdmin();
+      var pendingCount = adm ? (STATE.requests || []).filter(function(r) { return r.Status === 'Pending'; }).length : 0;
+
+      document.getElementById('stu-stat-strip').innerHTML =
+        '<div class="stat-card"><div class="stat-lbl">Matching Students</div><div class="stat-val">' + rows.length + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Male</div><div class="stat-val">' + mat.totals.M + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">Female</div><div class="stat-val">' + mat.totals.F + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">With Enrol. No.</div><div class="stat-val">' + rows.filter(function(s) { return !!s.Enrol_No; }).length + '</div></div>' +
+        '<div class="stat-card"><div class="stat-lbl">With GU Roll No.</div><div class="stat-val">' + rows.filter(function(s) { return !!s.GU_Roll_No; }).length + '</div></div>' +
+        (adm ? ('<div class="stat-card"><div class="stat-lbl">Pending Requests</div><div class="stat-val" style="color:' + (pendingCount ? '#dc2626' : '#15803d') + ';">' + pendingCount + '</div></div>') : '');
+
+      // Category Summary Table
+      document.getElementById('cat-summary-tbody').innerHTML = mat.rows.map(function(r) {
+        return '<tr><td><strong>' + esc(r.cat) + '</strong></td><td>' + r.M + '</td><td>' + r.F + '</td><td>' + r.O + '</td><td><strong>' + r.T + '</strong></td></tr>';
+      }).join('') +
+      '<tr style="background:#f1f5f9;font-weight:800;"><td>TOTAL</td><td>' + mat.totals.M + '</td><td>' + mat.totals.F + '</td><td>' + mat.totals.O + '</td><td>' + mat.totals.T + '</td></tr>';
+
+      // Main Table
+      var tb = document.getElementById('students-tbody');
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="' + (adm ? 9 : 8) + '" style="color:var(--muted);">No students match the selected filters.</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = rows.map(function(s, idx) {
+        var semPapers = getStudentPapers(s.Reg_No, s.Current_Semester);
+        var paperHtml = semPapers.length
+          ? semPapers.map(function(p) { return '<span class="pill pill-muted" style="margin:1px 2px;">' + esc(p.Paper_Type) + ': ' + esc(p.Paper_Code) + '</span>'; }).join('')
+          : '<span style="color:var(--muted);">None</span>';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' +
+            '<div><strong>Reg:</strong> ' + esc(s.Reg_No) + '</div>' +
+            '<div style="font-size:0.75rem;color:var(--muted);">Enr: ' + esc(s.Enrol_No || '-') + '</div>' +
+            (s.GU_Roll_No ? '<div style="font-size:0.75rem;color:#1e40af;font-weight:700;">GU: ' + esc(s.GU_Roll_No) + '</div>' : '') +
+          '</td>' +
+          '<td><strong>' + esc(s.Student_Name) + '</strong>' +
+            (s.Father_Name ? '<div style="font-size:0.74rem;color:var(--muted);">F: ' + esc(s.Father_Name) + '</div>' : '') +
+          '</td>' +
+          '<td>' + esc(s.Gender || '-') + '<div style="font-size:0.74rem;color:var(--muted);">' + esc(s.Category || '-') + '</div></td>' +
+          '<td>' + esc(s.Batch || '-') + '<div style="font-size:0.75rem;color:var(--muted);">' + esc(s.Program) + ' · Sem ' + esc(s.Current_Semester) + '</div></td>' +
+          '<td>' +
+            (s.Major ? '<div><strong>Maj:</strong> ' + esc(s.Major) + '</div>' : '<div style="font-size:0.74rem;color:var(--muted);">2 Minor</div>') +
+            '<div style="font-size:0.75rem;color:var(--muted);">Min1: ' + esc(s.Minor_1 || '-') + (s.Minor_2 ? (' | Min2: ' + esc(s.Minor_2)) : '') + '</div>' +
+          '</td>' +
+          '<td>' + paperHtml + '</td>' +
+          '<td>' + esc(s.Mobile || '-') + '<div style="font-size:0.73rem;color:var(--muted);word-break:break-all;">' + esc(s.Email || '') + '</div></td>' +
+          (adm ? '<td><button class="btn btn-sm" type="button" onclick="openStudentModal(\'' + esc(s.Reg_No) + '\')">Edit</button></td>' : '') +
+        '</tr>';
+      }).join('');
+    }
+
+    function downloadCsvFile(filename, headers, matrix) {
+      var csv = [headers.join(',')].concat(matrix.map(function(row) {
+        return row.map(function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+      })).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportStudentsCsv() {
+      var rows = getFilteredStudents();
+      if (!rows.length) { showToast('No students to export.', 'err'); return; }
+      var headers = ['Sl. No.', 'Reg. No.', 'Enrol. No.', 'GU Roll No.', 'Student Name', 'Gender', 'Category', 'Father Name', 'Mother Name', 'Mobile', 'Email', 'Batch', 'Program', 'Program Type', 'Semester', 'Major', 'Minor 1', 'Minor 2', 'AEC / VAC / MDC / SEC', 'Status'];
+      var matrix = rows.map(function(s, i) {
+        var papers = formatPapersInline(getStudentPapers(s.Reg_No, s.Current_Semester));
+        return [i + 1, s.Reg_No, s.Enrol_No, s.GU_Roll_No, s.Student_Name, s.Gender, s.Category, s.Father_Name, s.Mother_Name, s.Mobile, s.Email, s.Batch, s.Program, s.Program_Type, s.Current_Semester, s.Major, s.Minor_1, s.Minor_2, papers, s.Status];
+      });
+      var deptTag = (isAdmin() ? (document.getElementById('flt-dept').value || 'All_Depts') : STATE.staff.department).replace(/\s+/g, '_');
+      downloadCsvFile('PDUAM_Students_' + deptTag + '_' + new Date().toISOString().slice(0, 10) + '.csv', headers, matrix);
+    }
+
+    function exportStudentsPdf() {
+      var rows = getFilteredStudents();
+      if (!rows.length) { showToast('No students to export.', 'err'); return; }
+      var mat = computeCategoryMatrix(rows);
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+
+      var deptName = isAdmin() ? (document.getElementById('flt-dept').value || 'All Departments') : ('Department of ' + STATE.staff.department);
+      var batch = document.getElementById('flt-batch').value || 'All Batches';
+      var sem = document.getElementById('flt-sem').value ? ('Sem ' + document.getElementById('flt-sem').value) : 'All Semesters';
+      var grp = document.getElementById('flt-group').options[document.getElementById('flt-group').selectedIndex].text;
+      var sess = (STATE.config && STATE.config.ACTIVE_SESSION) || '2026-27';
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA', 421, 32, { align: 'center' });
+      doc.setFontSize(10);
+      doc.text(deptName + ' — Student Records (' + grp + ')', 421, 47, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text('Session: ' + sess + '  |  Batch: ' + batch + '  |  ' + sem + '  |  Total: ' + rows.length + ' (Male: ' + mat.totals.M + ', Female: ' + mat.totals.F + ')  |  Generated: ' + new Date().toLocaleDateString('en-IN'), 421, 61, { align: 'center' });
+
+      var body = rows.map(function(s, i) {
+        return [
+          String(i + 1),
+          s.Enrol_No || s.Reg_No,
+          s.GU_Roll_No || '-',
+          s.Student_Name,
+          (s.Gender || '-').slice(0, 1) + ' / ' + (s.Category || '-'),
+          s.Mobile || '-',
+          s.Email || '-',
+          (s.Batch || '') + ' (' + (s.Program || '') + ' S' + (s.Current_Semester || '') + ')',
+          s.Major || '-',
+          s.Minor_1 || '-',
+          formatPapersInline(getStudentPapers(s.Reg_No, s.Current_Semester))
+        ];
+      });
+
+      doc.autoTable({
+        startY: 72,
+        head: [['Sl', 'Enrol / Reg No.', 'GU Roll', 'Student Name', 'Gen / Cat', 'Mobile', 'Email', 'Batch / Sem', 'Major', 'Minor 1', 'Assigned Papers']],
+        body: body,
+        styles: { fontSize: 7.2, cellPadding: 3 },
+        headStyles: { fillColor: [30, 58, 138], textColor: 255 },
+        margin: { left: 24, right: 24 }
+      });
+
+      doc.save('PDUAM_Students_' + deptName.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
+    }
+
+    function exportCategorySummaryCsv() {
+      var mat = computeCategoryMatrix(getFilteredStudents());
+      var matrix = mat.rows.map(function(r) { return [r.cat, r.M, r.F, r.O, r.T]; });
+      matrix.push(['TOTAL', mat.totals.M, mat.totals.F, mat.totals.O, mat.totals.T]);
+      downloadCsvFile('PDUAM_Category_Summary_' + new Date().toISOString().slice(0, 10) + '.csv', ['Category', 'Male', 'Female', 'Other', 'Total'], matrix);
+    }
+
+    function exportCategorySummaryPdf() {
+      var rows = getFilteredStudents();
+      var mat = computeCategoryMatrix(rows);
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      var deptName = isAdmin() ? (document.getElementById('flt-dept').value || 'All Departments') : ('Department of ' + STATE.staff.department);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA', 297, 42, { align: 'center' });
+      doc.setFontSize(10.5);
+      doc.text('Category & Gender-Wise Student Summary — ' + deptName, 297, 60, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text('Batch: ' + (document.getElementById('flt-batch').value || 'All') + ' | Sem: ' + (document.getElementById('flt-sem').value || 'All') + ' | Group: ' + document.getElementById('flt-group').value + ' | Date: ' + new Date().toLocaleDateString('en-IN'), 297, 76, { align: 'center' });
+
+      var body = mat.rows.map(function(r) { return [r.cat, String(r.M), String(r.F), String(r.O), String(r.T)]; });
+      body.push(['TOTAL', String(mat.totals.M), String(mat.totals.F), String(mat.totals.O), String(mat.totals.T)]);
+
+      doc.autoTable({
+        startY: 92,
+        head: [['Category', 'Male', 'Female', 'Other / Unspecified', 'Total']],
+        body: body,
+        theme: 'grid',
+        headStyles: { fillColor: [30, 58, 138], textColor: 255 },
+        styles: { fontSize: 9.5, halign: 'center' },
+        columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+        margin: { left: 48, right: 48 }
+      });
+
+      doc.save('PDUAM_Category_Summary_' + deptName.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
+    }
+
+    function openSessionalPlaceholder() {
+      showToast('Sessional Exam Attendance Sheet PDF layout will be activated once your attendance sheet template is uploaded. (Marks Foils remain in Examinations → Marks Foils.)', 'info');
+    }
+
+    /* =====================================================
+       SINGLE STUDENT EDITOR MODAL (ADMIN)
+       ===================================================== */
+    function openStudentModal(regNo) {
+      var stu = regNo ? (STATE.students || []).find(function(s) { return s.Reg_No === regNo; }) : null;
+      document.getElementById('stu-modal-title').textContent = stu ? ('Edit Student — ' + stu.Student_Name) : 'Add New Student';
+      document.getElementById('se-reg').value = stu ? stu.Reg_No : '';
+      document.getElementById('se-reg').readOnly = !!stu;
+      document.getElementById('se-enr').value = stu ? (stu.Enrol_No || '') : '';
+      document.getElementById('se-gu').value = stu ? (stu.GU_Roll_No || '') : '';
+      document.getElementById('se-name').value = stu ? (stu.Student_Name || '') : '';
+      document.getElementById('se-gender').value = stu ? (stu.Gender || 'Female') : 'Female';
+      document.getElementById('se-dob').value = stu ? (stu.DOB || '') : '';
+      document.getElementById('se-cat').value = stu ? (stu.Category || '') : '';
+      document.getElementById('se-father').value = stu ? (stu.Father_Name || '') : '';
+      document.getElementById('se-mother').value = stu ? (stu.Mother_Name || '') : '';
+      document.getElementById('se-mobile').value = stu ? (stu.Mobile || '') : '';
+      document.getElementById('se-email').value = stu ? (stu.Email || '') : '';
+      document.getElementById('se-batch').value = stu ? (stu.Batch || '') : '2026-BA';
+      document.getElementById('se-prog').value = stu ? (stu.Program || 'B.A.') : 'B.A.';
+      document.getElementById('se-ptype').value = stu ? (stu.Program_Type || '1 Major 1 Minor') : '1 Major 1 Minor';
+      document.getElementById('se-sem').value = stu ? (stu.Current_Semester || '1') : '1';
+      document.getElementById('se-major').value = stu ? (stu.Major || '') : '';
+      document.getElementById('se-min1').value = stu ? (stu.Minor_1 || '') : '';
+      document.getElementById('se-min2').value = stu ? (stu.Minor_2 || '') : '';
+      document.getElementById('se-mdc').value = stu ? (stu.MDC_Track || '') : '';
+      document.getElementById('se-status').value = stu ? (stu.Status || 'Active') : 'Active';
+      document.getElementById('btn-del-stu').style.display = stu ? '' : 'none';
+
+      renderModalPaperChecks();
+      document.getElementById('stu-modal').classList.add('open');
+    }
+
+    function renderModalPaperChecks() {
+      var regNo = document.getElementById('se-reg').value.trim();
+      var sem = document.getElementById('se-sem').value;
+      var assignedCodes = {};
+      if (regNo) {
+        getStudentPapers(regNo, sem).forEach(function(p) {
+          assignedCodes[String(p.Paper_Code).toUpperCase()] = true;
+        });
+      }
+      var semCourses = (STATE.courses || []).filter(function(c) { return String(c.Semester) === String(sem); });
+      var grid = document.getElementById('se-papers-grid');
+      if (!semCourses.length) {
+        grid.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);">No courses configured for Semester ' + esc(sem) + ' in Course Master yet.</div>';
+        return;
+      }
+      grid.innerHTML = semCourses.map(function(c) {
+        var chk = assignedCodes[String(c.Paper_Code).toUpperCase()] ? ' checked' : '';
+        return '<label class="paper-check-item">' +
+          '<input type="checkbox" class="se-paper-chk" value="' + esc(c.Course_ID) + '"' + chk + '>' +
+          '<span><strong>' + esc(c.Paper_Type) + '</strong> · ' + esc(c.Paper_Code) + '<br><span style="color:var(--muted);">' + esc(c.Paper_Name) + '</span></span>' +
+        '</label>';
+      }).join('');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('stu-modal').classList.remove('open');
+    }
+
+    async function saveStudentModal(e) {
+      e.preventDefault();
+      var sem = document.getElementById('se-sem').value;
+      var checkedCourseIds = Array.from(document.querySelectorAll('.se-paper-chk:checked')).map(function(el) { return el.value; });
+      var hasCourseGrid = (STATE.courses || []).some(function(c) { return String(c.Semester) === String(sem); });
+
+      try {
+        await stuApi('savestudent', {
+          student: {
+            Reg_No: document.getElementById('se-reg').value.trim(),
+            Enrol_No: document.getElementById('se-enr').value.trim(),
+            GU_Roll_No: document.getElementById('se-gu').value.trim(),
+            Student_Name: document.getElementById('se-name').value.trim(),
+            Gender: document.getElementById('se-gender').value,
+            DOB: document.getElementById('se-dob').value.trim(),
+            Category: document.getElementById('se-cat').value,
+            Father_Name: document.getElementById('se-father').value.trim(),
+            Mother_Name: document.getElementById('se-mother').value.trim(),
+            Mobile: document.getElementById('se-mobile').value.trim(),
+            Email: document.getElementById('se-email').value.trim(),
+            Batch: document.getElementById('se-batch').value.trim(),
+            Program: document.getElementById('se-prog').value,
+            Program_Type: document.getElementById('se-ptype').value,
+            Current_Semester: sem,
+            Major: document.getElementById('se-major').value,
+            Minor_1: document.getElementById('se-min1').value,
+            Minor_2: document.getElementById('se-min2').value,
+            MDC_Track: document.getElementById('se-mdc').value.trim(),
+            Status: document.getElementById('se-status').value
+          },
+          semester: sem,
+          replacePapersForSem: hasCourseGrid ? checkedCourseIds : undefined
+        });
+        closeStudentModal();
+        showToast('Student record updated.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function deleteModalStudent() {
+      var regNo = document.getElementById('se-reg').value.trim();
+      if (!regNo || !confirm('Permanently delete student ' + regNo + ' from Students_Master?')) return;
+      try {
+        await stuApi('deletestudent', { regNo: regNo });
+        closeStudentModal();
+        showToast('Student deleted.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    /* =====================================================
+       TAB 2: BULK APPROVAL & SAMARTH SYNC QUEUE
+       ===================================================== */
+    function getFilteredRequests() {
+      var st = document.getElementById('rflt-status').value;
+      var tp = document.getElementById('rflt-type').value;
+      var sm = document.getElementById('rflt-sem').value;
+      var mj = document.getElementById('rflt-major').value;
+      var sy = document.getElementById('rflt-sync').value;
+      var q = document.getElementById('rflt-q').value.trim().toLowerCase();
+
+      return (STATE.requests || []).filter(function(r) {
+        if (st && r.Status !== st) return false;
+        if (tp && r.Request_Type !== tp) return false;
+        if (sm && String(r.Semester) !== sm) return false;
+        if (mj && String(r.Current_Major) !== mj) return false;
+        if (sy && String(r.Samarth_Updated || 'No') !== sy) return false;
+        if (q) {
+          var hay = [r.Request_ID, r.Reg_No, r.Enrol_No, r.Student_Name, r.Current_Major, r.Category_Or_Field, r.From_Value, r.To_Value, r.Reason].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderRequestsView() {
+      var allPending = (STATE.requests || []).filter(function(r) { return r.Status === 'Pending'; }).length;
+      var badge = document.getElementById('req-badge');
+      badge.textContent = String(allPending);
+      badge.style.display = allPending > 0 ? 'inline-block' : 'none';
+
+      var rows = getFilteredRequests();
+      var tb = document.getElementById('requests-tbody');
+      document.getElementById('chk-req-all').checked = false;
+
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No matching student requests.</td></tr>';
+        updateReqSelCount();
+        return;
+      }
+
+      var typeLabels = {
+        COMMON_COURSE_REG: 'Common Course Reg.',
+        COURSE_CHANGE: 'Course Change',
+        EXAM_FORM_UPDATE: 'Exam Form Update',
+        PROFILE_UPDATE: 'Profile / Details'
+      };
+
+      tb.innerHTML = rows.map(function(r) {
+        var stPill = r.Status === 'Approved' ? 'pill-ok' : (r.Status === 'Rejected' ? 'pill-err' : (r.Status === 'Pending' ? 'pill-warn' : 'pill-muted'));
+        var syncPill = r.Samarth_Updated === 'Yes'
+          ? '<span class="pill pill-ok">Samarth: Yes</span>'
+          : '<span class="pill pill-warn">Samarth: No</span>';
+        return '<tr>' +
+          '<td><input type="checkbox" class="req-chk" value="' + esc(r.Request_ID) + '" onchange="updateReqSelCount()"></td>' +
+          '<td><strong>' + esc(r.Request_ID) + '</strong><div style="font-size:0.73rem;color:var(--muted);">' + esc((r.Timestamp || '').slice(0, 16)) + '</div></td>' +
+          '<td><strong>' + esc(r.Student_Name) + '</strong><div style="font-size:0.75rem;color:var(--muted);">Enrol: <strong>' + esc(r.Enrol_No || '(Blank)') + '</strong> · Reg: ' + esc(r.Reg_No) + '</div></td>' +
+          '<td><strong>' + esc(r.Current_Major || '2 Minor') + '</strong><div style="font-size:0.74rem;color:var(--muted);">' + esc(r.Program) + ' · Sem ' + esc(r.Semester) + '</div></td>' +
+          '<td>' +
+            '<span class="pill pill-info">' + esc(typeLabels[r.Request_Type] || r.Request_Type) + '</span> <strong>' + esc(r.Category_Or_Field) + '</strong>' +
+            '<div style="margin-top:3px;">' + esc(r.From_Value || '-') + ' &rarr; <strong>' + esc(r.To_Value || '-') + '</strong></div>' +
+            (r.Reason ? '<div style="font-size:0.74rem;color:var(--muted);">Reason: ' + esc(r.Reason) + '</div>' : '') +
+          '</td>' +
+          '<td>' + (r.Attachment_URL ? '<a class="btn btn-sm" href="' + esc(r.Attachment_URL) + '" target="_blank" rel="noopener">View</a>' : '<span style="color:var(--muted);">-</span>') + '</td>' +
+          '<td>' +
+            '<span class="pill ' + stPill + '">' + esc(r.Status) + '</span> ' + (r.Status === 'Approved' ? syncPill : '') +
+            (r.Admin_Remarks ? '<div style="font-size:0.73rem;color:var(--muted);margin-top:3px;">' + esc(r.Admin_Remarks) + '</div>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      updateReqSelCount();
+    }
+
+    function toggleAllReqChecks(checked) {
+      document.querySelectorAll('.req-chk').forEach(function(cb) { cb.checked = checked; });
+      updateReqSelCount();
+    }
+
+    function getSelectedReqIds() {
+      return Array.from(document.querySelectorAll('.req-chk:checked')).map(function(cb) { return cb.value; });
+    }
+
+    function updateReqSelCount() {
+      document.getElementById('req-sel-count').textContent = getSelectedReqIds().length + ' selected';
+    }
+
+    async function bulkDecide(decision) {
+      var ids = getSelectedReqIds();
+      if (!ids.length) { showToast('Select at least one pending request using the checkboxes.', 'err'); return; }
+      var rem = document.getElementById('bulk-req-remarks').value.trim();
+      if (decision === 'REJECT' && !rem) {
+        showToast('Please enter a remark explaining why the selected request(s) are rejected.', 'err');
+        return;
+      }
+      if (!confirm('Apply "' + decision + '" to ' + ids.length + ' selected request(s)?')) return;
+      try {
+        var res = await stuApi('bulkdeciderequests', { requestIds: ids, decision: decision, remarks: rem });
+        document.getElementById('bulk-req-remarks').value = '';
+        showToast(res.message, 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function bulkMarkSamarth() {
+      var ids = getSelectedReqIds();
+      if (!ids.length) { showToast('Select approved request(s) to mark synced.', 'err'); return; }
+      try {
+        var res = await stuApi('marksamarthsynced', { requestIds: ids });
+        showToast(res.message, 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    function getPendingSamarthRows() {
+      return (STATE.requests || []).filter(function(r) { return r.Status === 'Approved' && r.Samarth_Updated !== 'Yes'; });
+    }
+
+    function exportPendingSamarthCsv() {
+      var rows = getPendingSamarthRows();
+      if (!rows.length) { showToast('All approved requests are already synced with Samarth.', 'info'); return; }
+      var cols = ['Request_ID', 'Reg_No', 'Enrol_No', 'Student_Name', 'Current_Major', 'Semester', 'Request_Type', 'Category_Or_Field', 'From_Value', 'To_Value', 'Admin_Remarks'];
+      downloadCsvFile('Pending_Samarth_Updates_' + new Date().toISOString().slice(0, 10) + '.csv', cols, rows.map(function(r) {
+        return cols.map(function(c) { return r[c] || ''; });
+      }));
+    }
+
+    function exportPendingSamarthPdf() {
+      var rows = getPendingSamarthRows();
+      if (!rows.length) { showToast('All approved requests are already synced with Samarth.', 'info'); return; }
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('PDUAM, Amjonga — Pending Samarth Portal Updates Checklist', 421, 34, { align: 'center' });
+      doc.autoTable({
+        startY: 50,
+        head: [['Done', 'Req ID', 'Enrol / Reg No.', 'Student Name', 'Major / Sem', 'Type & Field', 'From -> To']],
+        body: rows.map(function(r) {
+          return ['[  ]', r.Request_ID, (r.Enrol_No || r.Reg_No), r.Student_Name, (r.Current_Major || '-') + ' (S' + r.Semester + ')', r.Request_Type + ' / ' + r.Category_Or_Field, (r.From_Value || '-') + ' -> ' + (r.To_Value || '-')];
+        }),
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [30, 58, 138] }
+      });
+      doc.save('Pending_Samarth_Checklist.pdf');
+    }
+
+    /* =====================================================
+       TAB 3: COURSE MASTER & CASCADING BULK ASSIGNER
+       ===================================================== */
+    function renderCoursesTable() {
+      var list = (STATE.courses || []).slice().sort(function(a, b) {
+        if (String(a.Semester) !== String(b.Semester)) return naturalCompare(a.Semester, b.Semester);
+        if (a.Paper_Type !== b.Paper_Type) return a.Paper_Type.localeCompare(b.Paper_Type);
+        return naturalCompare(a.Paper_Code, b.Paper_Code);
+      });
+      var tb = document.getElementById('courses-tbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No courses added yet. Add one above or import a CSV/Excel file.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(function(c) {
+        var rules = [];
+        if (c.MDC_Track) rules.push('MDC: ' + c.MDC_Track);
+        if (c.Dept_Restricted === 'TRUE') rules.push('Dept-Only');
+        if (c.Auto_Assign === 'TRUE') rules.push('Fixed');
+        return '<tr>' +
+          '<td>Sem ' + esc(c.Semester) + '</td>' +
+          '<td><strong>' + esc(c.Paper_Type) + '</strong></td>' +
+          '<td>' + esc(c.Department) + '</td>' +
+          '<td><strong>' + esc(c.Paper_Code) + '</strong></td>' +
+          '<td>' + esc(c.Paper_Name) + '</td>' +
+          '<td>' + esc(rules.join(' · ') || '-') + '</td>' +
+          '<td>' + (c.Active === 'TRUE' ? '<span class="pill pill-ok">Active</span>' : '<span class="pill pill-muted">Off</span>') + '</td>' +
+          '<td><div class="act-row">' +
+            '<button class="btn btn-sm" type="button" onclick="editCourse(\'' + esc(c.Course_ID) + '\')">Edit</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" onclick="deleteCourse(\'' + esc(c.Course_ID) + '\')">Del</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function editCourse(id) {
+      var c = (STATE.courses || []).find(function(x) { return x.Course_ID === id; });
+      if (!c) return;
+      document.getElementById('c-id').value = c.Course_ID;
+      document.getElementById('c-sem').value = c.Semester;
+      document.getElementById('c-type').value = c.Paper_Type;
+      document.getElementById('c-dept').value = c.Department || 'ALL';
+      document.getElementById('c-code').value = c.Paper_Code;
+      document.getElementById('c-name').value = c.Paper_Name;
+      document.getElementById('c-mdc').value = c.MDC_Track || '';
+      document.getElementById('c-dept-res').value = c.Dept_Restricted === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('c-auto').value = c.Auto_Assign === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('c-active').value = c.Active === 'FALSE' ? 'FALSE' : 'TRUE';
+    }
+
+    function resetCourseForm() {
+      document.getElementById('course-form').reset();
+      document.getElementById('c-id').value = '';
+    }
+
+    async function saveCourseForm(e) {
+      e.preventDefault();
+      try {
+        await stuApi('upsertcourse', {
+          course: {
+            Course_ID: document.getElementById('c-id').value,
+            Semester: document.getElementById('c-sem').value,
+            Paper_Type: document.getElementById('c-type').value,
+            Department: document.getElementById('c-dept').value,
+            Paper_Code: document.getElementById('c-code').value.trim(),
+            Paper_Name: document.getElementById('c-name').value.trim(),
+            MDC_Track: document.getElementById('c-mdc').value.trim(),
+            Dept_Restricted: document.getElementById('c-dept-res').value,
+            Auto_Assign: document.getElementById('c-auto').value,
+            Active: document.getElementById('c-active').value
+          }
+        });
+        resetCourseForm();
+        showToast('Course saved to Courses_Master.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function deleteCourse(id) {
+      if (!confirm('Delete course ' + id + ' from Courses_Master?')) return;
+      try {
+        await stuApi('deletecourse', { courseId: id });
+        showToast('Course deleted.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    function downloadCourseTemplate() {
+      var hdr = ['Semester', 'Paper_Type', 'Department', 'Paper_Code', 'Paper_Name', 'MDC_Track', 'Dept_Restricted', 'Auto_Assign', 'Active'];
+      var sample = [
+        ['1', 'VAC', 'ALL', 'VAC0100102', 'Environmental Studies', '', 'FALSE', 'TRUE', 'TRUE'],
+        ['1', 'AEC', 'Assamese', 'AEC0100102', 'Assamese (MIL)', '', 'FALSE', 'FALSE', 'TRUE'],
+        ['2', 'AEC', 'English', 'AEC0200102', 'Communicative English', '', 'FALSE', 'TRUE', 'TRUE'],
+        ['1', 'MDC', 'Physics', 'MDC0100103', 'Introduction to Natural & Physical Sciences', 'Natural Sciences', 'FALSE', 'FALSE', 'TRUE'],
+        ['1', 'SEC', 'Physics', 'SEC0113403', 'Physics Workshop Skill', '', 'TRUE', 'FALSE', 'TRUE']
+      ];
+      downloadCsvFile('PDUAM_Courses_Master_Template.csv', hdr, sample);
+    }
+
+    function handleCourseFileImport(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          var raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!raw.length) throw new Error('File is empty.');
+          var courses = raw.map(function(r) {
+            var n = normalizeObjKeys(r);
+            return {
+              Semester: n['semester'] || n['sem'] || '',
+              Paper_Type: n['paper_type'] || n['paper type'] || n['type'] || n['category'] || '',
+              Department: n['department'] || n['subject'] || n['subject name'] || 'ALL',
+              Paper_Code: n['paper_code'] || n['paper code'] || n['code'] || '',
+              Paper_Name: n['paper_name'] || n['paper name'] || n['name'] || '',
+              MDC_Track: n['mdc_track'] || n['mdc track'] || '',
+              Dept_Restricted: n['dept_restricted'] || n['dept restricted'] || 'FALSE',
+              Auto_Assign: n['auto_assign'] || n['auto assign'] || 'FALSE',
+              Active: n['active'] || 'TRUE'
+            };
+          }).filter(function(c) { return c.Paper_Code && c.Paper_Name; });
+          if (!courses.length) throw new Error('No valid courses found. Check column headers.');
+          if (!confirm('Import ' + courses.length + ' course(s) into Courses_Master?')) return;
+          var res = await stuApi('importcourses', { courses: courses });
+          showToast(res.message, 'ok');
+          await loadBootstrap();
+        } catch (err) { showToast(err.message, 'err'); }
+        ev.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function populateBulkAssignDropdowns() {
+      var sel = document.getElementById('ba-course');
+      var prev = sel.value;
+      var activeCourses = (STATE.courses || []).filter(function(c) { return c.Active !== 'FALSE'; });
+      sel.innerHTML = '<option value="">-- Select Paper to Assign --</option>' + activeCourses.map(function(c) {
+        return '<option value="' + esc(c.Course_ID) + '">[Sem ' + esc(c.Semester) + ' · ' + esc(c.Paper_Type) + '] ' + esc(c.Paper_Code) + ' — ' + esc(c.Paper_Name) + ' (' + esc(c.Department) + ')</option>';
+      }).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function onBulkCourseSelect() {
+      var cid = document.getElementById('ba-course').value;
+      var c = (STATE.courses || []).find(function(x) { return x.Course_ID === cid; });
+      if (c) {
+        document.getElementById('ba-sem').value = String(c.Semester || '1');
+        // Default replaceSameCategory ON for single-slot common courses, OFF for Major/Minor
+        var isCommon = ['AEC', 'VAC', 'MDC', 'SEC'].indexOf(String(c.Paper_Type).toUpperCase()) !== -1;
+        document.getElementById('ba-replace-cat').checked = isCommon;
+        if (c.Department && c.Department !== 'ALL' && (c.Paper_Type === 'Major' || c.Paper_Type === 'Minor' || c.Dept_Restricted === 'TRUE')) {
+          document.getElementById('ba-dept').value = c.Department;
+          document.getElementById('ba-dept-role').value = c.Paper_Type === 'Minor' ? 'MINOR' : 'MAJOR';
+        } else {
+          document.getElementById('ba-dept').value = '';
+        }
+      }
+      renderBulkAssignList();
+    }
+
+    function renderBulkAssignList() {
+      var cid = document.getElementById('ba-course').value;
+      var course = (STATE.courses || []).find(function(x) { return x.Course_ID === cid; });
+      var sem = document.getElementById('ba-sem').value;
+      var prog = document.getElementById('ba-prog').value;
+      var dept = document.getElementById('ba-dept').value.toLowerCase();
+      var dRole = document.getElementById('ba-dept-role').value;
+      var assFlt = document.getElementById('ba-assigned-flt').value;
+      var q = document.getElementById('ba-q').value.trim().toLowerCase();
+
+      var list = (STATE.students || []).filter(function(s) {
+        if (String(s.Status || 'Active').toLowerCase() !== 'active') return false;
+        if (sem && String(s.Current_Semester) !== sem) return false;
+        if (prog && String(s.Program) !== prog) return false;
+        if (dept) {
+          var isMaj = String(s.Major || '').toLowerCase() === dept;
+          var isMin = String(s.Minor_1 || '').toLowerCase() === dept || String(s.Minor_2 || '').toLowerCase() === dept;
+          if (dRole === 'MAJOR' && !isMaj) return false;
+          if (dRole === 'MINOR' && !isMin) return false;
+          if (dRole === 'ANY' && !isMaj && !isMin) return false;
+        }
+        if (q && [s.Reg_No, s.Enrol_No, s.Student_Name].join(' ').toLowerCase().indexOf(q) === -1) return false;
+        if (course && assFlt) {
+          var hasTarget = getStudentPapers(s.Reg_No, course.Semester).some(function(p) {
+            return String(p.Paper_Code).toUpperCase() === String(course.Paper_Code).toUpperCase();
+          });
+          if (assFlt === 'ASSIGNED' && !hasTarget) return false;
+          if (assFlt === 'UNASSIGNED' && hasTarget) return false;
+        }
+        return true;
+      });
+
+      list.sort(function(a, b) { return naturalCompare(a.Enrol_No || a.Reg_No, b.Enrol_No || b.Reg_No); });
+      document.getElementById('chk-ba-all').checked = false;
+
+      var tb = document.getElementById('ba-tbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No matching students for current filters.</td></tr>';
+        updateBaSelCount();
+        return;
+      }
+
+      tb.innerHTML = list.map(function(s) {
+        var semP = getStudentPapers(s.Reg_No, course ? course.Semester : s.Current_Semester);
+        var hasTarget = course ? semP.some(function(p) { return String(p.Paper_Code).toUpperCase() === String(course.Paper_Code).toUpperCase(); }) : false;
+        return '<tr>' +
+          '<td><input type="checkbox" class="ba-chk" value="' + esc(s.Reg_No) + '" onchange="updateBaSelCount()"></td>' +
+          '<td><strong>' + esc(s.Reg_No) + '</strong><div style="font-size:0.74rem;color:var(--muted);">' + esc(s.Enrol_No || '-') + '</div></td>' +
+          '<td>' + esc(s.Student_Name) + '</td>' +
+          '<td>' + esc(s.Program) + ' · Sem ' + esc(s.Current_Semester) + '</td>' +
+          '<td>' + esc(s.Major || '2 Minor') + ' / ' + esc(s.Minor_1 || '-') + '</td>' +
+          '<td style="font-size:0.76rem;">' + esc(formatPapersInline(semP)) + '</td>' +
+          '<td>' + (course ? (hasTarget ? '<span class="pill pill-ok">Assigned</span>' : '<span class="pill pill-muted">Not Assigned</span>') : '-') + '</td>' +
+        '</tr>';
+      }).join('');
+      updateBaSelCount();
+    }
+
+    function toggleAllBaChecks(checked) {
+      document.querySelectorAll('.ba-chk').forEach(function(cb) { cb.checked = checked; });
+      updateBaSelCount();
+    }
+
+    function getSelectedBaRegs() {
+      return Array.from(document.querySelectorAll('.ba-chk:checked')).map(function(cb) { return cb.value; });
+    }
+
+    function updateBaSelCount() {
+      document.getElementById('ba-sel-count').textContent = getSelectedBaRegs().length + ' selected';
+    }
+
+    async function runBulkAssign() {
+      var cid = document.getElementById('ba-course').value;
+      var regs = getSelectedBaRegs();
+      if (!cid) { showToast('Select a Target Paper from Course Master first.', 'err'); return; }
+      if (!regs.length) { showToast('Check at least one student.', 'err'); return; }
+      try {
+        var res = await stuApi('bulkassignpaper', {
+          courseId: cid,
+          regNos: regs,
+          replaceSameCategory: document.getElementById('ba-replace-cat').checked
+        });
+        showToast(res.message, 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function runBulkRemove() {
+      var cid = document.getElementById('ba-course').value;
+      var c = (STATE.courses || []).find(function(x) { return x.Course_ID === cid; });
+      var regs = getSelectedBaRegs();
+      if (!c || !regs.length) { showToast('Select a target paper and at least one student.', 'err'); return; }
+      if (!confirm('Remove ' + c.Paper_Code + ' from ' + regs.length + ' selected student(s)?')) return;
+      try {
+        var res = await stuApi('bulkremovepaper', { paperCode: c.Paper_Code, semester: c.Semester, regNos: regs });
+        showToast(res.message, 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    /* =====================================================
+       TAB 4: SAMARTH EXCEL UPSERT & GU PDF ROLL IMPORTER
+       ===================================================== */
+    function normalizeObjKeys(obj) {
+      var out = {};
+      Object.keys(obj || {}).forEach(function(k) {
+        out[String(k).trim().toLowerCase().replace(/\s+/g, ' ')] = obj[k];
+      });
+      return out;
+    }
+
+    function cleanDeptJs(raw) {
+      var c = String(raw || '').replace(/\s*\(DUAL STREAM\)\s*/ig, '').replace(/\s+/g, ' ').trim();
+      var found = (STATE.departments || []).find(function(d) { return d.toLowerCase() === c.toLowerCase(); });
+      return found || c;
+    }
+
+    function cleanProgJs(raw) {
+      var s = String(raw || '').toUpperCase();
+      if (s.indexOf('SCIENCE') !== -1 || s === 'BSC' || s === 'B.SC' || s === 'B.SC.') return 'B.Sc.';
+      if (s.indexOf('ARTS') !== -1 || s === 'BA' || s === 'B.A' || s === 'B.A.') return 'B.A.';
+      return String(raw || '').trim();
+    }
+
+    function cleanCatJs(raw) {
+      var s = String(raw || '').toUpperCase().trim();
+      if (!s) return '';
+      if (s.indexOf('GENERAL') !== -1 || s === 'UR') return 'General';
+      if (s.indexOf('EWS') !== -1) return 'EWS';
+      if (s.indexOf('OBC') !== -1 || s.indexOf('MOBC') !== -1) return 'OBC/MOBC';
+      if (s.indexOf('PLAIN') !== -1) return 'ST (Plains)';
+      if (s.indexOf('HILL') !== -1) return 'ST (Hills)';
+      if (s.indexOf('CASTE') !== -1 || s === 'SC') return 'SC';
+      if (s === 'ST' || s.indexOf('TRIBE') !== -1) return 'ST';
+      return String(raw || '').trim();
+    }
+
+    function pad2Js(v) {
+      var n = parseInt(v, 10);
+      return isNaN(n) ? '' : (n < 10 ? '0' + n : String(n));
+    }
+
+    function parseDobJs(n) {
+      if (n['dob day'] !== undefined && n['dob month'] !== undefined && n['dob year'] !== undefined && String(n['dob year']).trim()) {
+        var dd = pad2Js(n['dob day']);
+        var mm = pad2Js(n['dob month']);
+        var yyyy = String(n['dob year']).trim();
+        if (dd && mm && /^\d{4}$/.test(yyyy)) return dd + mm + yyyy;
+      }
+      var raw = n['dob'] || n['date of birth'] || '';
+      if (typeof raw === 'number' && raw > 10000) {
+        var dt = XLSX.SSF.parse_date_code(raw);
+        if (dt) return pad2Js(dt.d) + pad2Js(dt.m) + String(dt.y);
+      }
+      var s = String(raw || '').trim();
+      if (/^\d{8}$/.test(s)) return s;
+      var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return pad2Js(m[3]) + pad2Js(m[2]) + m[1];
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (m) return pad2Js(m[1]) + pad2Js(m[2]) + m[3];
+      return '';
+    }
+
+    function parseSamarthFile(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          var rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true });
+          if (!rawRows.length) throw new Error('Excel/CSV file has no rows.');
+
+          var onlyGranted = document.getElementById('imp-only-granted').checked;
+          var yearVal = document.getElementById('imp-year').value.trim() || String(new Date().getFullYear());
+          var batchMode = document.getElementById('imp-batch-mode').value;
+          var semVal = document.getElementById('imp-sem').value;
+
+          var existingByReg = {};
+          (STATE.students || []).forEach(function(s) {
+            existingByReg[String(s.Reg_No || '').trim().toUpperCase()] = s;
+          });
+
+          PARSED_SAMARTH = [];
+          var newCnt = 0, updCnt = 0, unchCnt = 0;
+
+          rawRows.forEach(function(raw) {
+            var n = normalizeObjKeys(raw);
+            var statusCol = String(n['admission status'] || '').trim().toUpperCase();
+            if (onlyGranted && statusCol && statusCol.indexOf('GRANTED') === -1 && statusCol.indexOf('ACCEPTED') === -1) {
+              return;
+            }
+            var regNo = String(n['registration id'] || n['registration no'] || n['reg_no'] || n['reg no'] || '').trim();
+            if (!regNo) return;
+
+            var prog = cleanProgJs(n['programme name'] || n['program'] || '');
+            var batch = (batchMode === 'AUTO')
+              ? (yearVal + '-' + prog.replace(/\./g, '').toUpperCase())
+              : batchMode;
+            var schemeRaw = String(n['admission scheme'] || n['program_type'] || '1 MAJOR 1 MINOR').toUpperCase();
+            var progType = (schemeRaw.indexOf('2 MINOR') !== -1 || schemeRaw.indexOf('TWO MINOR') !== -1) ? '2 Minor' : '1 Major 1 Minor';
+
+            var s1 = cleanDeptJs(n['subject 1'] || n['major'] || '');
+            var s2 = cleanDeptJs(n['subject 2'] || n['minor 1'] || n['minor_1'] || '');
+            var s3 = cleanDeptJs(n['subject 3'] || n['minor 2'] || n['minor_2'] || '');
+
+            var major = progType === '2 Minor' ? '' : s1;
+            var minor1 = progType === '2 Minor' ? s1 : s2;
+            var minor2 = progType === '2 Minor' ? s2 : s3;
+
+            var item = {
+              Reg_No: regNo,
+              Enrol_No: String(n['roll number'] || n['enrol_no'] || n['enrollment no'] || n['enrolment no'] || '').trim(),
+              Student_Name: String(n['name of the applicant'] || n['student_name'] || n['student name'] || n['name'] || '').trim(),
+              Gender: String(n['gender'] || '').trim().toUpperCase() === 'MALE' ? 'Male' : (String(n['gender'] || '').trim().toUpperCase() === 'FEMALE' ? 'Female' : String(n['gender'] || '').trim()),
+              DOB: parseDobJs(n),
+              Category: cleanCatJs(n['category'] || n['admission category'] || ''),
+              Father_Name: String(n['name of father'] || n['father_name'] || n['father name'] || '').trim(),
+              Mother_Name: String(n['name of mother'] || n['mother_name'] || n['mother name'] || '').trim(),
+              Mobile: String(n['mobile'] || n['mobile no'] || '').replace(/\D/g, '').slice(-10),
+              Email: String(n['email'] || n['email id'] || '').trim().toLowerCase(),
+              Batch: batch,
+              Program: prog,
+              Program_Type: progType,
+              Current_Semester: semVal,
+              Major: major,
+              Minor_1: minor1,
+              Minor_2: minor2
+            };
+
+            var cur = existingByReg[regNo.toUpperCase()];
+            if (!cur) {
+              item._diff = 'NEW';
+              newCnt++;
+            } else if ((item.Enrol_No && !cur.Enrol_No) || (item.DOB && !cur.DOB) || (item.Category && !cur.Category) || document.getElementById('imp-overwrite-sub').checked) {
+              item._diff = 'UPDATE';
+              updCnt++;
+            } else {
+              item._diff = 'UNCHANGED';
+              unchCnt++;
+            }
+            PARSED_SAMARTH.push(item);
+          });
+
+          if (!PARSED_SAMARTH.length) throw new Error('No student rows matched. Check that Registration ID column is present.');
+
+          document.getElementById('imp-summary').innerHTML =
+            'Parsed <strong>' + PARSED_SAMARTH.length + '</strong> student rows &rarr; ' +
+            '<span class="pill pill-ok">New: ' + newCnt + '</span> ' +
+            '<span class="pill pill-info">Update/Backfill: ' + updCnt + '</span> ' +
+            '<span class="pill pill-muted">Unchanged: ' + unchCnt + '</span>';
+
+          document.getElementById('imp-preview-tbody').innerHTML = PARSED_SAMARTH.slice(0, 60).map(function(r) {
+            var pCls = r._diff === 'NEW' ? 'pill-ok' : (r._diff === 'UPDATE' ? 'pill-info' : 'pill-muted');
+            return '<tr>' +
+              '<td><span class="pill ' + pCls + '">' + r._diff + '</span></td>' +
+              '<td>' + esc(r.Reg_No) + '</td>' +
+              '<td>' + esc(r.Enrol_No || '(Blank)') + '</td>' +
+              '<td>' + esc(r.Student_Name) + '</td>' +
+              '<td>' + esc(r.DOB) + '</td>' +
+              '<td>' + esc(r.Batch) + ' · ' + esc(r.Category) + '</td>' +
+              '<td>' + esc(r.Major || '2 Minor') + ' / ' + esc(r.Minor_1) + '</td>' +
+            '</tr>';
+          }).join('') + (PARSED_SAMARTH.length > 60 ? ('<tr><td colspan="7" style="color:var(--muted);">Showing first 60 of ' + PARSED_SAMARTH.length + ' rows...</td></tr>') : '');
+
+          document.getElementById('imp-preview').style.display = 'block';
+        } catch (err) { showToast(err.message, 'err'); }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearSamarthPreview() {
+      PARSED_SAMARTH = [];
+      document.getElementById('imp-preview').style.display = 'none';
+      document.getElementById('imp-file').value = '';
+    }
+
+    async function commitSamarthImport() {
+      if (!PARSED_SAMARTH.length) return;
+      var btn = document.getElementById('btn-commit-samarth');
+      btn.disabled = true;
+      btn.textContent = 'Importing...';
+      try {
+        var overwrite = document.getElementById('imp-overwrite-sub').checked;
+        var sem = document.getElementById('imp-sem').value;
+        var cleanRows = PARSED_SAMARTH.map(function(r) {
+          var copy = Object.assign({}, r);
+          delete copy._diff;
+          return copy;
+        });
+
+        // Send in safe chunks of 350 rows
+        var totalAdded = 0, totalUpdated = 0, totalUnch = 0;
+        for (var i = 0; i < cleanRows.length; i += 350) {
+          var chunk = cleanRows.slice(i, i + 350);
+          var res = await stuApi('importsamarth', { rows: chunk, semester: sem, overwriteSubjects: overwrite });
+          totalAdded += res.added || 0;
+          totalUpdated += res.updated || 0;
+          totalUnch += res.unchanged || 0;
+        }
+        clearSamarthPreview();
+        showToast('Samarth Import Complete — Added: ' + totalAdded + ', Updated/Backfilled: ' + totalUpdated + ', Unchanged: ' + totalUnch, 'ok');
+        await loadBootstrap();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm & Import to Sheet';
+      }
+    }
+
+    /* --- Stage 3: PDF.js GU Attendance Sheet Roll No. Extractor --- */
+    async function parseGuPdfFile(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (!window.pdfjsLib) { showToast('PDF.js failed to load.', 'err'); return; }
+
+      try {
+        var buf = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        var allLines = [];
+
+        for (var p = 1; p <= pdf.numPages; p++) {
+          var page = await pdf.getPage(p);
+          var tc = await page.getTextContent();
+          var byY = {};
+          tc.items.forEach(function(it) {
+            var txt = String(it.str || '').trim();
+            if (!txt) return;
+            var yKey = Math.round(it.transform[5] / 3) * 3;
+            if (!byY[yKey]) byY[yKey] = [];
+            byY[yKey].push({ x: it.transform[4], str: txt });
+          });
+          Object.keys(byY).sort(function(a, b) { return Number(b) - Number(a); }).forEach(function(y) {
+            var line = byY[y].sort(function(a, b) { return a.x - b.x; }).map(function(i) { return i.str; }).join(' ');
+            allLines.push(line);
+          });
+        }
+
+        var regexStr = document.getElementById('pdf-roll-regex').value.trim();
+        var rollRe = regexStr ? new RegExp(regexStr, 'i') : null;
+
+        var stuByEnrol = {};
+        var stuByReg = {};
+        (STATE.students || []).forEach(function(s) {
+          if (s.Enrol_No) stuByEnrol[String(s.Enrol_No).trim().toUpperCase()] = s;
+          if (s.Reg_No) stuByReg[String(s.Reg_No).trim().toUpperCase()] = s;
+        });
+
+        PARSED_GU_PDF = [];
+        var seenKey = {};
+
+        allLines.forEach(function(line) {
+          var tokens = line.match(/[A-Za-z0-9\/_-]{6,22}/g) || [];
+          var matchedStu = null;
+          var matchedId = '';
+          for (var i = 0; i < tokens.length; i++) {
+            var tU = tokens[i].toUpperCase();
+            if (stuByEnrol[tU]) { matchedStu = stuByEnrol[tU]; matchedId = tU; break; }
+            if (stuByReg[tU]) { matchedStu = stuByReg[tU]; matchedId = tU; break; }
+          }
+          if (!matchedStu || seenKey[matchedStu.Reg_No]) return;
+
+          var guRoll = '';
+          if (rollRe) {
+            var m = line.match(rollRe);
+            if (m) guRoll = m[0].trim();
+          }
+          if (!guRoll) {
+            // Fallback: pick first alphanumeric token with dashes or >=8 chars different from Enrol/Reg
+            for (var j = 0; j < tokens.length; j++) {
+              var tk = tokens[j].trim();
+              if (tk.toUpperCase() === matchedId || tk.toUpperCase() === String(matchedStu.Reg_No).toUpperCase()) continue;
+              if (/[A-Z].*\d|\d.*[A-Z]|-/.test(tk) && tk.length >= 7) { guRoll = tk; break; }
+            }
+          }
+
+          seenKey[matchedStu.Reg_No] = true;
+          PARSED_GU_PDF.push({
+            Reg_No: matchedStu.Reg_No,
+            Enrol_No: matchedStu.Enrol_No || matchedId,
+            Student_Name: matchedStu.Student_Name,
+            GU_Roll_No: guRoll
+          });
+        });
+
+        document.getElementById('pdf-summary').innerHTML =
+          'Scanned <strong>' + pdf.numPages + '</strong> PDF page(s) &rarr; Matched <strong>' + PARSED_GU_PDF.length + '</strong> student(s) from your database.';
+
+        var tb = document.getElementById('pdf-preview-tbody');
+        if (!PARSED_GU_PDF.length) {
+          tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No known Enrollment / Registration Nos. were found in this PDF. Ensure students are imported first.</td></tr>';
+        } else {
+          tb.innerHTML = PARSED_GU_PDF.map(function(r, idx) {
+            return '<tr>' +
+              '<td><input type="checkbox" class="gu-chk" data-idx="' + idx + '"' + (r.GU_Roll_No ? ' checked' : '') + '></td>' +
+              '<td>' + esc(r.Enrol_No) + '</td>' +
+              '<td><strong>' + esc(r.Student_Name) + '</strong></td>' +
+              '<td><input type="text" class="gu-val" data-idx="' + idx + '" value="' + esc(r.GU_Roll_No) + '" style="width:100%;padding:4px 6px;border:1px solid var(--border);border-radius:5px;"></td>' +
+            '</tr>';
+          }).join('');
+        }
+        document.getElementById('pdf-preview').style.display = 'block';
+      } catch (err) {
+        showToast('PDF parse error: ' + err.message, 'err');
+      }
+    }
+
+    async function commitGuRollImport() {
+      var rows = [];
+      document.querySelectorAll('.gu-chk:checked').forEach(function(cb) {
+        var idx = parseInt(cb.getAttribute('data-idx'), 10);
+        var inp = document.querySelector('.gu-val[data-idx="' + idx + '"]');
+        var rollVal = inp ? inp.value.trim() : '';
+        if (rollVal && PARSED_GU_PDF[idx]) {
+          rows.push({
+            Reg_No: PARSED_GU_PDF[idx].Reg_No,
+            Enrol_No: PARSED_GU_PDF[idx].Enrol_No,
+            GU_Roll_No: rollVal
+          });
+        }
+      });
+      if (!rows.length) { showToast('No checked rows with a GU Roll No. to save.', 'err'); return; }
+      try {
+        var res = await stuApi('importgurolls', { rows: rows });
+        document.getElementById('pdf-preview').style.display = 'none';
+        document.getElementById('pdf-file').value = '';
+        showToast(res.message, 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    /* =====================================================
+       TAB 5: SEAT LOCKS & CAPS
+       ===================================================== */
+    function renderLocksTable() {
+      var list = STATE.locks || [];
+      var tb = document.getElementById('locks-tbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No subject locks or seat caps configured yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(function(lk) {
+        var capStr = lk.Max_Seat_Cap ? (lk.enrolledCount + ' / ' + lk.Max_Seat_Cap) : (lk.enrolledCount + ' / No cap');
+        var st = lk.isLocked
+          ? ('<span class="pill pill-err">' + (lk.lockReason === 'manual' ? 'Manual Lock' : 'Cap Full') + '</span>')
+          : '<span class="pill pill-ok">Open</span>';
+        return '<tr>' +
+          '<td><strong>' + esc(lk.Category) + '</strong></td>' +
+          '<td>' + esc(lk.Subject_Or_Code) + '</td>' +
+          '<td>' + (lk.Semester ? ('Sem ' + esc(lk.Semester)) : 'All Sems') + ' · ' + esc(lk.Scope || 'All') + '</td>' +
+          '<td><strong>' + esc(capStr) + '</strong></td>' +
+          '<td>' + st + '</td>' +
+          '<td style="font-size:0.76rem;">' + esc(lk.Custom_Message || '-') + '</td>' +
+          '<td><div class="act-row">' +
+            '<button class="btn btn-sm" type="button" onclick="editLock(\'' + esc(lk.Lock_ID) + '\')">Edit</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" onclick="deleteLock(\'' + esc(lk.Lock_ID) + '\')">Del</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function editLock(id) {
+      var lk = (STATE.locks || []).find(function(x) { return x.Lock_ID === id; });
+      if (!lk) return;
+      document.getElementById('lk-id').value = lk.Lock_ID;
+      document.getElementById('lk-cat').value = lk.Category;
+      document.getElementById('lk-sub').value = lk.Subject_Or_Code;
+      document.getElementById('lk-sem').value = lk.Semester || '';
+      document.getElementById('lk-scope').value = lk.Scope || 'All';
+      document.getElementById('lk-manual').value = lk.Manual_Lock === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('lk-cap').value = lk.Max_Seat_Cap || '';
+      document.getElementById('lk-msg').value = lk.Custom_Message || '';
+    }
+
+    function resetLockForm() {
+      document.getElementById('lock-form').reset();
+      document.getElementById('lk-id').value = '';
+    }
+
+    async function saveLockForm(e) {
+      e.preventDefault();
+      try {
+        await stuApi('upsertlock', {
+          lock: {
+            Lock_ID: document.getElementById('lk-id').value,
+            Category: document.getElementById('lk-cat').value,
+            Subject_Or_Code: document.getElementById('lk-sub').value.trim(),
+            Semester: document.getElementById('lk-sem').value.trim(),
+            Scope: document.getElementById('lk-scope').value,
+            Manual_Lock: document.getElementById('lk-manual').value,
+            Max_Seat_Cap: document.getElementById('lk-cap').value.trim(),
+            Custom_Message: document.getElementById('lk-msg').value.trim()
+          }
+        });
+        resetLockForm();
+        showToast('Seat lock / cap rule saved.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function deleteLock(id) {
+      if (!confirm('Delete lock rule ' + id + '?')) return;
+      try {
+        await stuApi('deletelock', { lockId: id });
+        showToast('Lock rule deleted.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    /* =====================================================
+       TAB 6: SETTINGS & BATCH PROMOTION
+       ===================================================== */
+    function populateSettingsAndBatches() {
+      var c = STATE.config || {};
+      document.getElementById('cfg-session').value = c.ACTIVE_SESSION || '2026-27';
+      document.getElementById('cfg-maxmb').value = c.MAX_UPLOAD_MB || '5';
+      document.getElementById('cfg-cc').value = c.ALLOW_COMMON_COURSE_REG === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('cfg-cc-sems').value = c.COMMON_COURSE_REG_SEMESTERS || '1,2,3';
+      document.getElementById('cfg-chg').value = c.ALLOW_COURSE_CHANGE === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('cfg-exam').value = c.ALLOW_EXAM_FORM_UPDATE === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('cfg-prof').value = c.ALLOW_PROFILE_UPDATE === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('cfg-notice').value = c.STUDENT_NOTICE || '';
+
+      var counts = {};
+      (STATE.students || []).forEach(function(s) {
+        if (s.Batch && String(s.Status || 'Active').toLowerCase() === 'active') {
+          counts[s.Batch] = (counts[s.Batch] || 0) + 1;
+        }
+      });
+
+      var tb = document.getElementById('batches-tbody');
+      tb.innerHTML = (STATE.batches || []).map(function(b) {
+        var curSem = parseInt(b.Current_Semester, 10) || 1;
+        var nextSem = curSem < 8 ? (curSem + 1) : 8;
+        return '<tr>' +
+          '<td><strong>' + esc(b.Batch_ID) + '</strong></td>' +
+          '<td>' + esc(b.Program) + '</td>' +
+          '<td>Sem ' + esc(b.Current_Semester) + '</td>' +
+          '<td>' + (counts[b.Batch_ID] || 0) + '</td>' +
+          '<td><div class="act-row">' +
+            '<button class="btn btn-sm" type="button" onclick="promoteBatch(\'' + esc(b.Batch_ID) + '\',' + nextSem + ')">Promote &rarr; Sem ' + nextSem + '</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" onclick="deleteBatch(\'' + esc(b.Batch_ID) + '\')">Del</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function savePortalConfig(e) {
+      e.preventDefault();
+      try {
+        await stuApi('saveconfig', {
+          config: {
+            ACTIVE_SESSION: document.getElementById('cfg-session').value.trim(),
+            MAX_UPLOAD_MB: document.getElementById('cfg-maxmb').value.trim(),
+            ALLOW_COMMON_COURSE_REG: document.getElementById('cfg-cc').value,
+            COMMON_COURSE_REG_SEMESTERS: document.getElementById('cfg-cc-sems').value.trim(),
+            ALLOW_COURSE_CHANGE: document.getElementById('cfg-chg').value,
+            ALLOW_EXAM_FORM_UPDATE: document.getElementById('cfg-exam').value,
+            ALLOW_PROFILE_UPDATE: document.getElementById('cfg-prof').value,
+            STUDENT_NOTICE: document.getElementById('cfg-notice').value.trim()
+          }
+        });
+        showToast('Student Portal settings saved.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function saveBatchForm(e) {
+      e.preventDefault();
+      try {
+        await stuApi('upsertbatch', {
+          batch: {
+            Admission_Year: document.getElementById('b-year').value.trim(),
+            Program: document.getElementById('b-prog').value,
+            Current_Semester: document.getElementById('b-sem').value,
+            Active: 'TRUE'
+          }
+        });
+        showToast('Batch saved.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function promoteBatch(batchId, nextSem) {
+      if (!confirm('Promote ALL Active students in batch ' + batchId + ' to Semester ' + nextSem + '?')) return;
+      try {
+        var res = await stuApi('promotebatch', { batchId: batchId, targetSemester: String(nextSem) });
+        showToast('Promoted ' + res.promotedCount + ' student(s) in ' + batchId + ' to Semester ' + nextSem + '.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function deleteBatch(batchId) {
+      if (!confirm('Delete batch ' + batchId + ' from Batches list? (Student records are not deleted.)')) return;
+      try {
+        await stuApi('deletebatch', { batchId: batchId });
+        showToast('Batch deleted.', 'ok');
+        await loadBootstrap();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    /* ================= INIT ================= */
+    document.addEventListener('DOMContentLoaded', function() {
+      initTabs();
+      var session = (window.OfficeSuite && OfficeSuite.requireAuth)
+        ? OfficeSuite.requireAuth({ root: '../' })
+        : null;
+      if (window.OfficeSuite && OfficeSuite.renderHeader) {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Student Database',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+      }
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ', Amjonga · ' + (cfg.OFFICE_TITLE || 'PDUAM Office Suite');
+
+      AUTH_CREDS = extractAuthCredentials(session);
+      if (!AUTH_CREDS) {
+        showToast('Could not read active login session. Please sign in again from the Office Suite dashboard.', 'err');
+        return;
+      }
+      loadBootstrap();
+    });
+  </script>
+</body>
+</html>
