@@ -152,6 +152,16 @@ window.APP_CONFIG = {
       adminOnly: true
     },
     {
+    id: 'leave-management',
+    title: 'Employee Leave',
+    description: 'Apply for leave, assign reliever, HoD approvals, and download official Leave Form PDF.',
+    href: 'tools/leave.html',
+    icon: 'calendar',
+    badge: 'Staff',
+    adminOnly: false,
+    anyPermissions: ['VIEW_DUTY', 'SUBMIT_QP', 'SUBMIT_EXAMINER', 'DOWNLOAD_FOIL']
+  },
+    {
       id: 'public-uploads',
       title: 'Public Documents',
       subtitle: 'Upload & manage Downloads, Notices, Curriculum & Class Routines',
