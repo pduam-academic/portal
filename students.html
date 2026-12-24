@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal — PDUAM, Amjonga</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .login-wrap { max-width:440px; margin:24px auto; }
+    .login-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; box-shadow:0 6px 24px rgba(15,23,42,0.06); }
+    .login-card h2 { margin:0 0 6px 0; color:var(--brand-dark); font-size:1.25rem; }
+    .login-sub { font-size:0.84rem; color:var(--muted); margin-bottom:16px; line-height:1.45; }
+
+    .notice-bar { background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid var(--brand); color:#1e3a8a; padding:11px 14px; border-radius:8px; font-size:0.84rem; margin-bottom:14px; line-height:1.45; }
+    .lock-alert { background:#fef2f2; border:1px solid #fca5a5; border-left:4px solid #dc2626; color:#991b1b; padding:10px 12px; border-radius:8px; font-size:0.83rem; margin-top:8px; font-weight:600; }
+    .closed-box { background:#f8fafc; border:1px dashed var(--border); border-radius:8px; padding:16px; color:var(--muted); font-size:0.86rem; text-align:center; }
+
+    .toast-box { padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:14px; display:none; }
+    .toast-box.ok { display:block; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+    .toast-box.err { display:block; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .toast-box.info { display:block; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+
+    .tab-bar { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { padding:8px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .tab-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .tab-badge { background:#dc2626; color:#fff; font-size:0.71rem; font-weight:800; padding:1px 7px; border-radius:999px; }
+    .tab-btn.active .tab-badge { background:#fff; color:var(--brand); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .info-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:10px; }
+    .info-item { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:9px 11px; }
+    .info-lbl { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .info-val { font-size:0.9rem; font-weight:700; color:var(--text); margin-top:2px; word-break:break-word; }
+
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; }
+    .field label { display:block; font-size:0.8rem; font-weight:700; color:var(--brand-dark); margin-bottom:4px; }
+    .field input, .field select, .field textarea { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.87rem; font-family:inherit; background:#fff; }
+    .field input[readonly] { background:#f1f5f9; color:#475569; }
+    .field textarea { min-height:66px; resize:vertical; }
+    .field-hint { font-size:0.75rem; color:var(--muted); margin-top:4px; }
+
+    .cc-card { border:1px solid var(--border); border-radius:9px; padding:12px 14px; margin-bottom:12px; background:#fbfdff; }
+    .cc-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .cc-title { font-weight:800; color:var(--brand-dark); font-size:0.9rem; }
+
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; white-space:nowrap; }
+    .pill-ok { background:#dcfce7; color:#166534; }
+    .pill-warn { background:#fef3c7; color:#92400e; }
+    .pill-err { background:#fee2e2; color:#991b1b; }
+    .pill-info { background:#dbeafe; color:#1e40af; }
+    .pill-muted { background:#e2e8f0; color:#475569; }
+
+    .tbl-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:8px; }
+    table.data-tbl { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    table.data-tbl th, table.data-tbl td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    table.data-tbl th { background:#f8fafc; font-weight:700; color:var(--brand-dark); white-space:nowrap; }
+    .act-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div id="toast" class="toast-box"></div>
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <section id="login-view" class="login-wrap">
+      <div id="public-notice-slot"></div>
+      <div class="login-card">
+        <h2>Student Portal Login</h2>
+        <div class="login-sub">
+          Sign in with your <strong>Assam Samarth Registration No.</strong> (or <strong>Enrollment No.</strong>) and your <strong>Date of Birth</strong>.
+        </div>
+
+        <form id="stu-login-form" onsubmit="handleStudentLogin(event)">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="login-id">Registration No. or Enrollment No. *</label>
+            <input type="text" id="login-id" required autocomplete="username" placeholder="e.g. 26094023 or 2611022150">
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label for="login-dob">Date of Birth (DDMMYYYY) *</label>
+            <input type="password" id="login-dob" required inputmode="numeric" maxlength="10" placeholder="e.g. 07072005 (include leading zeros)">
+            <div class="field-hint">Format: <strong>DDMMYYYY</strong> (8 digits, e.g., 5 March 2008 &rarr; <code>05032008</code>).</div>
+          </div>
+          <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;">Sign In to Student Portal</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= STUDENT DASHBOARD ================= -->
+    <section id="dashboard-view" style="display:none;">
+      <div id="status-strip" class="status-strip"></div>
+      <div id="dash-notice-slot"></div>
+
+      <div class="tab-bar" id="tab-bar">
+        <button class="tab-btn active" data-tab="tab-profile">My Profile &amp; Courses</button>
+        <button class="tab-btn" data-tab="tab-cc">New Common Course Reg.</button>
+        <button class="tab-btn" data-tab="tab-change">Course Change</button>
+        <button class="tab-btn" data-tab="tab-exam">Exam Form Update</button>
+        <button class="tab-btn" data-tab="tab-details">Update Profile / Contact</button>
+        <button class="tab-btn" data-tab="tab-tracker">
+          My Requests <span class="tab-badge" id="req-count-badge" style="display:none;">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: PROFILE & ENROLLED COURSES (READ-ONLY) -->
+      <section id="tab-profile" class="tab-panel active">
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="margin:0;">Student Profile (Read-Only)</h3>
+            <button class="btn btn-sm" type="button" onclick="refreshStudentData()">Refresh</button>
+          </div>
+          <div id="profile-grid" class="info-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Enrolled Core Subjects</h3>
+          <div id="core-subjects-grid" class="info-grid" style="margin-bottom:14px;"></div>
+
+          <h4 style="margin:12px 0 8px 0;color:var(--brand-dark);">Enrolled Papers (Semester-Wise)</h4>
+          <div class="tbl-wrap">
+            <table class="data-tbl">
+              <thead>
+                <tr><th>Semester</th><th>Category</th><th>Paper Code</th><th>Paper Name</th><th>Department</th></tr>
+              </thead>
+              <tbody id="my-papers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NEW COMMON COURSE REGISTRATION -->
+      <section id="tab-cc" class="tab-panel">
+        <div class="panel-card">
+          <h3 style="margin-top:0;">New Common Course Registration (AEC / VAC / MDC / SEC)</h3>
+          <div id="cc-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CHANGE MAJOR / MINOR / COMMON COURSE -->
+      <section id="tab-change" class="tab-panel">
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Request Course / Subject Change</h3>
+          <div id="change-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXAMINATION FORM UPDATE REQUEST -->
+      <section id="tab-exam" class="tab-panel">
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Examination Form Paper Update Request (Samarth)</h3>
+          <div id="exam-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE / CONTACT DETAILS UPDATE REQUEST -->
+      <section id="tab-details" class="tab-panel">
+        <div class="panel-card">
+          <h3 style="margin-top:0;">Update Personal Details / Mobile / Email</h3>
+          <div id="details-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: REQUEST TRACKER -->
+      <section id="tab-tracker" class="tab-panel">
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;">My Submitted Requests &amp; Samarth Sync Status</h3>
+            <button class="btn btn-sm" type="button" onclick="refreshStudentData()">Refresh</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th>Req. ID &amp; Date</th>
+                  <th>Type &amp; Field</th>
+                  <th>From &rarr; To</th>
+                  <th>Doc</th>
+                  <th>Approval Status</th>
+                  <th>Samarth Sync</th>
+                  <th>Admin Remarks / Action</th>
+                </tr>
+              </thead>
+              <tbody id="tracker-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    var TOKEN_KEY = 'pduam_student_token_v1';
+    var STATE = null;
+    var cfg = window.APP_CONFIG || {};
+
+    function esc(s) {
+      if (window.OfficeSuite && OfficeSuite.escapeHtml) return OfficeSuite.escapeHtml(s);
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type) {
+      var el = document.getElementById('toast');
+      el.className = 'toast-box ' + (type || 'ok');
+      el.textContent = msg;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearToast() {
+      var el = document.getElementById('toast');
+      el.className = 'toast-box';
+      el.textContent = '';
+    }
+
+    function fmtDobDisplay(dob) {
+      var s = String(dob || '').trim();
+      if (/^\d{8}$/.test(s)) return s.slice(0, 2) + '-' + s.slice(2, 4) + '-' + s.slice(4);
+      return s || '-';
+    }
+
+    async function stuApi(action, body) {
+      var url = cfg.STUDENT_API_URL;
+      if (!url) throw new Error('Student Portal API URL is not configured.');
+      var payload = Object.assign({ action: action }, body || {});
+      var tok = sessionStorage.getItem(TOKEN_KEY);
+      if (tok && !payload.studentToken) payload.studentToken = tok;
+
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+      if (!data || !data.ok) {
+        if (data && data.code === 'SESSION_EXPIRED') {
+          signOutStudent(true);
+        }
+        throw new Error((data && data.error) ? data.error : 'Request failed.');
+      }
+      return data;
+    }
+
+    function readFileAsAttachment(inputEl) {
+      return new Promise(function(resolve, reject) {
+        if (!inputEl || !inputEl.files || !inputEl.files[0]) { resolve(null); return; }
+        var file = inputEl.files[0];
+        var maxMb = parseFloat((STATE && STATE.config && STATE.config.MAX_UPLOAD_MB) || '5') || 5;
+        if (file.size > maxMb * 1024 * 1024) {
+          reject(new Error('File exceeds maximum allowed size of ' + maxMb + ' MB.'));
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function() {
+          resolve({ fileName: file.name, mimeType: file.type || 'application/octet-stream', base64Data: reader.result });
+        };
+        reader.onerror = function() { reject(new Error('Unable to read selected file.')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ================= LOCK EVALUATION (MIRRORS SERVER) ================= */
+    function findActiveLock(category, subjectOrCode, deptFallback, semester, reqScope) {
+      var locks = (STATE && STATE.locks) || [];
+      var catU = String(category || '').trim().toUpperCase();
+      var subL = String(subjectOrCode || '').trim().toLowerCase();
+      var deptL = String(deptFallback || '').trim().toLowerCase();
+      var semStr = String(semester || '').trim();
+      var scopeL = String(reqScope || '').trim().toLowerCase();
+
+      for (var i = 0; i < locks.length; i++) {
+        var lk = locks[i];
+        if (!lk.isLocked) continue;
+        var lCat = String(lk.Category || '').trim().toUpperCase();
+        if (lCat !== 'ALL' && lCat !== catU) continue;
+        var lSem = String(lk.Semester || '').trim();
+        if (lSem && semStr && lSem !== semStr) continue;
+        var lScope = String(lk.Scope || 'All').trim().toLowerCase();
+        if (lScope !== 'all' && lScope !== scopeL) continue;
+        var lTarget = String(lk.Subject_Or_Code || '').trim().toLowerCase();
+        if (lTarget === 'all' || (subL && lTarget === subL) || (deptL && lTarget === deptL)) {
+          return String(lk.Custom_Message || '').trim() || (lk.Subject_Or_Code + ' (' + lk.Category + ') is currently full or locked.');
+        }
+      }
+      return '';
+    }
+
+    /* ================= AUTH FLOW ================= */
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      clearToast();
+      var btn = document.getElementById('btn-login');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        var loginId = document.getElementById('login-id').value.trim();
+        var dob = document.getElementById('login-dob').value.trim();
+        var res = await stuApi('studentlogin', { loginId: loginId, dob: dob });
+        sessionStorage.setItem(TOKEN_KEY, res.studentToken);
+        STATE = res;
+        document.getElementById('stu-login-form').reset();
+        showDashboard();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Student Portal';
+      }
+    }
+
+    async function refreshStudentData() {
+      try {
+        STATE = await stuApi('studentbootstrap', {});
+        showDashboard();
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    function signOutStudent(silent) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      STATE = null;
+      document.getElementById('dashboard-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'block';
+      if (!silent) showToast('Signed out of Student Portal.', 'info');
+    }
+
+    /* ================= RENDER DASHBOARD ================= */
+    function showDashboard() {
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('dashboard-view').style.display = 'block';
+
+      var s = STATE.student;
+      var c = STATE.config || {};
+
+      document.getElementById('status-strip').innerHTML =
+        '<div class="strip-left"><strong>' + esc(s.Student_Name) + '</strong> · ' +
+        esc(s.Program) + ' (Sem ' + esc(s.Current_Semester) + ') · Reg: <strong>' + esc(s.Reg_No) + '</strong>' +
+        (s.Enrol_No ? (' · Enrol: <strong>' + esc(s.Enrol_No) + '</strong>') : '') +
+        '</div>' +
+        '<div class="strip-right"><button class="btn btn-sm" type="button" onclick="signOutStudent(false)">Sign Out</button></div>';
+
+      document.getElementById('dash-notice-slot').innerHTML = c.STUDENT_NOTICE
+        ? ('<div class="notice-bar"><strong>Notice:</strong> ' + esc(c.STUDENT_NOTICE) + '</div>')
+        : '';
+
+      renderProfileAndPapers();
+      renderCommonCourseRegTab();
+      renderCourseChangeTab();
+      renderExamFormTab();
+      renderProfileUpdateTab();
+      renderRequestsTracker();
+    }
+
+    function renderProfileAndPapers() {
+      var s = STATE.student;
+      var fields = [
+        ['Student Name', s.Student_Name],
+        ['Registration No.', s.Reg_No],
+        ['Enrollment No.', s.Enrol_No || 'Pending'],
+        ['GU Roll No.', s.GU_Roll_No || 'Pending'],
+        ['Batch', s.Batch || '-'],
+        ['Program & Scheme', (s.Program || '-') + ' (' + (s.Program_Type || '1 Major 1 Minor') + ')'],
+        ['Current Semester', 'Semester ' + (s.Current_Semester || '-')],
+        ['Gender', s.Gender || '-'],
+        ['Date of Birth', fmtDobDisplay(s.DOB)],
+        ['Category', s.Category || '-'],
+        ["Father's Name", s.Father_Name || '-'],
+        ["Mother's Name", s.Mother_Name || '-'],
+        ['Mobile No.', s.Mobile || '-'],
+        ['Email ID', s.Email || '-']
+      ];
+      document.getElementById('profile-grid').innerHTML = fields.map(function(pair) {
+        return '<div class="info-item"><div class="info-lbl">' + esc(pair[0]) + '</div><div class="info-val">' + esc(pair[1]) + '</div></div>';
+      }).join('');
+
+      var core = [
+        ['Major Subject', s.Major || (s.Program_Type === '2 Minor' ? 'Not Applicable (2 Minor)' : 'Not Assigned')],
+        ['Minor 1 Subject', s.Minor_1 || 'Not Assigned'],
+        ['Minor 2 Subject', s.Minor_2 || 'Not Applicable'],
+        ['MDC Track (Sem 1–3)', s.MDC_Track || 'Not Assigned Yet']
+      ];
+      document.getElementById('core-subjects-grid').innerHTML = core.map(function(pair) {
+        return '<div class="info-item"><div class="info-lbl">' + esc(pair[0]) + '</div><div class="info-val">' + esc(pair[1]) + '</div></div>';
+      }).join('');
+
+      var papers = (STATE.myPapers || []).slice().sort(function(a, b) {
+        if (String(a.Semester) !== String(b.Semester)) return Number(b.Semester) - Number(a.Semester);
+        return String(a.Paper_Type || '').localeCompare(String(b.Paper_Type || ''));
+      });
+      var tb = document.getElementById('my-papers-tbody');
+      if (!papers.length) {
+        tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No individual course papers assigned yet.</td></tr>';
+      } else {
+        tb.innerHTML = papers.map(function(p) {
+          var isCur = String(p.Semester) === String(s.Current_Semester);
+          return '<tr' + (isCur ? ' style="background:#f8fbff;"' : '') + '>' +
+            '<td><strong>Sem ' + esc(p.Semester) + '</strong>' + (isCur ? ' <span class="pill pill-info">Current</span>' : '') + '</td>' +
+            '<td><strong>' + esc(p.Paper_Type) + '</strong></td>' +
+            '<td><code>' + esc(p.Paper_Code) + '</code></td>' +
+            '<td>' + esc(p.Paper_Name) + '</td>' +
+            '<td>' + esc(p.Department || 'ALL') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+    }
+
+    /* ================= TAB 2: NEW COMMON COURSE REG ================= */
+    function renderCommonCourseRegTab() {
+      var wrap = document.getElementById('cc-body');
+      var c = STATE.config || {};
+      var s = STATE.student;
+      var sem = String(s.Current_Semester || '').trim();
+
+      if (String(c.ALLOW_COMMON_COURSE_REG).toUpperCase() !== 'TRUE') {
+        wrap.innerHTML = '<div class="closed-box">New Common Course Registration window is currently <strong>closed</strong> by the College.</div>';
+        return;
+      }
+
+      var allowedSems = String(c.COMMON_COURSE_REG_SEMESTERS || '1,2,3').split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+      if (allowedSems.length && allowedSems.indexOf(sem) === -1) {
+        wrap.innerHTML = '<div class="closed-box">Common Course Registration is open only for Semester(s): <strong>' + esc(allowedSems.join(', ')) + '</strong>. Your current semester is Semester ' + esc(sem) + '.</div>';
+        return;
+      }
+
+      var myDepts = [s.Major, s.Minor_1, s.Minor_2].map(function(d) { return String(d || '').trim().toLowerCase(); }).filter(Boolean);
+      var cats = ['VAC', 'AEC', 'MDC', 'SEC'];
+      var anyCourseAvailable = false;
+      var html = '<p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Select your Semester ' + esc(sem) + ' Common Course papers below and submit for approval. Fixed college papers are pre-selected automatically.</p>' +
+        '<form id="cc-reg-form" onsubmit="submitCommonCourseReg(event)">';
+
+      cats.forEach(function(cat) {
+        var options = (STATE.courses || []).filter(function(crs) {
+          if (String(crs.Paper_Type || '').toUpperCase() !== cat) return false;
+          if (String(crs.Semester || '').trim() !== sem) return false;
+          if (cat === 'SEC' && crs.Dept_Restricted === 'TRUE') {
+            var d = String(crs.Department || '').trim().toLowerCase();
+            if (d && d !== 'all' && myDepts.indexOf(d) === -1) return false;
+          }
+          if (cat === 'MDC' && s.MDC_Track && crs.MDC_Track) {
+            if (String(crs.MDC_Track).trim().toLowerCase() !== String(s.MDC_Track).trim().toLowerCase()) return false;
+          }
+          return true;
+        });
+
+        if (!options.length) return;
+        anyCourseAvailable = true;
+
+        var currentAssigned = (STATE.myPapers || []).find(function(p) {
+          return String(p.Semester) === sem && String(p.Paper_Type || '').toUpperCase() === cat;
+        });
+        var isFixed = options.length === 1 && (options[0].Auto_Assign === 'TRUE' || cat === 'VAC' || (cat === 'AEC' && sem === '2'));
+
+        html += '<div class="cc-card">' +
+          '<div class="cc-head">' +
+            '<span class="cc-title">' + esc(cat) + ' — Semester ' + esc(sem) + '</span>' +
+            '<span>' +
+              (isFixed ? '<span class="pill pill-info">Fixed by College</span> ' : '') +
+              (cat === 'MDC' && s.MDC_Track ? ('<span class="pill pill-warn">Continuing Track: ' + esc(s.MDC_Track) + '</span> ') : '') +
+              (currentAssigned ? ('<span class="pill pill-ok">Current: ' + esc(currentAssigned.Paper_Code) + '</span>') : '<span class="pill pill-muted">Not Assigned</span>') +
+            '</span>' +
+          '</div>' +
+          '<div class="field">' +
+            '<select class="cc-select" data-cat="' + esc(cat) + '" onchange="checkCcLocks()">' +
+              (isFixed ? '' : '<option value="">-- Leave Unchanged / Skip ' + esc(cat) + ' --</option>') +
+              options.map(function(o) {
+                var sel = isFixed ? ' selected' : '';
+                return '<option value="' + esc(o.Paper_Code) + '" data-dept="' + esc(o.Department || '') + '"' + sel + '>' +
+                  esc(o.Paper_Code) + ' — ' + esc(o.Paper_Name) + (o.Department && o.Department !== 'ALL' ? (' (' + esc(o.Department) + ')') : '') +
+                '</option>';
+              }).join('') +
+            '</select>' +
+            '<div class="cc-lock-slot" data-cat="' + esc(cat) + '"></div>' +
+          '</div>' +
+        '</div>';
+      });
+
+      if (!anyCourseAvailable) {
+        wrap.innerHTML = '<div class="closed-box">No active Common Course papers are published for Semester ' + esc(sem) + ' yet. Please check back later.</div>';
+        return;
+      }
+
+      html += '<div class="field" style="margin-bottom:12px;"><label for="cc-reason">Remarks (Optional)</label><input type="text" id="cc-reason" placeholder="Optional note for college office"></div>' +
+        '<button type="submit" id="btn-cc-submit" class="btn btn-primary">Submit Common Course Registration</button>' +
+        '</form>';
+      wrap.innerHTML = html;
+      checkCcLocks();
+    }
+
+    function checkCcLocks() {
+      var s = STATE.student;
+      var anyLocked = false;
+      document.querySelectorAll('.cc-select').forEach(function(sel) {
+        var cat = sel.getAttribute('data-cat');
+        var code = sel.value;
+        var slot = document.querySelector('.cc-lock-slot[data-cat="' + cat + '"]');
+        if (!code) { slot.innerHTML = ''; return; }
+        var opt = sel.options[sel.selectedIndex];
+        var dept = opt ? opt.getAttribute('data-dept') : '';
+        var msg = findActiveLock(cat, code, dept, s.Current_Semester, 'New Only');
+        if (msg) {
+          anyLocked = true;
+          slot.innerHTML = '<div class="lock-alert">' + esc(msg) + '</div>';
+        } else {
+          slot.innerHTML = '';
+        }
+      });
+      var btn = document.getElementById('btn-cc-submit');
+      if (btn) btn.disabled = anyLocked;
+    }
+
+    async function submitCommonCourseReg(e) {
+      e.preventDefault();
+      var items = [];
+      document.querySelectorAll('.cc-select').forEach(function(sel) {
+        if (sel.value) items.push({ category: sel.getAttribute('data-cat'), paperCode: sel.value });
+      });
+      if (!items.length) { showToast('Please select at least one Common Course paper.', 'err'); return; }
+      var btn = document.getElementById('btn-cc-submit');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        var res = await stuApi('studentsubmitrequest', {
+          requestType: 'COMMON_COURSE_REG',
+          items: items,
+          reason: document.getElementById('cc-reason').value.trim()
+        });
+        showToast(res.message, 'ok');
+        await refreshStudentData();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Common Course Registration'; }
+      }
+    }
+
+    /* ================= TAB 3: COURSE CHANGE REQUEST ================= */
+    function renderCourseChangeTab() {
+      var wrap = document.getElementById('change-body');
+      var c = STATE.config || {};
+      if (String(c.ALLOW_COURSE_CHANGE).toUpperCase() !== 'TRUE') {
+        wrap.innerHTML = '<div class="closed-box">Course Change Request window is currently <strong>closed</strong> by the College.</div>';
+        return;
+      }
+
+      var maxMb = c.MAX_UPLOAD_MB || '5';
+      wrap.innerHTML =
+        '<form id="chg-form" onsubmit="submitCourseChange(event)">' +
+          '<div class="form-grid">' +
+            '<div class="field">' +
+              '<label for="chg-cat">Course Category *</label>' +
+              '<select id="chg-cat" required onchange="onChangeCategoryUpdate()">' +
+                '<option value="Major">Major</option>' +
+                '<option value="Minor_1">Minor 1</option>' +
+                '<option value="Minor_2">Minor 2</option>' +
+                '<option value="AEC">AEC</option>' +
+                '<option value="VAC">VAC</option>' +
+                '<option value="MDC">MDC</option>' +
+                '<option value="SEC">SEC</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="chg-from">Current Subject / Paper</label>' +
+              '<input type="text" id="chg-from" readonly>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="chg-to">Requested New Subject / Paper *</label>' +
+              '<select id="chg-to" required onchange="checkCourseChangeLock()"></select>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="chg-file">Supporting Document (Optional, PDF/JPG/PNG, max ' + esc(maxMb) + ' MB)</label>' +
+              '<input type="file" id="chg-file" accept=".pdf,.jpg,.jpeg,.png,.webp">' +
+            '</div>' +
+          '</div>' +
+          '<div id="chg-lock-slot"></div>' +
+          '<div class="field" style="margin-top:12px;">' +
+            '<label for="chg-reason">Reason for Change *</label>' +
+            '<textarea id="chg-reason" required placeholder="Briefly explain why you want to change this subject/paper"></textarea>' +
+          '</div>' +
+          '<div style="margin-top:14px;">' +
+            '<button type="submit" id="btn-chg-submit" class="btn btn-primary">Submit Course Change Request</button>' +
+          '</div>' +
+        '</form>';
+
+      onChangeCategoryUpdate();
+    }
+
+    function onChangeCategoryUpdate() {
+      var s = STATE.student;
+      var cat = document.getElementById('chg-cat').value;
+      var fromInp = document.getElementById('chg-from');
+      var toSel = document.getElementById('chg-to');
+
+      if (cat === 'Major' || cat === 'Minor_1' || cat === 'Minor_2') {
+        var curVal = s[cat] || 'None';
+        fromInp.value = curVal;
+        var opts = (STATE.departments || []).filter(function(d) {
+          if (d.toLowerCase() === String(curVal).toLowerCase()) return false;
+          if ((cat === 'Minor_1' || cat === 'Minor_2') && s.Major && d.toLowerCase() === s.Major.toLowerCase()) return false;
+          return true;
+        });
+        toSel.innerHTML = '<option value="">-- Select Requested Subject --</option>' + opts.map(function(d) {
+          return '<option value="' + esc(d) + '" data-code="" data-dept="' + esc(d) + '">' + esc(d) + '</option>';
+        }).join('');
+      } else {
+        var sem = String(s.Current_Semester || '').trim();
+        var curPaper = (STATE.myPapers || []).find(function(p) {
+          return String(p.Semester) === sem && String(p.Paper_Type || '').toUpperCase() === cat;
+        });
+        fromInp.value = curPaper ? (curPaper.Paper_Code + ' — ' + curPaper.Paper_Name) : 'Not Assigned';
+        var crsList = (STATE.courses || []).filter(function(crs) {
+          return String(crs.Paper_Type || '').toUpperCase() === cat && String(crs.Semester) === sem;
+        });
+        if (!crsList.length) {
+          toSel.innerHTML = '<option value="">No active Semester ' + esc(sem) + ' ' + esc(cat) + ' papers found</option>';
+        } else {
+          toSel.innerHTML = '<option value="">-- Select Requested ' + esc(cat) + ' Paper --</option>' + crsList.map(function(o) {
+            var lbl = o.Paper_Code + ' — ' + o.Paper_Name;
+            return '<option value="' + esc(lbl) + '" data-code="' + esc(o.Paper_Code) + '" data-dept="' + esc(o.Department || '') + '">' + esc(lbl) + '</option>';
+          }).join('');
+        }
+      }
+      checkCourseChangeLock();
+    }
+
+    function checkCourseChangeLock() {
+      var s = STATE.student;
+      var cat = document.getElementById('chg-cat').value;
+      var sel = document.getElementById('chg-to');
+      var val = sel.value;
+      var slot = document.getElementById('chg-lock-slot');
+      var btn = document.getElementById('btn-chg-submit');
+
+      if (!val) {
+        slot.innerHTML = '';
+        btn.disabled = false;
+        return;
+      }
+      var opt = sel.options[sel.selectedIndex];
+      var code = opt ? opt.getAttribute('data-code') : '';
+      var dept = opt ? opt.getAttribute('data-dept') : val;
+      var lockCat = (cat === 'Minor_1' || cat === 'Minor_2') ? 'MINOR' : cat.toUpperCase();
+      var msg = findActiveLock(lockCat, code || val, dept, s.Current_Semester, 'Change Only');
+
+      if (msg) {
+        slot.innerHTML = '<div class="lock-alert">' + esc(msg) + '</div>';
+        btn.disabled = true;
+      } else {
+        slot.innerHTML = '';
+        btn.disabled = false;
+      }
+    }
+
+    async function submitCourseChange(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn-chg-submit');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        var sel = document.getElementById('chg-to');
+        var opt = sel.options[sel.selectedIndex];
+        var att = await readFileAsAttachment(document.getElementById('chg-file'));
+        var res = await stuApi('studentsubmitrequest', {
+          requestType: 'COURSE_CHANGE',
+          category: document.getElementById('chg-cat').value,
+          fromValue: document.getElementById('chg-from').value,
+          toValue: sel.value,
+          paperCode: opt ? (opt.getAttribute('data-code') || '') : '',
+          reason: document.getElementById('chg-reason').value.trim(),
+          attachment: att
+        });
+        showToast(res.message, 'ok');
+        await refreshStudentData();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Course Change Request';
+      }
+    }
+
+    /* ================= TAB 4: EXAM FORM UPDATE REQUEST ================= */
+    function renderExamFormTab() {
+      var wrap = document.getElementById('exam-body');
+      var c = STATE.config || {};
+      var s = STATE.student;
+      if (String(c.ALLOW_EXAM_FORM_UPDATE).toUpperCase() !== 'TRUE') {
+        wrap.innerHTML = '<div class="closed-box">Examination Form Update window is currently <strong>closed</strong> by the College.</div>';
+        return;
+      }
+
+      var maxMb = c.MAX_UPLOAD_MB || '5';
+      var paperOpts = (STATE.courses || []).map(function(crs) {
+        return '<option value="' + esc(crs.Paper_Code + ' — ' + crs.Paper_Name) + '">';
+      }).join('');
+
+      wrap.innerHTML =
+        '<p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Use this form if you accidentally selected the wrong paper while filling up your official Examination Form on the Gauhati University Samarth portal.</p>' +
+        '<datalist id="exam-paper-list">' + paperOpts + '</datalist>' +
+        '<form id="exam-form" onsubmit="submitExamFormReq(event)">' +
+          '<div class="form-grid">' +
+            '<div class="field">' +
+              '<label for="ex-sem">Semester *</label>' +
+              '<select id="ex-sem" required>' +
+                ['1','2','3','4','5','6'].map(function(n) {
+                  return '<option value="' + n + '"' + (String(s.Current_Semester) === n ? ' selected' : '') + '>Semester ' + n + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="ex-wrong">Wrong Paper Selected on Samarth (Code &amp; Name) *</label>' +
+              '<input type="text" id="ex-wrong" list="exam-paper-list" required placeholder="e.g. MDC0100203 — ...">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="ex-correct">Correct Paper Required (Code &amp; Name) *</label>' +
+              '<input type="text" id="ex-correct" list="exam-paper-list" required placeholder="e.g. MDC0100103 — ...">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="ex-file">Samarth Exam Form Screenshot / Proof (Optional, max ' + esc(maxMb) + ' MB)</label>' +
+              '<input type="file" id="ex-file" accept=".pdf,.jpg,.jpeg,.png,.webp">' +
+            '</div>' +
+          '</div>' +
+          '<div class="field" style="margin-top:12px;">' +
+            '<label for="ex-reason">Reason / Details *</label>' +
+            '<textarea id="ex-reason" required placeholder="Explain the paper mismatch on your Samarth exam form"></textarea>' +
+          '</div>' +
+          '<div style="margin-top:14px;">' +
+            '<button type="submit" id="btn-ex-submit" class="btn btn-primary">Submit Exam Form Update Request</button>' +
+          '</div>' +
+        '</form>';
+    }
+
+    async function submitExamFormReq(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn-ex-submit');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        var corr = document.getElementById('ex-correct').value.trim();
+        var codeMatch = corr.match(/^([A-Za-z0-9_-]+)/);
+        var att = await readFileAsAttachment(document.getElementById('ex-file'));
+        var res = await stuApi('studentsubmitrequest', {
+          requestType: 'EXAM_FORM_UPDATE',
+          semester: document.getElementById('ex-sem').value,
+          fromValue: document.getElementById('ex-wrong').value.trim(),
+          toValue: corr,
+          paperCode: codeMatch ? codeMatch[1].toUpperCase() : '',
+          reason: document.getElementById('ex-reason').value.trim(),
+          attachment: att
+        });
+        showToast(res.message, 'ok');
+        await refreshStudentData();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Exam Form Update Request';
+      }
+    }
+
+    /* ================= TAB 5: PROFILE / CONTACT UPDATE ================= */
+    function renderProfileUpdateTab() {
+      var wrap = document.getElementById('details-body');
+      var c = STATE.config || {};
+      if (String(c.ALLOW_PROFILE_UPDATE).toUpperCase() !== 'TRUE') {
+        wrap.innerHTML = '<div class="closed-box">Profile &amp; Contact Update window is currently <strong>closed</strong> by the College.</div>';
+        return;
+      }
+
+      var maxMb = c.MAX_UPLOAD_MB || '5';
+      wrap.innerHTML =
+        '<p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Request corrections to your Mobile No., Email ID, Name spelling, DOB, Parent Name, or Category. For Name, DOB, Parent Name, or Category updates on Samarth, please attach valid supporting proof (HSLC Admit Card / Certificate / ID).</p>' +
+        '<form id="prof-form" onsubmit="submitProfileUpdate(event)">' +
+          '<div class="form-grid">' +
+            '<div class="field">' +
+              '<label for="pr-field">Field to Update *</label>' +
+              '<select id="pr-field" required onchange="onProfileFieldChange()">' +
+                '<option value="Mobile">Mobile Number (10-digit)</option>' +
+                '<option value="Email">Email ID</option>' +
+                '<option value="Father_Name">Father\'s Name</option>' +
+                '<option value="Mother_Name">Mother\'s Name</option>' +
+                '<option value="Student_Name">Student Name (Spelling Correction)</option>' +
+                '<option value="DOB">Date of Birth (DDMMYYYY)</option>' +
+                '<option value="Gender">Gender</option>' +
+                '<option value="Category">Category</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="pr-cur">Current Value on Record</label>' +
+              '<input type="text" id="pr-cur" readonly>' +
+            '</div>' +
+            '<div class="field" id="pr-new-wrap"></div>' +
+            '<div class="field">' +
+              '<label for="pr-file" id="pr-file-lbl">Supporting Document (Optional, PDF/JPG/PNG, max ' + esc(maxMb) + ' MB)</label>' +
+              '<input type="file" id="pr-file" accept=".pdf,.jpg,.jpeg,.png,.webp">' +
+            '</div>' +
+          '</div>' +
+          '<div class="field" style="margin-top:12px;">' +
+            '<label for="pr-reason">Reason / Remarks</label>' +
+            '<textarea id="pr-reason" placeholder="Optional note (e.g. Correct spelling as per HSLC Admit Card)"></textarea>' +
+          '</div>' +
+          '<div style="margin-top:14px;">' +
+            '<button type="submit" id="btn-pr-submit" class="btn btn-primary">Submit Update Request</button>' +
+          '</div>' +
+        '</form>';
+
+      onProfileFieldChange();
+    }
+
+    function onProfileFieldChange() {
+      var s = STATE.student;
+      var f = document.getElementById('pr-field').value;
+      var curEl = document.getElementById('pr-cur');
+      var wrap = document.getElementById('pr-new-wrap');
+      var fileLbl = document.getElementById('pr-file-lbl');
+      var maxMb = (STATE.config && STATE.config.MAX_UPLOAD_MB) || '5';
+
+      curEl.value = f === 'DOB' ? fmtDobDisplay(s.DOB) : (s[f] || '(Blank)');
+
+      var needsProof = ['Student_Name', 'DOB', 'Father_Name', 'Mother_Name', 'Category'].indexOf(f) !== -1;
+      fileLbl.textContent = needsProof
+        ? ('Supporting Proof (Recommended for Samarth update, max ' + maxMb + ' MB)')
+        : ('Supporting Document (Optional, max ' + maxMb + ' MB)');
+
+      if (f === 'Gender') {
+        wrap.innerHTML = '<label for="pr-new">Requested Gender *</label>' +
+          '<select id="pr-new" required><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select>';
+      } else if (f === 'Category') {
+        wrap.innerHTML = '<label for="pr-new">Requested Category *</label>' +
+          '<select id="pr-new" required>' +
+            '<option value="General">General</option><option value="OBC/MOBC">OBC/MOBC</option>' +
+            '<option value="SC">SC</option><option value="ST (Plains)">ST (Plains)</option>' +
+            '<option value="ST (Hills)">ST (Hills)</option><option value="EWS">EWS</option>' +
+          '</select>';
+      } else if (f === 'Mobile') {
+        wrap.innerHTML = '<label for="pr-new">New 10-Digit Mobile No. *</label>' +
+          '<input type="tel" id="pr-new" required maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number">';
+      } else if (f === 'Email') {
+        wrap.innerHTML = '<label for="pr-new">New Email ID *</label>' +
+          '<input type="email" id="pr-new" required placeholder="yourname@gmail.com">';
+      } else if (f === 'DOB') {
+        wrap.innerHTML = '<label for="pr-new">Correct Date of Birth (DDMMYYYY) *</label>' +
+          '<input type="text" id="pr-new" required maxlength="10" placeholder="e.g. 07072005">';
+      } else {
+        wrap.innerHTML = '<label for="pr-new">Requested Correct Value *</label>' +
+          '<input type="text" id="pr-new" required placeholder="Enter exact correct value">';
+      }
+    }
+
+    async function submitProfileUpdate(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn-pr-submit');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        var att = await readFileAsAttachment(document.getElementById('pr-file'));
+        var res = await stuApi('studentsubmitrequest', {
+          requestType: 'PROFILE_UPDATE',
+          fieldName: document.getElementById('pr-field').value,
+          toValue: document.getElementById('pr-new').value.trim(),
+          reason: document.getElementById('pr-reason').value.trim(),
+          attachment: att
+        });
+        showToast(res.message, 'ok');
+        await refreshStudentData();
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Update Request';
+      }
+    }
+
+    /* ================= TAB 6: REQUEST TRACKER ================= */
+    function renderRequestsTracker() {
+      var list = STATE.myRequests || [];
+      var pending = list.filter(function(r) { return r.Status === 'Pending'; }).length;
+      var badge = document.getElementById('req-count-badge');
+      badge.textContent = String(pending || list.length);
+      badge.style.display = list.length > 0 ? 'inline-block' : 'none';
+
+      var tb = document.getElementById('tracker-tbody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">You have not submitted any requests yet.</td></tr>';
+        return;
+      }
+
+      var typeMap = {
+        COMMON_COURSE_REG: 'Common Course Reg.',
+        COURSE_CHANGE: 'Course Change',
+        EXAM_FORM_UPDATE: 'Exam Form Update',
+        PROFILE_UPDATE: 'Profile / Details'
+      };
+
+      tb.innerHTML = list.map(function(r) {
+        var stCls = r.Status === 'Approved' ? 'pill-ok' : (r.Status === 'Rejected' ? 'pill-err' : (r.Status === 'Pending' ? 'pill-warn' : 'pill-muted'));
+        var syncHtml = r.Status === 'Approved'
+          ? (r.Samarth_Updated === 'Yes'
+              ? '<span class="pill pill-ok">Updated in Samarth &#10003;</span>'
+              : '<span class="pill pill-warn">Pending Samarth Sync</span>')
+          : '<span style="color:var(--muted);">-</span>';
+
+        return '<tr>' +
+          '<td><strong>' + esc(r.Request_ID) + '</strong><div style="font-size:0.74rem;color:var(--muted);">' + esc((r.Timestamp || '').slice(0, 16)) + '</div></td>' +
+          '<td><span class="pill pill-info">' + esc(typeMap[r.Request_Type] || r.Request_Type) + '</span><div style="margin-top:2px;font-weight:700;">' + esc(r.Category_Or_Field) + '</div></td>' +
+          '<td>' + esc(r.From_Value || '-') + ' &rarr; <strong>' + esc(r.To_Value || '-') + '</strong></td>' +
+          '<td>' + (r.Attachment_URL ? '<a href="' + esc(r.Attachment_URL) + '" target="_blank" rel="noopener">View</a>' : '-') + '</td>' +
+          '<td><span class="pill ' + stCls + '">' + esc(r.Status) + '</span></td>' +
+          '<td>' + syncHtml + '</td>' +
+          '<td>' +
+            (r.Admin_Remarks ? ('<div style="font-size:0.78rem;margin-bottom:4px;">' + esc(r.Admin_Remarks) + '</div>') : '') +
+            (r.Status === 'Pending' ? ('<button class="btn btn-sm" type="button" onclick="withdrawReq(\'' + esc(r.Request_ID) + '\')">Withdraw</button>') : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function withdrawReq(reqId) {
+      if (!confirm('Withdraw pending request ' + reqId + '?')) return;
+      try {
+        await stuApi('studentwithdrawrequest', { requestId: reqId });
+        showToast('Request ' + reqId + ' withdrawn.', 'info');
+        await refreshStudentData();
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    /* ================= INIT ================= */
+    function initTabs() {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      initTabs();
+      if (window.OfficeSuite && OfficeSuite.renderHeader) {
+        OfficeSuite.renderHeader('site-header', {
+          root: '',
+          portalLine: 'PDUAM Student Portal',
+          actionHref: 'index.html',
+          actionLabel: 'Academic Portal',
+          actionIcon: 'book'
+        });
+      }
+      document.getElementById('site-footer').textContent =
+        (cfg.COLLEGE_NAME || 'PDUAM') + ', Amjonga · Student Portal';
+
+      if (sessionStorage.getItem(TOKEN_KEY)) {
+        await refreshStudentData();
+        return;
+      }
+
+      // Load public notice for login screen
+      try {
+        var pub = await stuApi('studentconfig', {});
+        if (pub && pub.config && pub.config.STUDENT_NOTICE) {
+          document.getElementById('public-notice-slot').innerHTML =
+            '<div class="notice-bar"><strong>Notice:</strong> ' + esc(pub.config.STUDENT_NOTICE) + '</div>';
+        }
+      } catch (ignore) {}
+    });
+  </script>
+</body>
+</html>
