@@ -734,6 +734,75 @@
       </div>
     </section>
   </main>
+  <!-- SESSIONAL ATTENDANCE SHEET MODAL (HoD & ADMIN) -->
+  <div id="att-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="section-head">
+        <div>
+          <h3 style="margin:0;">Sessional Examination Attendance Sheet (PDF)</h3>
+          <div class="sub-hint" id="att-stu-count">Uses currently filtered students from Samarth database.</div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeSessionalModal()">Close</button>
+      </div>
+
+      <form id="att-sheet-form" onsubmit="generateSessionalAttendancePdf(event)">
+        <div class="form-grid">
+          <div class="field" style="grid-column:span 2;">
+            <label for="att-centre">Name of the Centre *</label>
+            <input type="text" id="att-centre" required value="183-Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga">
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label for="att-exam">Name of the Examination *</label>
+            <input type="text" id="att-exam" required placeholder="e.g. GU-FoSBSC : Bachelor of Science (Science FoS)">
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label for="att-course-pick">Quick-Fill Subject from Course Master (Optional)</label>
+            <select id="att-course-pick" onchange="onAttCoursePick()">
+              <option value="">-- Select a Paper or type manually below --</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label for="att-subject">Subject (Paper Code : Paper Name — leave blank for handwriting)</label>
+            <input type="text" id="att-subject" placeholder="e.g. PHY0100104MJ : MECHANICS">
+          </div>
+          <div class="field">
+            <label for="att-session">Academic Session *</label>
+            <input type="text" id="att-session" required placeholder="2026-27">
+          </div>
+          <div class="field">
+            <label for="att-sem">Semester *</label>
+            <input type="text" id="att-sem" required placeholder="Semester 1">
+          </div>
+          <div class="field">
+            <label for="att-date">Date of Exam (blank = write by hand)</label>
+            <input type="date" id="att-date">
+          </div>
+          <div class="field">
+            <label for="att-examiner">Name of the Examiner (Optional)</label>
+            <input type="text" id="att-examiner" placeholder="Leave blank to write by hand">
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label for="att-hod">Name of the HoD (Optional)</label>
+            <input type="text" id="att-hod" placeholder="Leave blank to write by hand">
+          </div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;">
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="att-reg-fallback" checked> Show Reg. No. if Enrollment No. is blank
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="att-include-logo" checked> Include Gauhati University Logo
+          </label>
+        </div>
+
+        <div class="act-row" style="margin-top:14px;">
+          <button type="submit" id="btn-gen-att" class="btn btn-primary btn-sm">Download Attendance Sheet PDF</button>
+          <button type="button" class="btn btn-sm" onclick="closeSessionalModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- SINGLE STUDENT EDITOR MODAL (ADMIN) -->
   <div id="stu-modal" class="modal-backdrop">
@@ -1244,8 +1313,280 @@
       doc.save('PDUAM_Category_Summary_' + deptName.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
     }
 
+    var _GU_LOGO_DATA_URL = undefined;
+
+    function loadGuLogoDataUrl() {
+      if (_GU_LOGO_DATA_URL !== undefined) return Promise.resolve(_GU_LOGO_DATA_URL);
+      return new Promise(function(resolve) {
+        var logoPath = '../' + (cfg.GU_LOGO || 'assets/gu_logo.png');
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        var done = false;
+        var finish = function(val) {
+          if (done) return;
+          done = true;
+          _GU_LOGO_DATA_URL = val;
+          resolve(val);
+        };
+        var timer = setTimeout(function() { finish(null); }, 2500);
+        img.onload = function() {
+          clearTimeout(timer);
+          try {
+            var canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 148;
+            canvas.height = img.naturalHeight || 148;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            finish(canvas.toDataURL('image/png'));
+          } catch (e) { finish(null); }
+        };
+        img.onerror = function() { clearTimeout(timer); finish(null); };
+        img.src = logoPath;
+      });
+    }
+
     function openSessionalPlaceholder() {
-      showToast('Sessional Exam Attendance Sheet PDF layout will be activated once your attendance sheet template is uploaded. (Marks Foils remain in Examinations → Marks Foils.)', 'info');
+      var rows = getFilteredStudents();
+      if (!rows.length) {
+        showToast('No students match your current filters. Adjust filters before generating the Attendance Sheet.', 'err');
+        return;
+      }
+
+      var progFlt = document.getElementById('flt-prog').value;
+      var semFlt = document.getElementById('flt-sem').value;
+      var paperFlt = document.getElementById('flt-paper').value;
+      var deptFlt = isAdmin() ? document.getElementById('flt-dept').value : (STATE.staff.department || '');
+
+      // Infer program if all filtered students share one
+      var progs = {};
+      rows.forEach(function(s) { if (s.Program) progs[s.Program] = true; });
+      var pKeys = Object.keys(progs);
+      var inferredProg = progFlt || (pKeys.length === 1 ? pKeys[0] : '');
+
+      var examName = 'FYUGP Examination (B.A. / B.Sc.)';
+      if (inferredProg === 'B.Sc.') examName = 'GU-FoSBSC : Bachelor of Science (Science FoS)';
+      else if (inferredProg === 'B.A.') examName = 'GU-FoABA : Bachelor of Arts (Arts FoA)';
+
+      // Infer semester if all filtered students share one
+      var sems = {};
+      rows.forEach(function(s) { if (s.Current_Semester) sems[s.Current_Semester] = true; });
+      var sKeys = Object.keys(sems);
+      var inferredSem = semFlt || (sKeys.length === 1 ? sKeys[0] : '');
+
+      document.getElementById('att-stu-count').textContent =
+        'Ready for ' + rows.length + ' filtered student(s) (sorted naturally by GU Roll / Enrollment No.).';
+      document.getElementById('att-exam').value = examName;
+      document.getElementById('att-session').value = (STATE.config && STATE.config.ACTIVE_SESSION) || '2026-27';
+      document.getElementById('att-sem').value = inferredSem ? ('Semester ' + inferredSem) : '';
+
+      // Populate Course Master quick-pick filtered loosely by semester / department
+      var courses = (STATE.courses || []).filter(function(c) {
+        if (c.Active === 'FALSE') return false;
+        if (inferredSem && String(c.Semester) !== String(inferredSem)) return false;
+        if (deptFlt && c.Department && c.Department !== 'ALL' && c.Department.toLowerCase() !== deptFlt.toLowerCase()) return false;
+        return true;
+      });
+      var pickSel = document.getElementById('att-course-pick');
+      pickSel.innerHTML = '<option value="">-- Select a Paper or type manually below --</option>' +
+        courses.map(function(c) {
+          var lbl = c.Paper_Code + ' : ' + c.Paper_Name;
+          return '<option value="' + esc(lbl) + '" data-code="' + esc(c.Paper_Code) + '">' +
+            '[Sem ' + esc(c.Semester) + ' · ' + esc(c.Paper_Type) + '] ' + esc(lbl) +
+          '</option>';
+        }).join('');
+
+      // Pre-fill Subject if Assigned Paper filter is active
+      if (paperFlt) {
+        var matchedCourse = (STATE.courses || []).find(function(c) {
+          return String(c.Paper_Code).toUpperCase() === paperFlt.toUpperCase();
+        });
+        if (matchedCourse) {
+          var subjText = matchedCourse.Paper_Code + ' : ' + matchedCourse.Paper_Name;
+          document.getElementById('att-subject').value = subjText;
+          pickSel.value = subjText;
+        } else {
+          document.getElementById('att-subject').value = paperFlt;
+        }
+      } else {
+        document.getElementById('att-subject').value = '';
+      }
+
+      // Pre-fill HoD name when logged in as HoD (still editable/clearable)
+      if (!isAdmin() && STATE.staff && STATE.staff.fullName && !document.getElementById('att-hod').value) {
+        document.getElementById('att-hod').value = STATE.staff.fullName;
+      }
+
+      document.getElementById('att-modal').classList.add('open');
+    }
+
+    function onAttCoursePick() {
+      var val = document.getElementById('att-course-pick').value;
+      if (val) document.getElementById('att-subject').value = val;
+    }
+
+    function closeSessionalModal() {
+      document.getElementById('att-modal').classList.remove('open');
+    }
+
+    function formatIsoToDMY(iso) {
+      var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
+    }
+
+    async function generateSessionalAttendancePdf(e) {
+      e.preventDefault();
+      var rows = getFilteredStudents();
+      if (!rows.length) { showToast('No matching students to export.', 'err'); return; }
+
+      var btn = document.getElementById('btn-gen-att');
+      btn.disabled = true;
+      btn.textContent = 'Generating PDF...';
+
+      try {
+        var centre = document.getElementById('att-centre').value.trim();
+        var exam = document.getElementById('att-exam').value.trim();
+        var subject = document.getElementById('att-subject').value.trim();
+        var session = document.getElementById('att-session').value.trim();
+        var semester = document.getElementById('att-sem').value.trim();
+        var examDate = formatIsoToDMY(document.getElementById('att-date').value);
+        var examinerName = document.getElementById('att-examiner').value.trim();
+        var hodName = document.getElementById('att-hod').value.trim();
+        var regFallback = document.getElementById('att-reg-fallback').checked;
+        var wantLogo = document.getElementById('att-include-logo').checked;
+
+        var logoData = wantLogo ? await loadGuLogoDataUrl() : null;
+
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        var L = 39.5;
+        var W = 516;
+        var CX = L + W / 2; // 297.5
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setTextColor(0, 0, 0);
+
+        // === BOX 1: UNIVERSITY TITLE + GU LOGO + ATTENDANCE SHEET TITLE ===
+        var box1Y = 36;
+        var box1H = logoData ? 82 : 52;
+        doc.setLineWidth(0.75);
+        doc.rect(L, box1Y, W, box1H);
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(12);
+        doc.text('GAUHATI UNIVERSITY', CX, box1Y + 18, { align: 'center' });
+
+        if (logoData) {
+          doc.addImage(logoData, 'PNG', CX - 18.5, box1Y + 23, 37, 40);
+          doc.text('SESSIONAL EXAMINATION ATTENDANCE SHEET', CX, box1Y + 75, { align: 'center' });
+        } else {
+          doc.text('SESSIONAL EXAMINATION ATTENDANCE SHEET', CX, box1Y + 40, { align: 'center' });
+        }
+
+        // === BOX 2: METADATA BOX (ATTACHED DIRECTLY BELOW BOX 1) ===
+        var box2Y = box1Y + box1H;
+        doc.setFont('times', 'bold');
+        doc.setFontSize(10);
+        var subjLine = 'Subject: ' + (subject || '');
+        var subjWrapped = doc.splitTextToSize(subjLine, W - 16);
+        var extraSubjH = Math.max(0, (subjWrapped.length - 1) * 13);
+        var box2H = 81.5 + extraSubjH;
+        doc.rect(L, box2Y, W, box2H);
+
+        doc.setFontSize(10.5);
+        doc.text('Name of the Centre: ' + centre, L + 8, box2Y + 17);
+        doc.text('Name of the Examination: ' + exam, L + 8, box2Y + 34);
+
+        doc.setFontSize(10);
+        doc.text(subjWrapped, L + 8, box2Y + 51);
+
+        var row4Y = box2Y + 69 + extraSubjH;
+        doc.text('Academic Session: ' + session, L + 8, row4Y);
+        doc.text('Semester: ' + semester, L + 204, row4Y);
+        doc.text('Date of Exam: ' + (examDate || ''), L + 356, row4Y);
+
+        // === MAIN 5-COLUMN TABLE (NO MARKS COLUMNS) ===
+        var tableStartY = box2Y + box2H + 14;
+        var body = rows.map(function(s, idx) {
+          var enrolVal = s.Enrol_No || (regFallback ? s.Reg_No : '');
+          return [
+            String(idx + 1),
+            String(s.GU_Roll_No || ''),
+            String(enrolVal || ''),
+            String(s.Student_Name || ''),
+            ''
+          ];
+        });
+
+        doc.autoTable({
+          startY: tableStartY,
+          head: [['Sl.\nNo', 'Roll No', 'Enrollment No', "Student's Name", 'Signature']],
+          body: body,
+          theme: 'grid',
+          showHead: 'everyPage',
+          margin: { top: 36, left: L, right: L, bottom: 36 },
+          tableWidth: W,
+          styles: {
+            font: 'times',
+            fontSize: 10,
+            textColor: [0, 0, 0],
+            lineColor: [0, 0, 0],
+            lineWidth: 0.6,
+            cellPadding: { top: 4.5, right: 5, bottom: 4.5, left: 5 },
+            minCellHeight: 21,
+            valign: 'middle'
+          },
+          headStyles: {
+            fillColor: [255, 255, 255],
+            textColor: [0, 0, 0],
+            fontStyle: 'bold',
+            halign: 'center',
+            valign: 'middle',
+            minCellHeight: 28,
+            lineWidth: 0.75
+          },
+          columnStyles: {
+            0: { cellWidth: 34, halign: 'center' },
+            1: { cellWidth: 98, halign: 'center' },
+            2: { cellWidth: 82, halign: 'center' },
+            3: { cellWidth: 180, halign: 'left' },
+            4: { cellWidth: 122, halign: 'center' }
+          }
+        });
+
+        // === FOOTER SIGNATURE BLOCK (EXACT 2x2 GRID FROM TEMPLATE) ===
+        var sigY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : tableStartY) + 24;
+        var rowH = 34;
+        var halfW = W / 2; // 258 pt
+        if (sigY + rowH * 2 > 806) {
+          doc.addPage();
+          sigY = 44;
+        }
+
+        doc.setLineWidth(0.75);
+        doc.setFont('times', 'normal');
+        doc.setFontSize(10);
+
+        // Row 1: Examiner
+        doc.rect(L, sigY, halfW, rowH);
+        doc.rect(L + halfW, sigY, halfW, rowH);
+        doc.text('Name of the Examiner:' + (examinerName ? (' ' + examinerName) : ''), L + 6, sigY + 14);
+        doc.text('Signature (with Date):', L + halfW + 6, sigY + 14);
+
+        // Row 2: HoD
+        doc.rect(L, sigY + rowH, halfW, rowH);
+        doc.rect(L + halfW, sigY + rowH, halfW, rowH);
+        doc.text('Name of the HoD:' + (hodName ? (' ' + hodName) : ''), L + 6, sigY + rowH + 14);
+        doc.text('Signature (with Date):', L + halfW + 6, sigY + rowH + 14);
+
+        var deptTag = (isAdmin() ? (document.getElementById('flt-dept').value || 'All_Depts') : STATE.staff.department).replace(/[^A-Za-z0-9]+/g, '_');
+        var semTag = (semester || 'All_Sem').replace(/[^A-Za-z0-9]+/g, '_');
+        doc.save('SESSIONAL_Attendance_Sheet_' + deptTag + '_' + semTag + '.pdf');
+        closeSessionalModal();
+      } catch (err) {
+        showToast('Failed to generate Attendance Sheet PDF: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Download Attendance Sheet PDF';
+      }
     }
 
     /* =====================================================
