@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Leave Management — PDUAM Office Suite</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    .tab-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { padding:8px 14px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .tab-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .tab-badge { background:#dc2626; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 7px; border-radius:999px; }
+    .tab-btn.active .tab-badge { background:#fff; color:var(--brand); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .disclaimer-bar { background:#fefce8; border:1px solid #facc15; border-left:4px solid #ca8a04; color:#713f12; padding:11px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:16px; line-height:1.45; }
+    .alert-strip { background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:12px 14px; margin-bottom:16px; }
+    .alert-strip.vp-strip { background:#f0fdf4; border-color:#bbf7d0; border-left-color:#15803d; }
+    .alert-item { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 10px; background:#fff; border:1px solid #dbeafe; border-radius:7px; margin-top:8px; font-size:0.84rem; }
+    .alert-item.is-reliever { border-color:#f59e0b; background:#fffbeb; }
+
+    .usage-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-bottom:16px; }
+    .usage-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+    .usage-code { font-size:0.75rem; font-weight:800; color:var(--brand); }
+    .usage-name { font-size:0.78rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .usage-num { font-size:1.02rem; font-weight:800; margin-top:4px; color:var(--text); }
+
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; }
+    .field label { display:block; font-size:0.8rem; font-weight:700; color:var(--brand-dark); margin-bottom:4px; }
+    .field input, .field select, .field textarea { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.88rem; font-family:inherit; background:#fff; }
+    .field textarea { min-height:66px; resize:vertical; }
+    .rule-hint { margin-top:8px; padding:8px 10px; border-radius:6px; font-size:0.8rem; background:#f8fafc; border:1px solid #e2e8f0; color:#334155; }
+    .rule-hint.warn { background:#fff7ed; border-color:#fdba74; color:#9a3412; }
+
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.73rem; font-weight:700; white-space:nowrap; }
+    .pill-pending { background:#fef3c7; color:#92400e; }
+    .pill-sent { background:#dbeafe; color:#1e40af; }
+    .pill-ok { background:#dcfce7; color:#166534; }
+    .pill-rej { background:#fee2e2; color:#991b1b; }
+    .pill-muted { background:#e2e8f0; color:#475569; }
+
+    .tbl-wrap { overflow-x:auto; }
+    table.data-tbl { width:100%; border-collapse:collapse; font-size:0.83rem; }
+    table.data-tbl th, table.data-tbl td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    table.data-tbl th { background:#f8fafc; font-weight:700; color:var(--brand-dark); white-space:nowrap; }
+    .act-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .hod-rem-inp { width:100%; min-width:150px; padding:5px 7px; border:1px solid var(--border); border-radius:6px; font-size:0.8rem; margin-bottom:6px; box-sizing:border-box; }
+    .toast-box { padding:10px 14px; border-radius:8px; font-size:0.86rem; margin-bottom:14px; display:none; }
+    .toast-box.ok { display:block; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+    .toast-box.err { display:block; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+    .filter-bar .field { min-width:135px; flex:1; }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="page-container">
+    <div id="status-strip" class="status-strip"></div>
+
+    <div class="disclaimer-bar">
+      <strong>Mandatory Notice:</strong>
+      <span id="disclaimer-text">The leave application in the portal is only for information purpose. You must submit the hard copy at due time.</span>
+    </div>
+
+    <div id="toast" class="toast-box"></div>
+    <div id="dept-alerts-wrap" class="alert-strip" style="display:none;"></div>
+    <div id="vp-alerts-wrap" class="alert-strip vp-strip" style="display:none;"></div>
+
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab-btn active" data-tab="tab-my">Apply &amp; My Leaves</button>
+      <button class="tab-btn" data-tab="tab-hod" id="btn-tab-hod" style="display:none;">
+        HoD Approvals <span class="tab-badge" id="hod-badge" style="display:none;">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-vp" id="btn-tab-vp" style="display:none;">
+        VP Register &amp; Info <span class="tab-badge" id="vp-badge" style="display:none;">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-rules" id="btn-tab-rules" style="display:none;">Leave Types &amp; Rules</button>
+      <button class="tab-btn" data-tab="tab-settings" id="btn-tab-settings" style="display:none;">Settings</button>
+    </div>
+
+    <!-- TAB 1: APPLY & MY LEAVES -->
+    <section id="tab-my" class="tab-panel active">
+      <div id="usage-grid" class="usage-grid"></div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">Initiate Leave Application</h3>
+            <div id="apply-sub" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <button class="btn btn-sm" type="button" onclick="loadBootstrap(false)">Refresh</button>
+        </div>
+
+        <form id="leave-form" onsubmit="submitLeaveForm(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-type">Type of Leave *</label>
+              <select id="f-type" required onchange="onLeaveTypeChange()"></select>
+            </div>
+            <div class="field">
+              <label for="f-span">Day Span *</label>
+              <select id="f-span" onchange="recalcDays()">
+                <option value="Full Day">Full Day</option>
+                <option value="Half Day (Forenoon)">Half Day (Forenoon)</option>
+                <option value="Half Day (Afternoon)">Half Day (Afternoon)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-from">From Date *</label>
+              <input type="date" id="f-from" required onchange="recalcDays()">
+            </div>
+            <div class="field">
+              <label for="f-to">To Date *</label>
+              <input type="date" id="f-to" required onchange="recalcDays()">
+            </div>
+            <div class="field">
+              <label for="f-days">Total Day(s) *</label>
+              <input type="number" id="f-days" step="0.5" min="0.5" required oninput="checkRuleHint()">
+            </div>
+            <div class="field">
+              <label for="f-pay">Pay Status</label>
+              <select id="f-pay">
+                <option value="With Pay">With Pay</option>
+                <option value="Without Pay">Without Pay</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-hq">Head Quarter Leave</label>
+              <select id="f-hq">
+                <option value="Without Head Quarter Leave">Without Head Quarter Leave</option>
+                <option value="With Head Quarter Leave">With Head Quarter Leave</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-reliever" id="lbl-reliever">Reliever *</label>
+              <select id="f-reliever"></select>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone No. During Leave *</label>
+              <input type="text" id="f-phone" required placeholder="10-digit mobile number">
+            </div>
+            <div class="field">
+              <label for="f-file" id="lbl-file">Supporting Document (Optional, max 8 MB)</label>
+              <input type="file" id="f-file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">
+            </div>
+          </div>
+
+          <div id="rule-hint" class="rule-hint" style="display:none;"></div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="f-purpose">Purpose of Leave *</label>
+              <textarea id="f-purpose" required placeholder="Reason / purpose for applying leave"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-address">Address During Leave *</label>
+              <textarea id="f-address" required placeholder="Full address during leave period"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button type="submit" id="btn-submit-leave" class="btn btn-primary">Submit Leave Application</button>
+            <span id="submit-note" style="font-size:0.78rem;color:var(--muted);"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin-top:0;">My Leave Applications</h3>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Leave ID</th>
+                <th>Type</th>
+                <th>Dates &amp; Days</th>
+                <th>Reliever</th>
+                <th>Status &amp; Remarks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="my-leaves-tbody">
+              <tr><td colspan="6" style="color:var(--muted);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HoD APPROVALS -->
+    <section id="tab-hod" class="tab-panel">
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">Pending Department Approvals (<span id="hod-dept-title"></span>)</h3>
+          <button class="btn btn-sm" type="button" onclick="loadBootstrap(false)">Refresh</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Leave ID</th>
+                <th>Faculty</th>
+                <th>Type &amp; Dates</th>
+                <th>Purpose &amp; Reliever</th>
+                <th>Attachment</th>
+                <th>HoD Action</th>
+              </tr>
+            </thead>
+            <tbody id="hod-pending-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">Department Leave History</h3>
+          <button class="btn btn-sm" type="button" onclick="exportCsv('hod')">Export CSV</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Leave ID</th>
+                <th>Faculty</th>
+                <th>Type &amp; Dates</th>
+                <th>Reliever</th>
+                <th>Status</th>
+                <th>Form</th>
+              </tr>
+            </thead>
+            <tbody id="hod-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VP / ADMIN MASTER REGISTER -->
+    <section id="tab-vp" class="tab-panel">
+      <div id="missing-hod-banner" class="disclaimer-bar" style="display:none;background:#fee2e2;border-color:#fca5a5;border-left-color:#dc2626;color:#991b1b;"></div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">Master Leave Register (All Departments)</h3>
+          <div class="act-row">
+            <button class="btn btn-sm" type="button" onclick="exportCsv('admin')">Export CSV</button>
+            <button class="btn btn-sm" type="button" onclick="loadBootstrap(false)">Refresh</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field"><label>Year</label><select id="flt-year" onchange="renderAdminRegister()"></select></div>
+          <div class="field"><label>Department</label><select id="flt-dept" onchange="renderAdminRegister()"></select></div>
+          <div class="field"><label>Leave Type</label><select id="flt-type" onchange="renderAdminRegister()"></select></div>
+          <div class="field">
+            <label>Status</label>
+            <select id="flt-status" onchange="renderAdminRegister()">
+              <option value="">All Statuses</option>
+              <option value="Pending_HoD">Pending HoD</option>
+              <option value="Sent_to_Principal">Mailed to Principal</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected_HoD">Rejected (HoD)</option>
+              <option value="Rejected_Principal">Rejected (Principal)</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+          <div class="field"><label>Search Faculty / ID</label><input type="text" id="flt-q" placeholder="Name or LV-..." oninput="renderAdminRegister()"></div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Leave ID</th>
+                <th>Faculty &amp; Dept</th>
+                <th>Type &amp; Dates</th>
+                <th>Reliever</th>
+                <th>HoD &amp; Principal Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-reg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN LEAVE TYPES & RULES -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="panel-card">
+        <h3 style="margin-top:0;">Add / Edit Leave Type &amp; Rules</h3>
+        <form id="lt-form" onsubmit="saveLeaveType(event)">
+          <input type="hidden" id="lt-id">
+          <div class="form-grid">
+            <div class="field"><label for="lt-code">Short Code * (e.g. CL, DL, ML)</label><input type="text" id="lt-code" required placeholder="CL"></div>
+            <div class="field"><label for="lt-name">Leave Name *</label><input type="text" id="lt-name" required placeholder="Casual Leave"></div>
+            <div class="field"><label for="lt-quota">Annual Quota (days/yr, blank = unlimited)</label><input type="number" id="lt-quota" step="0.5" min="0" placeholder="12"></div>
+            <div class="field"><label for="lt-maxonce">Max Days At Once (blank = no limit)</label><input type="number" id="lt-maxonce" step="0.5" min="0.5" placeholder="5"></div>
+            <div class="field">
+              <label for="lt-enf">Limit Enforcement</label>
+              <select id="lt-enf"><option value="WARN">Warn Only (Allow Submit)</option><option value="BLOCK">Hard Block (Disallow Submit)</option></select>
+            </div>
+            <div class="field">
+              <label for="lt-half">Allow Half-Day?</label>
+              <select id="lt-half"><option value="TRUE">Yes</option><option value="FALSE">No</option></select>
+            </div>
+            <div class="field">
+              <label for="lt-pay">Default Pay Mode</label>
+              <select id="lt-pay"><option value="With Pay">With Pay</option><option value="Without Pay">Without Pay</option></select>
+            </div>
+            <div class="field">
+              <label for="lt-att">Require Attachment?</label>
+              <select id="lt-att"><option value="FALSE">No (Optional)</option><option value="TRUE">Yes (Mandatory)</option></select>
+            </div>
+            <div class="field">
+              <label for="lt-active">Status</label>
+              <select id="lt-active"><option value="TRUE">Active</option><option value="FALSE">Disabled</option></select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="lt-note">Restrictions / Note shown to applicants</label>
+            <input type="text" id="lt-note" placeholder="e.g. Max 5 days at a stretch; submit hard copy to Principal.">
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Leave Type</button>
+            <button type="button" class="btn" onclick="resetLeaveTypeForm()">Clear Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin-top:0;">Configured Leave Types</h3>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>Annual Quota</th><th>Max At Once</th><th>Mode</th><th>Half-Day / Doc</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="lt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="panel-card">
+        <h3 style="margin-top:0;">Principal Email &amp; Leave Portal Settings</h3>
+        <form id="cfg-form" onsubmit="saveSettings(event)">
+          <div class="form-grid">
+            <div class="field"><label for="cfg-pname">Principal Name</label><input type="text" id="cfg-pname"></div>
+            <div class="field"><label for="cfg-pemail">Principal Email (receives approvals) *</label><input type="email" id="cfg-pemail" required></div>
+            <div class="field"><label for="cfg-auth">Sanctioning Authority (printed on PDF)</label><input type="text" id="cfg-auth"></div>
+            <div class="field"><label for="cfg-year">Active Calendar Year</label><input type="number" id="cfg-year"></div>
+            <div class="field"><label for="cfg-exp">Approval Link Expiry (days)</label><input type="number" id="cfg-exp" min="1" max="60"></div>
+            <div class="field">
+              <label for="cfg-enmail">Auto-Email Principal on HoD Approval</label>
+              <select id="cfg-enmail"><option value="TRUE">Enabled</option><option value="FALSE">Disabled</option></select>
+            </div>
+            <div class="field">
+              <label for="cfg-appmail">Email Applicant on Principal Decision</label>
+              <select id="cfg-appmail"><option value="TRUE">Enabled</option><option value="FALSE">Disabled</option></select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" class="btn" onclick="sendTestEmail()">Send Test Email to Principal</button>
+            <button type="button" class="btn" onclick="refreshFacultyCache()">Refresh Faculty Directory Cache</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="../config.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    var STATE = null;
+    var AUTH_CREDS = null;
+    var cfg = window.APP_CONFIG || {};
+
+    function esc(s) {
+      if (window.OfficeSuite && OfficeSuite.escapeHtml) return OfficeSuite.escapeHtml(s);
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isErr) {
+      var el = document.getElementById('toast');
+      el.className = 'toast-box ' + (isErr ? 'err' : 'ok');
+      el.textContent = msg;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fmtDMY(iso) {
+      var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : String(iso || '');
+    }
+
+    function statusBadge(st) {
+      var map = {
+        Pending_HoD: ['Pending HoD', 'pill-pending'],
+        Sent_to_Principal: ['Mailed to Principal', 'pill-sent'],
+        Approved: ['Approved by Principal', 'pill-ok'],
+        Rejected_HoD: ['Not Recommended (HoD)', 'pill-rej'],
+        Rejected_Principal: ['Rejected by Principal', 'pill-rej'],
+        Withdrawn: ['Withdrawn', 'pill-muted']
+      };
+      var info = map[st] || [st || '-', 'pill-muted'];
+      return '<span class="pill ' + info[1] + '">' + esc(info[0]) + '</span>';
+    }
+
+    function extractAuthCredentials(session) {
+      function pull(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        if (obj.auth && obj.auth.username && obj.auth.password) return obj.auth;
+        if (obj.username && obj.password) {
+          return { username: obj.username, password: obj.password, accountType: obj.accountType || (obj.user && obj.user.accountType) || 'USER' };
+        }
+        return null;
+      }
+      var found = pull(session);
+      if (found) return found;
+      var stores = [window.sessionStorage, window.localStorage];
+      for (var s = 0; s < stores.length; s++) {
+        try {
+          for (var i = 0; i < stores[s].length; i++) {
+            var raw = stores[s].getItem(stores[s].key(i));
+            if (!raw || raw.charAt(0) !== '{') continue;
+            var hit = pull(JSON.parse(raw));
+            if (hit) return hit;
+          }
+        } catch (ignore) {}
+      }
+      return null;
+    }
+
+    async function leaveApi(action, body) {
+      var url = cfg.LEAVE_API_URL;
+      if (!url) throw new Error('LEAVE_API_URL is not configured in config.js.');
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action, auth: AUTH_CREDS }, body || {}))
+      });
+      var data = await res.json();
+      if (!data || !data.ok) throw new Error((data && data.error) ? data.error : 'Server request failed.');
+      return data;
+    }
+
+    function initTabs() {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+    }
+
+    async function loadBootstrap(forceRefresh) {
+      try {
+        STATE = await leaveApi('bootstrap', { forceRefresh: !!forceRefresh });
+        renderAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderAll() {
+      var p = STATE.profile;
+      document.getElementById('disclaimer-text').textContent = STATE.disclaimer;
+      document.getElementById('status-strip').innerHTML =
+        '<div class="strip-left"><strong>' + esc(p.fullName) + '</strong> · ' +
+        esc(p.designation) + ' · Dept. of ' + esc(p.department) +
+        (p.isAdmin ? ' · <span class="pill pill-ok">Vice-Principal / Admin</span>' : (p.isHoD ? ' · <span class="pill pill-sent">HoD</span>' : '')) +
+        '</div><div class="strip-right"><a href="../portal.html" class="btn btn-sm">Dashboard</a></div>';
+
+      document.getElementById('btn-tab-hod').style.display = p.isHoD ? '' : 'none';
+      document.getElementById('btn-tab-vp').style.display = p.isAdmin ? '' : 'none';
+      document.getElementById('btn-tab-rules').style.display = p.isAdmin ? '' : 'none';
+      document.getElementById('btn-tab-settings').style.display = p.isAdmin ? '' : 'none';
+
+      renderDeptAlerts();
+      renderVpAlerts();
+      renderUsageCards();
+      populateApplyForm();
+      renderMyLeaves();
+      if (p.isHoD) renderHodViews();
+      if (p.isAdmin) {
+        populateAdminFilters();
+        renderAdminRegister();
+        renderLeaveTypesTable();
+        populateSettingsForm();
+      }
+    }
+
+    function renderDeptAlerts() {
+      var wrap = document.getElementById('dept-alerts-wrap');
+      var list = STATE.deptAlerts || [];
+      if (!list.length) { wrap.style.display = 'none'; return; }
+      var me = STATE.profile.username;
+      var html = '<div style="font-weight:800;font-size:0.88rem;color:#1e3a8a;">Department Leave &amp; Reliever Alerts (' + esc(STATE.profile.department) + ')</div>';
+      list.forEach(function(r) {
+        var isRel = String(r.Reliever_Username || '').toLowerCase() === me;
+        html +=
+          '<div class="alert-item ' + (isRel ? 'is-reliever' : '') + '">' +
+            '<div>' +
+              (isRel ? '<span class="pill pill-pending" style="margin-right:6px;">YOU ARE RELIEVER</span>' : '') +
+              '<strong>' + esc(r.Applicant_Name) + '</strong> is on <strong>' + esc(r.Leave_Type_Name) + '</strong> ' +
+              '(' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + ', ' + esc(r.Total_Days) + ' day(s)) · ' +
+              'Reliever: <strong>' + esc(r.Reliever_Name || 'HoD') + '</strong>' +
+            '</div>' +
+            '<div>' + statusBadge(r.Status) + '</div>' +
+          '</div>';
+      });
+      wrap.innerHTML = html;
+      wrap.style.display = 'block';
+    }
+
+    function renderVpAlerts() {
+      var wrap = document.getElementById('vp-alerts-wrap');
+      var badge = document.getElementById('vp-badge');
+      var list = STATE.vpAlerts || [];
+      if (!STATE.profile.isAdmin || !list.length) {
+        wrap.style.display = 'none';
+        badge.style.display = 'none';
+        return;
+      }
+      badge.textContent = String(list.length);
+      badge.style.display = 'inline-block';
+
+      var idsJson = JSON.stringify(list.map(function(r) { return r.Leave_ID; }));
+      var html =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div style="font-weight:800;font-size:0.88rem;color:#14532d;">Vice-Principal Information Alerts (' + list.length + ' new — Portal Only, No Approval Required)</div>' +
+          '<button class="btn btn-sm" type="button" onclick=\'ackVpAlerts(' + idsJson + ')\'>Mark All Seen</button>' +
+        '</div>';
+
+      list.forEach(function(r) {
+        html +=
+          '<div class="alert-item">' +
+            '<div><strong>' + esc(r.Applicant_Name) + '</strong> (' + esc(r.Department) + ') — ' +
+              esc(r.Leave_Code) + ', ' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + ' (' + esc(r.Total_Days) + 'd) · ' +
+              'Reliever: ' + esc(r.Reliever_Name) + ' · ' + statusBadge(r.Status) +
+            '</div>' +
+            '<div class="act-row">' +
+              '<button class="btn btn-sm" type="button" onclick="downloadLeavePdfById(\'' + esc(r.Leave_ID) + '\')">PDF</button>' +
+              '<button class="btn btn-sm" type="button" onclick="ackVpAlerts([\'' + esc(r.Leave_ID) + '\'])">Mark Seen</button>' +
+            '</div>' +
+          '</div>';
+      });
+      wrap.innerHTML = html;
+      wrap.style.display = 'block';
+    }
+
+    async function ackVpAlerts(ids) {
+      try {
+        await leaveApi('markvpseen', { leaveIds: ids });
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function renderUsageCards() {
+      var grid = document.getElementById('usage-grid');
+      var items = (STATE.myUsage || []).filter(function(u) { return u.Active && (u.Annual_Quota !== null || u.Used > 0 || u.Pending > 0); });
+      if (!items.length) { grid.innerHTML = ''; return; }
+      grid.innerHTML = items.map(function(u) {
+        var sub = u.Annual_Quota !== null
+          ? (u.Used + ' / ' + u.Annual_Quota + ' used · ' + u.Remaining + ' left')
+          : (u.Used + ' day(s) taken');
+        return '<div class="usage-card">' +
+          '<div class="usage-code">' + esc(u.Code) + ' (' + esc(STATE.activeYear) + ')</div>' +
+          '<div class="usage-name">' + esc(u.Name) + '</div>' +
+          '<div class="usage-num">' + esc(sub) + '</div>' +
+          (u.Pending > 0 ? '<div style="font-size:0.74rem;color:#b45309;">+' + u.Pending + ' pending HoD</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function populateApplyForm() {
+      var p = STATE.profile;
+      var activeTypes = (STATE.leaveTypes || []).filter(function(lt) { return String(lt.Active).toUpperCase() === 'TRUE'; });
+
+      var typeSel = document.getElementById('f-type');
+      var prevType = typeSel.value;
+      typeSel.innerHTML = activeTypes.map(function(lt) {
+        return '<option value="' + esc(lt.Code) + '">' + esc(lt.Code) + ' — ' + esc(lt.Name) + '</option>';
+      }).join('');
+      if (prevType && activeTypes.some(function(x) { return x.Code === prevType; })) typeSel.value = prevType;
+
+      var relSel = document.getElementById('f-reliever');
+      var lblRel = document.getElementById('lbl-reliever');
+      var pool = (STATE.deptFaculty || []).filter(function(f) { return f.Email !== p.username; });
+      if ((p.isHoD || p.isAdmin) && pool.length === 0 && (STATE.allActiveFaculty || []).length > 0) {
+        pool = STATE.allActiveFaculty.filter(function(f) { return f.Email !== p.username; });
+      }
+
+      if (p.isHoD || p.isAdmin) {
+        lblRel.textContent = 'Reliever * (Mandatory for HoD / Admin)';
+        relSel.required = true;
+        relSel.innerHTML = '<option value="">-- Select Reliever --</option>' +
+          pool.map(function(f) {
+            return '<option value="' + esc(f.Email) + '">' + esc(f.Full_Name) + ' (' + esc(f.Department) + ')</option>';
+          }).join('');
+        document.getElementById('apply-sub').textContent = 'As HoD / Admin, submitting will directly email the Principal and unlock your official Leave Form PDF.';
+        document.getElementById('submit-note').textContent = 'Reliever approval is not required; they and department faculty will be alerted in the portal.';
+      } else {
+        lblRel.textContent = 'Reliever (Default: Department HoD)';
+        relSel.required = false;
+        var hod = STATE.deptHoD;
+        var opts = '';
+        if (hod && hod.Email !== p.username) {
+          opts += '<option value="' + esc(hod.Email) + '" selected>' + esc(hod.Full_Name) + ' (HoD — Default Reliever)</option>';
+        } else {
+          opts += '<option value="">-- HoD (Default) --</option>';
+        }
+        pool.forEach(function(f) {
+          if (hod && f.Email === hod.Email) return;
+          opts += '<option value="' + esc(f.Email) + '">' + esc(f.Full_Name) + ' (' + esc(f.Designation) + ')</option>';
+        });
+        relSel.innerHTML = opts;
+        document.getElementById('apply-sub').textContent = 'Routes to your HoD (' + (hod ? hod.Full_Name : p.department) + '). After HoD approval, mail goes to Principal and your hard-copy PDF unlocks.';
+        document.getElementById('submit-note').textContent = 'If no other reliever is chosen, HoD is automatically recorded as reliever.';
+      }
+
+      var phoneInp = document.getElementById('f-phone');
+      if (!phoneInp.value && p.phone) phoneInp.value = p.phone;
+      onLeaveTypeChange();
+    }
+
+    function getSelectedLeaveType() {
+      var code = document.getElementById('f-type').value;
+      return (STATE && STATE.leaveTypes || []).find(function(x) { return x.Code === code; }) || null;
+    }
+
+    function onLeaveTypeChange() {
+      var lt = getSelectedLeaveType();
+      if (!lt) return;
+      var allowHalf = String(lt.Allow_Half_Day).toUpperCase() === 'TRUE';
+      var spanSel = document.getElementById('f-span');
+      if (!allowHalf) {
+        spanSel.value = 'Full Day';
+        spanSel.options[1].disabled = true;
+        spanSel.options[2].disabled = true;
+      } else {
+        spanSel.options[1].disabled = false;
+        spanSel.options[2].disabled = false;
+      }
+      if (lt.Pay_Default) document.getElementById('f-pay').value = lt.Pay_Default;
+      var reqAtt = String(lt.Require_Attachment).toUpperCase() === 'TRUE';
+      document.getElementById('lbl-file').textContent = reqAtt
+        ? 'Supporting Document * (Required for ' + lt.Code + ', max 8 MB)'
+        : 'Supporting Document (Optional, max 8 MB)';
+      document.getElementById('f-file').required = reqAtt;
+      recalcDays();
+    }
+
+    function recalcDays() {
+      var from = document.getElementById('f-from').value;
+      var to = document.getElementById('f-to').value;
+      var span = document.getElementById('f-span').value;
+      if (from && (!to || to < from)) {
+        document.getElementById('f-to').value = from;
+        to = from;
+      }
+      if (span.indexOf('Half') !== -1) {
+        if (from) document.getElementById('f-to').value = from;
+        document.getElementById('f-days').value = '0.5';
+      } else if (from && to) {
+        var d1 = new Date(from + 'T00:00:00Z');
+        var d2 = new Date(to + 'T00:00:00Z');
+        var diff = Math.round((d2 - d1) / 86400000) + 1;
+        document.getElementById('f-days').value = diff > 0 ? String(diff) : '1';
+      }
+      checkRuleHint();
+    }
+
+    function checkRuleHint() {
+      var lt = getSelectedLeaveType();
+      var box = document.getElementById('rule-hint');
+      if (!lt) { box.style.display = 'none'; return; }
+      var days = parseFloat(document.getElementById('f-days').value) || 0;
+      var parts = [];
+      var isWarn = false;
+
+      if (lt.Restrictions_Note) parts.push(lt.Restrictions_Note);
+      if (lt.Max_Days_At_Once !== '') {
+        var mx = parseFloat(lt.Max_Days_At_Once);
+        parts.push('Max at once: ' + mx + ' day(s).');
+        if (days > mx) {
+          isWarn = true;
+          parts.push('Selected ' + days + ' day(s) exceeds single-spell limit (' + (lt.Quota_Enforcement === 'BLOCK' ? 'BLOCKED' : 'warning only') + ').');
+        }
+      }
+      var usage = (STATE.myUsage || []).find(function(u) { return u.Code === lt.Code; });
+      if (usage && usage.Annual_Quota !== null) {
+        parts.push('Annual balance: ' + usage.Remaining + ' of ' + usage.Annual_Quota + ' day(s) remaining.');
+        if (days > usage.Remaining) {
+          isWarn = true;
+          parts.push('Exceeds remaining annual balance (' + (lt.Quota_Enforcement === 'BLOCK' ? 'BLOCKED' : 'warning only') + ').');
+        }
+      }
+      if (!parts.length) { box.style.display = 'none'; return; }
+      box.className = 'rule-hint' + (isWarn ? ' warn' : '');
+      box.textContent = parts.join(' ');
+      box.style.display = 'block';
+    }
+
+    function readFileBase64(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() { resolve({ fileName: file.name, mimeType: file.type || 'application/octet-stream', base64Data: reader.result }); };
+        reader.onerror = function() { reject(new Error('Failed to read selected file.')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitLeaveForm(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn-submit-leave');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        var fileInp = document.getElementById('f-file');
+        var att = null;
+        if (fileInp.files && fileInp.files[0]) {
+          if (fileInp.files[0].size > 8 * 1024 * 1024) throw new Error('File exceeds 8 MB limit.');
+          att = await readFileBase64(fileInp.files[0]);
+        }
+        var form = {
+          leaveCode: document.getElementById('f-type').value,
+          daySpan: document.getElementById('f-span').value,
+          fromDate: document.getElementById('f-from').value,
+          toDate: document.getElementById('f-to').value,
+          totalDays: document.getElementById('f-days').value,
+          payMode: document.getElementById('f-pay').value,
+          hqLeave: document.getElementById('f-hq').value,
+          relieverUsername: document.getElementById('f-reliever').value,
+          phone: document.getElementById('f-phone').value.trim(),
+          purpose: document.getElementById('f-purpose').value.trim(),
+          address: document.getElementById('f-address').value.trim()
+        };
+        var res = await leaveApi('submitleave', { form: form, attachment: att });
+        document.getElementById('leave-form').reset();
+        showToast(res.message, false);
+        await loadBootstrap(false);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Leave Application';
+      }
+    }
+
+    function renderMyLeaves() {
+      var tb = document.getElementById('my-leaves-tbody');
+      var rows = STATE.myLeaves || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No leave applications submitted yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map(function(r) {
+        var canPdf = (r.Status === 'Sent_to_Principal' || r.Status === 'Approved');
+        var remarks = [];
+        if (r.HoD_Remarks) remarks.push('HoD: ' + r.HoD_Remarks);
+        if (r.Principal_Remarks) remarks.push('Principal: ' + r.Principal_Remarks);
+        var acts = [];
+        if (canPdf) {
+          acts.push('<button class="btn btn-primary btn-sm" type="button" onclick="downloadLeavePdfById(\'' + esc(r.Leave_ID) + '\')">Download Leave Form PDF</button>');
+        } else if (r.Status === 'Pending_HoD') {
+          acts.push('<span style="font-size:0.75rem;color:var(--muted);">PDF unlocks after HoD approval</span>');
+          acts.push('<button class="btn btn-sm" type="button" onclick="withdrawLeave(\'' + esc(r.Leave_ID) + '\')">Withdraw</button>');
+        }
+        return '<tr>' +
+          '<td><strong>' + esc(r.Leave_ID) + '</strong><div style="font-size:0.74rem;color:var(--muted);">' + esc((r.Timestamp || '').slice(0, 10)) + '</div></td>' +
+          '<td><strong>' + esc(r.Leave_Code) + '</strong><div style="font-size:0.76rem;color:var(--muted);">' + esc(r.Leave_Type_Name) + '</div></td>' +
+          '<td>' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + '<div style="font-size:0.76rem;color:var(--muted);">' + esc(r.Total_Days) + ' day(s) · ' + esc(r.Day_Span) + '</div></td>' +
+          '<td>' + esc(r.Reliever_Name || '-') + (r.Reliever_Auto_HoD === 'Yes' ? ' <span class="pill pill-muted">HoD</span>' : '') + '</td>' +
+          '<td>' + statusBadge(r.Status) + (remarks.length ? '<div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">' + esc(remarks.join(' | ')) + '</div>' : '') + '</td>' +
+          '<td><div class="act-row">' + acts.join('') + '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function withdrawLeave(leaveId) {
+      if (!confirm('Withdraw leave application ' + leaveId + '?')) return;
+      try {
+        await leaveApi('withdrawleave', { leaveId: leaveId });
+        showToast('Leave ' + leaveId + ' withdrawn.', false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    /* ================= HoD VIEWS ================= */
+    function renderHodViews() {
+      document.getElementById('hod-dept-title').textContent = STATE.profile.department;
+      var all = STATE.hodLeaves || [];
+      var pending = all.filter(function(r) { return r.Status === 'Pending_HoD'; });
+      var history = all.filter(function(r) { return r.Status !== 'Pending_HoD'; });
+
+      var badge = document.getElementById('hod-badge');
+      if (pending.length > 0) { badge.textContent = String(pending.length); badge.style.display = 'inline-block'; }
+      else badge.style.display = 'none';
+
+      var pTb = document.getElementById('hod-pending-tbody');
+      if (!pending.length) {
+        pTb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No pending leave requests in your department.</td></tr>';
+      } else {
+        pTb.innerHTML = pending.map(function(r) {
+          return '<tr>' +
+            '<td><strong>' + esc(r.Leave_ID) + '</strong></td>' +
+            '<td><strong>' + esc(r.Applicant_Name) + '</strong><div style="font-size:0.75rem;color:var(--muted);">' + esc(r.Designation) + '</div></td>' +
+            '<td><strong>' + esc(r.Leave_Code) + '</strong> · ' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + '<div style="font-size:0.75rem;color:var(--muted);">' + esc(r.Total_Days) + ' day(s) · ' + esc(r.Pay_Mode) + '</div></td>' +
+            '<td>' + esc(r.Purpose) + '<div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">Reliever: <strong>' + esc(r.Reliever_Name) + '</strong></div></td>' +
+            '<td>' + (r.Attachment_URL ? '<a href="' + esc(r.Attachment_URL) + '" target="_blank" rel="noopener">View File</a>' : '<span style="color:var(--muted);">None</span>') + '</td>' +
+            '<td>' +
+              '<input type="text" class="hod-rem-inp" id="hrem-' + esc(r.Leave_ID) + '" placeholder="Remarks (required to reject)">' +
+              '<div class="act-row">' +
+                '<button class="btn btn-primary btn-sm" type="button" onclick="hodDecide(\'' + esc(r.Leave_ID) + '\',\'APPROVE\')">Recommend &amp; Mail Principal</button>' +
+                '<button class="btn btn-sm" style="color:#b91c1c;border-color:#fca5a5;" type="button" onclick="hodDecide(\'' + esc(r.Leave_ID) + '\',\'REJECT\')">Reject</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      var hTb = document.getElementById('hod-history-tbody');
+      if (!history.length) {
+        hTb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No past department leave records yet.</td></tr>';
+      } else {
+        hTb.innerHTML = history.map(function(r) {
+          var pdfBtn = (r.Status === 'Sent_to_Principal' || r.Status === 'Approved')
+            ? '<button class="btn btn-sm" type="button" onclick="downloadLeavePdfById(\'' + esc(r.Leave_ID) + '\')">PDF</button>' : '-';
+          return '<tr>' +
+            '<td><strong>' + esc(r.Leave_ID) + '</strong></td>' +
+            '<td>' + esc(r.Applicant_Name) + '</td>' +
+            '<td>' + esc(r.Leave_Code) + ' · ' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + ' (' + esc(r.Total_Days) + 'd)</td>' +
+            '<td>' + esc(r.Reliever_Name) + '</td>' +
+            '<td>' + statusBadge(r.Status) + (r.Principal_Remarks ? '<div style="font-size:0.75rem;color:var(--muted);">Principal: ' + esc(r.Principal_Remarks) + '</div>' : '') + '</td>' +
+            '<td>' + pdfBtn + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+    }
+
+    async function hodDecide(leaveId, decision) {
+      var rem = (document.getElementById('hrem-' + leaveId) || {}).value || '';
+      if (decision === 'REJECT' && !rem.trim()) {
+        showToast('Please enter a reason in the remarks box before rejecting.', true);
+        return;
+      }
+      var verb = decision === 'APPROVE' ? 'recommend & email the Principal for' : 'reject';
+      if (!confirm('Are you sure you want to ' + verb + ' ' + leaveId + '?')) return;
+      try {
+        var res = await leaveApi('hodaction', { leaveId: leaveId, decision: decision, remarks: rem.trim() });
+        showToast(res.message, false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    /* ================= ADMIN / VP REGISTER ================= */
+    function populateAdminFilters() {
+      var miss = STATE.deptsMissingHoD || [];
+      var b = document.getElementById('missing-hod-banner');
+      if (miss.length) {
+        b.innerHTML = '<strong>Heads-up (Faculty_List):</strong> No <code>Is_HoD = Yes</code> is marked for: <strong>' + esc(miss.join(', ')) + '</strong>. Mark HoDs in Admin Settings → Faculty Directory so their department leaves route automatically.';
+        b.style.display = 'block';
+      } else b.style.display = 'none';
+
+      var all = STATE.adminAllLeaves || [];
+      var years = {}; years[STATE.activeYear] = true;
+      var depts = {};
+      all.forEach(function(r) {
+        if (r.Calendar_Year) years[r.Calendar_Year] = true;
+        if (r.Department) depts[r.Department] = true;
+      });
+
+      var fy = document.getElementById('flt-year');
+      var curY = fy.value;
+      fy.innerHTML = '<option value="">All Years</option>' + Object.keys(years).sort().reverse().map(function(y) {
+        return '<option value="' + esc(y) + '">' + esc(y) + '</option>';
+      }).join('');
+      fy.value = curY || STATE.activeYear;
+
+      var fd = document.getElementById('flt-dept');
+      var curD = fd.value;
+      fd.innerHTML = '<option value="">All Departments</option>' + Object.keys(depts).sort().map(function(d) {
+        return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+      }).join('');
+      fd.value = curD;
+
+      var ft = document.getElementById('flt-type');
+      var curT = ft.value;
+      ft.innerHTML = '<option value="">All Types</option>' + (STATE.leaveTypes || []).map(function(lt) {
+        return '<option value="' + esc(lt.Code) + '">' + esc(lt.Code) + ' — ' + esc(lt.Name) + '</option>';
+      }).join('');
+      ft.value = curT;
+    }
+
+    function getFilteredAdminLeaves() {
+      var y = document.getElementById('flt-year').value;
+      var d = document.getElementById('flt-dept').value;
+      var t = document.getElementById('flt-type').value;
+      var s = document.getElementById('flt-status').value;
+      var q = document.getElementById('flt-q').value.trim().toLowerCase();
+      return (STATE.adminAllLeaves || []).filter(function(r) {
+        if (y && String(r.Calendar_Year) !== y) return false;
+        if (d && String(r.Department) !== d) return false;
+        if (t && String(r.Leave_Code) !== t) return false;
+        if (s && String(r.Status) !== s) return false;
+        if (q && (String(r.Applicant_Name) + ' ' + String(r.Leave_ID) + ' ' + String(r.Reliever_Name)).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+
+    function renderAdminRegister() {
+      var tb = document.getElementById('admin-reg-tbody');
+      var rows = getFilteredAdminLeaves();
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No matching leave records.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map(function(r) {
+        var acts = [];
+        if (r.Status === 'Sent_to_Principal' || r.Status === 'Approved') {
+          acts.push('<button class="btn btn-sm" type="button" onclick="downloadLeavePdfById(\'' + esc(r.Leave_ID) + '\')">PDF</button>');
+        }
+        if (r.Status === 'Sent_to_Principal') {
+          acts.push('<button class="btn btn-sm" type="button" onclick="resendPrincipalEmail(\'' + esc(r.Leave_ID) + '\')">Resend Mail</button>');
+        }
+        if (r.Attachment_URL) {
+          acts.push('<a class="btn btn-sm" href="' + esc(r.Attachment_URL) + '" target="_blank" rel="noopener">Doc</a>');
+        }
+        return '<tr>' +
+          '<td><strong>' + esc(r.Leave_ID) + '</strong><div style="font-size:0.74rem;color:var(--muted);">' + esc((r.Timestamp || '').slice(0, 10)) + '</div></td>' +
+          '<td><strong>' + esc(r.Applicant_Name) + '</strong><div style="font-size:0.75rem;color:var(--muted);">' + esc(r.Department) + '</div></td>' +
+          '<td><strong>' + esc(r.Leave_Code) + '</strong> · ' + fmtDMY(r.From_Date) + ' to ' + fmtDMY(r.To_Date) + '<div style="font-size:0.75rem;color:var(--muted);">' + esc(r.Total_Days) + ' day(s) · ' + esc(r.Purpose) + '</div></td>' +
+          '<td>' + esc(r.Reliever_Name || '-') + '</td>' +
+          '<td>' + statusBadge(r.Status) +
+            (r.HoD_Name ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">HoD: ' + esc(r.HoD_Name) + (r.HoD_Remarks ? ' — ' + esc(r.HoD_Remarks) : '') + '</div>' : '') +
+            (r.Principal_Action_At ? '<div style="font-size:0.74rem;color:#166534;">Principal (' + esc(r.Principal_Action_At.slice(0, 10)) + '): ' + esc(r.Principal_Remarks || '-') + '</div>' : '') +
+          '</td>' +
+          '<td><div class="act-row">' + (acts.join('') || '-') + '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function resendPrincipalEmail(leaveId) {
+      if (!confirm('Resend approval email to the Principal with a fresh link for ' + leaveId + '?')) return;
+      try {
+        await leaveApi('resendprincipalemail', { leaveId: leaveId });
+        showToast('Fresh email dispatched to Principal for ' + leaveId + '.', false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    /* ================= ADMIN LEAVE TYPES & SETTINGS ================= */
+    function renderLeaveTypesTable() {
+      var tb = document.getElementById('lt-tbody');
+      var list = STATE.leaveTypes || [];
+      tb.innerHTML = list.map(function(lt) {
+        return '<tr>' +
+          '<td><strong>' + esc(lt.Code) + '</strong></td>' +
+          '<td>' + esc(lt.Name) + (lt.Restrictions_Note ? '<div style="font-size:0.74rem;color:var(--muted);">' + esc(lt.Restrictions_Note) + '</div>' : '') + '</td>' +
+          '<td>' + (lt.Annual_Quota !== '' ? esc(lt.Annual_Quota) + ' d/yr' : 'Unlimited') + '</td>' +
+          '<td>' + (lt.Max_Days_At_Once !== '' ? esc(lt.Max_Days_At_Once) + ' d' : 'No cap') + '</td>' +
+          '<td>' + esc(lt.Quota_Enforcement || 'WARN') + '</td>' +
+          '<td>Half: ' + (lt.Allow_Half_Day === 'TRUE' ? 'Yes' : 'No') + ' · Doc: ' + (lt.Require_Attachment === 'TRUE' ? 'Req' : 'Opt') + '</td>' +
+          '<td>' + (lt.Active === 'TRUE' ? '<span class="pill pill-ok">Active</span>' : '<span class="pill pill-muted">Disabled</span>') + '</td>' +
+          '<td><div class="act-row">' +
+            '<button class="btn btn-sm" type="button" onclick="editLeaveType(\'' + esc(lt.Type_ID) + '\')">Edit</button>' +
+            '<button class="btn btn-sm" style="color:#b91c1c;" type="button" onclick="deleteLeaveType(\'' + esc(lt.Type_ID) + '\')">Delete</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function editLeaveType(typeId) {
+      var lt = (STATE.leaveTypes || []).find(function(x) { return x.Type_ID === typeId; });
+      if (!lt) return;
+      document.getElementById('lt-id').value = lt.Type_ID;
+      document.getElementById('lt-code').value = lt.Code;
+      document.getElementById('lt-name').value = lt.Name;
+      document.getElementById('lt-quota').value = lt.Annual_Quota;
+      document.getElementById('lt-maxonce').value = lt.Max_Days_At_Once;
+      document.getElementById('lt-enf').value = lt.Quota_Enforcement || 'WARN';
+      document.getElementById('lt-half').value = lt.Allow_Half_Day === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('lt-pay').value = lt.Pay_Default || 'With Pay';
+      document.getElementById('lt-att').value = lt.Require_Attachment === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('lt-active').value = lt.Active === 'TRUE' ? 'TRUE' : 'FALSE';
+      document.getElementById('lt-note').value = lt.Restrictions_Note || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetLeaveTypeForm() {
+      document.getElementById('lt-form').reset();
+      document.getElementById('lt-id').value = '';
+    }
+
+    async function saveLeaveType(e) {
+      e.preventDefault();
+      try {
+        await leaveApi('upsertleavetype', {
+          leaveType: {
+            Type_ID: document.getElementById('lt-id').value,
+            Code: document.getElementById('lt-code').value.trim(),
+            Name: document.getElementById('lt-name').value.trim(),
+            Annual_Quota: document.getElementById('lt-quota').value,
+            Max_Days_At_Once: document.getElementById('lt-maxonce').value,
+            Quota_Enforcement: document.getElementById('lt-enf').value,
+            Allow_Half_Day: document.getElementById('lt-half').value,
+            Pay_Default: document.getElementById('lt-pay').value,
+            Require_Attachment: document.getElementById('lt-att').value,
+            Active: document.getElementById('lt-active').value,
+            Restrictions_Note: document.getElementById('lt-note').value.trim()
+          }
+        });
+        resetLeaveTypeForm();
+        showToast('Leave type saved.', false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function deleteLeaveType(typeId) {
+      if (!confirm('Delete leave type ' + typeId + '? Past leave records will remain unaffected.')) return;
+      try {
+        await leaveApi('deleteleavetype', { typeId: typeId });
+        showToast('Leave type deleted.', false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function populateSettingsForm() {
+      var c = STATE.config || {};
+      document.getElementById('cfg-pname').value = c.PRINCIPAL_NAME || '';
+      document.getElementById('cfg-pemail').value = c.PRINCIPAL_EMAIL || '';
+      document.getElementById('cfg-auth').value = c.SANCTIONING_AUTHORITY || '';
+      document.getElementById('cfg-year').value = c.ACTIVE_YEAR || STATE.activeYear;
+      document.getElementById('cfg-exp').value = c.TOKEN_EXPIRY_DAYS || '14';
+      document.getElementById('cfg-enmail').value = String(c.ENABLE_PRINCIPAL_EMAIL || 'TRUE').toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE';
+      document.getElementById('cfg-appmail').value = String(c.EMAIL_APPLICANT_ON_FINAL || 'TRUE').toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE';
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        await leaveApi('saveconfig', {
+          config: {
+            PRINCIPAL_NAME: document.getElementById('cfg-pname').value.trim(),
+            PRINCIPAL_EMAIL: document.getElementById('cfg-pemail').value.trim(),
+            SANCTIONING_AUTHORITY: document.getElementById('cfg-auth').value.trim(),
+            ACTIVE_YEAR: document.getElementById('cfg-year').value.trim(),
+            TOKEN_EXPIRY_DAYS: document.getElementById('cfg-exp').value.trim(),
+            ENABLE_PRINCIPAL_EMAIL: document.getElementById('cfg-enmail').value,
+            EMAIL_APPLICANT_ON_FINAL: document.getElementById('cfg-appmail').value
+          }
+        });
+        showToast('Settings saved successfully.', false);
+        await loadBootstrap(false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function sendTestEmail() {
+      try {
+        var res = await leaveApi('testprincipalemail', {});
+        showToast('Test email sent to ' + res.sentTo, false);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function refreshFacultyCache() {
+      try {
+        await leaveApi('clearcaches', {});
+        showToast('Faculty cache refreshed.', false);
+        await loadBootstrap(true);
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    /* ================= CSV EXPORT ================= */
+    function exportCsv(scope) {
+      var rows = scope === 'hod' ? (STATE.hodLeaves || []) : getFilteredAdminLeaves();
+      if (!rows.length) { showToast('No rows to export.', true); return; }
+      var cols = ['Leave_ID','Calendar_Year','Applicant_Name','Designation','Department','Leave_Code','Leave_Type_Name','From_Date','To_Date','Day_Span','Total_Days','Pay_Mode','HQ_Leave','Purpose','Reliever_Name','Status','HoD_Name','HoD_Action_At','HoD_Remarks','Principal_Action_At','Principal_Remarks'];
+      var csv = [cols.join(',')].concat(rows.map(function(r) {
+        return cols.map(function(c) { return '"' + String(r[c] == null ? '' : r[c]).replace(/"/g, '""') + '"'; }).join(',');
+      })).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'PDUAM_Leaves_' + scope + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+    }
+
+    /* ================= EXACT PDUAM LEAVE FORM PDF (cl-form.pdf) ================= */
+    function findLeaveRecordById(leaveId) {
+      var pools = [STATE.myLeaves || [], STATE.hodLeaves || [], STATE.adminAllLeaves || []];
+      for (var i = 0; i < pools.length; i++) {
+        for (var j = 0; j < pools[i].length; j++) {
+          if (pools[i][j].Leave_ID === leaveId) return pools[i][j];
+        }
+      }
+      return null;
+    }
+
+    function downloadLeavePdfById(leaveId) {
+      var r = findLeaveRecordById(leaveId);
+      if (!r) { showToast('Leave record not found.', true); return; }
+
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      var L = 56, R = 539; // clean A4 margins matching cl-form proportions
+      var c = STATE.config || {};
+      var authTitle = c.SANCTIONING_AUTHORITY || 'The Principal, PDUAM, Amjonga';
+
+      function dotted(x1, x2, y) {
+        doc.setLineWidth(0.5);
+        doc.setLineDashPattern([1.2, 2.2], 0);
+        doc.line(x1, y, x2, y);
+        doc.setLineDashPattern([], 0);
+      }
+
+      function solidRule(y) {
+        doc.setLineWidth(0.8);
+        doc.line(L, y, R, y);
+      }
+
+      function fillVal(text, x1, x2, y, align) {
+        var val = String(text || '').trim();
+        if (!val) return;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        var maxW = Math.max(20, x2 - x1 - 6);
+        var clipped = doc.splitTextToSize(val, maxW)[0] || val;
+        var tx = align === 'center' ? (x1 + x2) / 2 : (x1 + 4);
+        doc.text(clipped, tx, y - 2.5, align === 'center' ? { align: 'center' } : undefined);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+      }
+
+      function stripHonorific(name) {
+        return String(name || '').replace(/^(Dr\.?|Mr\.?|Mrs\.?|Ms\.?)\s+/i, '').trim();
+      }
+
+      function strikeText(txt, x, y) {
+        var w = doc.getTextWidth(txt);
+        doc.setLineWidth(0.6);
+        doc.line(x, y - 3, x + w, y - 3);
+      }
+
+      // Header
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('LEAVE FORM', 297.5, 48, { align: 'center' });
+      doc.setFontSize(11);
+      doc.text('PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA, AMJONGA', 297.5, 65, { align: 'center' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+
+      // SECTION 1: APPLICANT
+      var y = 95;
+      doc.text('The Leave Sanctioning Authority', L, y);
+      dotted(210, R, y + 1);
+      fillVal(authTitle, 210, R, y + 1);
+
+      y += 20;
+      doc.text('I Mr. / Mrs. /Ms /Dr.', L, y);
+      dotted(152, 326, y + 1);
+      fillVal(stripHonorific(r.Applicant_Name) || r.Applicant_Name, 152, 326, y + 1);
+      doc.text('working as', 330, y);
+      dotted(385, R, y + 1);
+      fillVal(r.Designation, 385, R, y + 1);
+
+      y += 20;
+      doc.text('In', L, y);
+      dotted(70, 232, y + 1);
+      fillVal(r.Department, 70, 232, y + 1);
+      doc.text('department / branch of PDUAM hereby submit my application for', 236, y);
+
+      y += 20;
+      dotted(L, 128, y + 1);
+      fillVal(String(r.Total_Days) + (r.Day_Span && r.Day_Span.indexOf('Half') !== -1 ? ' (Half)' : ''), L, 128, y + 1, 'center');
+      var stdCodes = ['CL', 'DL', 'ML', 'AL', 'SL'];
+      var codeStr = stdCodes.indexOf(r.Leave_Code) !== -1 ? 'CL / DL / ML/ AL/ SL' : ('CL / DL / ML/ AL/ SL / ' + r.Leave_Code);
+      var line4 = 'day (s) ' + codeStr + ' with / without pay and with / without head quarter leave.';
+      doc.text(line4, 132, y);
+      // Mark chosen pay / HQ options by striking the unchosen word
+      var payIdx = line4.indexOf('with / without pay');
+      if (payIdx !== -1) {
+        var prePayW = doc.getTextWidth(line4.slice(0, payIdx));
+        if (String(r.Pay_Mode).toLowerCase().indexOf('without') !== -1) {
+          strikeText('with', 132 + prePayW, y);
+        } else {
+          strikeText('without', 132 + prePayW + doc.getTextWidth('with / '), y);
+        }
+      }
+      var hqIdx = line4.indexOf('with / without head quarter');
+      if (hqIdx !== -1) {
+        var preHqW = doc.getTextWidth(line4.slice(0, hqIdx));
+        if (String(r.HQ_Leave).toLowerCase().indexOf('without') !== -1) {
+          strikeText('with', 132 + preHqW, y);
+        } else {
+          strikeText('without', 132 + preHqW + doc.getTextWidth('with / '), y);
+        }
+      }
+
+      y += 20;
+      doc.text('Duration of Leave is from', L, y);
+      dotted(178, 326, y + 1);
+      fillVal(fmtDMY(r.From_Date), 178, 326, y + 1, 'center');
+      doc.text('To', 332, y);
+      dotted(349, R, y + 1);
+      fillVal(fmtDMY(r.To_Date), 349, R, y + 1, 'center');
+
+      y += 20;
+      doc.text('Purpose of Leave is', L, y);
+      dotted(154, R, y + 1);
+      fillVal(r.Purpose, 154, R, y + 1);
+
+      y += 20;
+      doc.text('My address during leave will be', L, y);
+      dotted(206, R, y + 1);
+      var addrLines = doc.splitTextToSize(String(r.Address_During_Leave || ''), R - 212);
+      fillVal(addrLines[0] || '', 206, R, y + 1);
+
+      y += 20;
+      dotted(L, 294, y + 1);
+      if (addrLines.length > 1) fillVal(addrLines.slice(1).join(' '), L, 294, y + 1);
+      doc.text('Phone No.', 300, y);
+      dotted(352, R, y + 1);
+      fillVal(r.Phone_During_Leave, 352, R, y + 1);
+
+      y += 20;
+      doc.text('Mr / Mrs/ Ms/ Dr.', L, y);
+      dotted(140, 314, y + 1);
+      fillVal(stripHonorific(r.Reliever_Name) || r.Reliever_Name, 140, 314, y + 1);
+      doc.text('Designation', 318, y);
+      dotted(376, 464, y + 1);
+      fillVal(r.Reliever_Designation, 376, 464, y + 1);
+      doc.text('will be my reliever.', 467, y);
+
+      y += 20;
+      doc.text('Please sanction my leave for the applied period.', L, y);
+
+      y += 38;
+      doc.text('Signature of Reliever', L, y);
+      doc.text('Signature of Applicant', 338, y);
+
+      y += 22;
+      doc.text('Date', L, y);
+      dotted(84, 178, y + 1);
+      doc.text('Date', 338, y);
+      dotted(366, 460, y + 1);
+      fillVal(fmtDMY((r.Timestamp || '').slice(0, 10)), 366, 460, y + 1, 'center');
+
+      // SECTION 2: RECOMMENDING AUTHORITY (HoD)
+      y += 14;
+      solidRule(y);
+      y += 20;
+      doc.text('The Leave sanctioning Authority', L, y);
+      dotted(210, R, y + 1);
+      fillVal(authTitle, 210, R, y + 1);
+
+      y += 20;
+      doc.text('I recommend because', L, y);
+      dotted(162, R, y + 1);
+      if (r.Status === 'Sent_to_Principal' || r.Status === 'Approved' || r.Status === 'Rejected_Principal') {
+        fillVal(r.HoD_Remarks || 'Recommended', 162, R, y + 1);
+      }
+
+      y += 20;
+      doc.text('I do not recommend because', L, y);
+      dotted(192, R, y + 1);
+      if (r.Status === 'Rejected_HoD') fillVal(r.HoD_Remarks, 192, R, y + 1);
+
+      y += 30;
+      doc.text('Date', L, y);
+      dotted(84, 178, y + 1);
+      if (r.HoD_Action_At) fillVal(fmtDMY(r.HoD_Action_At.slice(0, 10)), 84, 178, y + 1, 'center');
+      doc.text('Signature & seal of recommending authority', 284, y);
+
+      // SECTION 3: OFFICE / DEALING ASSISTANT
+      y += 14;
+      solidRule(y);
+      y += 20;
+      doc.text('The Principal', L, y);
+
+      y += 22;
+      dotted(L, 168, y + 1);
+      fillVal(r.Total_Days, L, 168, y + 1, 'center');
+      doc.text('Day (s) CL/DL/ML/SL with or without pay and with or without head quarter leave', 173, y);
+
+      y += 20;
+      doc.text('from', L, y);
+      dotted(82, 164, y + 1);
+      fillVal(fmtDMY(r.From_Date), 82, 164, y + 1, 'center');
+      doc.text('to', 168, y);
+      dotted(182, 274, y + 1);
+      fillVal(fmtDMY(r.To_Date), 182, 274, y + 1, 'center');
+      doc.text('may be sanctioned / not be sanctioned (', 278, y);
+      dotted(466, 532, y + 1);
+      doc.text(')', 534, y);
+
+      y += 26;
+      var tblRows = [
+        ['Type of Leave', r.Leave_Code + ' (' + r.Leave_Type_Name + ')'],
+        ['Previous balance', r.Previous_Balance !== '' ? (r.Previous_Balance + ' day(s)') : ''],
+        ['Prayed for', r.Total_Days + ' day(s)'],
+        ['Balance', r.Balance_After !== '' ? (r.Balance_After + ' day(s)') : ''],
+        ['Date', fmtDMY((r.Timestamp || '').slice(0, 10))]
+      ];
+      tblRows.forEach(function(pair, idx) {
+        var ry = y + idx * 17;
+        doc.text(pair[0], L, ry);
+        dotted(148, 254, ry + 1);
+        fillVal(pair[1], 148, 254, ry + 1);
+      });
+      doc.text('Signature of Dealing Assistant', 336, y + 14);
+
+      // SECTION 4: PRINCIPAL
+      y += 96;
+      solidRule(y);
+      y += 22;
+      doc.text('The Leave is hereby accepted and sanctioned / Not sanctioned', L, y);
+      dotted(352, R, y + 1);
+      if (r.Status === 'Approved' || r.Status === 'Rejected_Principal') {
+        fillVal((r.Status === 'Approved' ? 'Online: Approved' : 'Online: Rejected') + (r.Principal_Action_At ? ' (' + fmtDMY(r.Principal_Action_At.slice(0, 10)) + ')' : ''), 352, R, y + 1);
+      }
+      y += 24;
+      doc.text('Principal', R, y, { align: 'right' });
+
+      // SECTION 5: CHAIRMAN, GOVERNING BODY
+      y += 12;
+      solidRule(y);
+      y += 22;
+      doc.text('The Leave is hereby accepted and sanctioned / Not sanctioned', L, y);
+      dotted(352, R, y + 1);
+      y += 28;
+      doc.text('Chairman', R, y, { align: 'right' });
+      y += 15;
+      doc.text('Governing Body.', R, y, { align: 'right' });
+
+      // FOOTER NOTE (EXACT FROM cl-form.pdf)
+      y += 14;
+      doc.setLineWidth(0.5);
+      doc.line(L, y, R, y);
+      y += 13;
+      doc.setFontSize(8.8);
+      doc.text('Note : In case of Earn, CCL, Maternity & Other Leave, applicant will have to write separate letter to the Authority.', L, y);
+
+      // MANDATORY PORTAL DISCLAIMER BOX
+      y += 14;
+      doc.setDrawColor(160);
+      doc.setFillColor(254, 252, 232);
+      doc.roundedRect(L, y, R - L, 34, 4, 4, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(113, 63, 18);
+      doc.text('Disclaimer: ' + STATE.disclaimer, L + 8, y + 13);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Portal Ref: ' + r.Leave_ID + '  |  Submitted: ' + (r.Timestamp || '-') + '  |  HoD: ' + (r.HoD_Name || '-') + '  |  Status: ' + r.Status, L + 8, y + 26);
+
+      doc.save('PDUAM_Leave_Form_' + r.Leave_ID + '.pdf');
+    }
+
+    /* ================= INIT ================= */
+    document.addEventListener('DOMContentLoaded', function() {
+      initTabs();
+      var session = (window.OfficeSuite && OfficeSuite.requireAuth)
+        ? OfficeSuite.requireAuth({ root: '../' })
+        : null;
+      if (window.OfficeSuite && OfficeSuite.renderHeader) {
+        OfficeSuite.renderHeader('site-header', {
+          root: '../',
+          portalLine: (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Employee Leave Management',
+          actionHref: '../portal.html',
+          actionLabel: 'Dashboard',
+          actionIcon: 'layers'
+        });
+      }
+      AUTH_CREDS = extractAuthCredentials(session);
+      if (!AUTH_CREDS) {
+        showToast('Could not read active login session. Please sign in again from the Office Suite dashboard.', true);
+        return;
+      }
+      loadBootstrap(false);
+    });
+  </script>
+</body>
+</html>
