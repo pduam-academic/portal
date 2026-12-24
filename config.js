@@ -6,6 +6,7 @@
 window.APP_CONFIG = {
   // Paste your deployed Apps Script Web App URL (ends with /exec)
   API_URL: 'https://script.google.com/macros/s/AKfycbwSx09t0_E-sNm0YDJdCtKR-9-B3KA7LuZ8jP255yOSjrFBe5XqrRmyLTVS8Y9W3VxU/exec',
+  LEAVE_API_URL: 'https://script.google.com/macros/s/AKfycbwO1UFIsl9H4dN9KvEFDaHKGYuc39N7cHnPKQfrLDe9kgpK-xkwEp_c40gjbxsyNqpVFw/exec',
 
   // Institutional Branding
   COLLEGE_NAME: 'Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya',
