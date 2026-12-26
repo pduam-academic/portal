@@ -88,12 +88,17 @@
     .doc-date { text-align: right; white-space: nowrap; }
     .blank-line { display: inline-block; border-bottom: 1px solid #000; min-width: 110px; height: 11px; vertical-align: baseline; }
 
-    /* Recipient, Subject, Notice, Memorandum */
+    /* Recipient, Subject, Reference, Notice, Memorandum */
     .doc-to-block { margin-bottom: 13px; break-inside: avoid; page-break-inside: avoid; }
-    .doc-to-lines { padding-left: 34px; white-space: pre-line; margin-top: 2px; }
-    .doc-subject { margin: 13px 0; text-align: justify; }
-    .doc-subject.vp-subj { padding-left: 22px; font-weight: 700; text-transform: uppercase; }
+    .doc-to-lines { padding-left: 36pt; white-space: pre-line; margin-top: 2px; }
+
+    .doc-subject { margin: 13px 0; padding-left: 0; text-align: justify; }
+    .doc-subject.has-ref { margin-bottom: 6px; }
+    .doc-subject.vp-subj { font-weight: 700; text-transform: uppercase; }
     .doc-subject.memo-subj { font-weight: 700; }
+
+    .doc-ref { margin: 0 0 13px 0; padding-left: 0; text-align: justify; white-space: pre-line; }
+    .doc-ref.memo-ref { font-weight: 700; }
 
     .doc-notice-heading { text-align: center; font-size: 13pt; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; letter-spacing: 0.6px; margin: 12px 0 16px 0; }
     .doc-notice-sub { text-align: center; font-size: 11.5pt; font-weight: 700; margin: -10px 0 14px 0; }
@@ -101,12 +106,12 @@
     .doc-memo-heading { font-size: 12.5pt; font-weight: 700; letter-spacing: 0.3px; margin: 6px 0 12px 0; text-transform: uppercase; }
     .doc-memo-title { font-size: 12pt; font-weight: 700; margin: 0 0 14px 0; line-height: 1.4; }
 
-    /* Body */
+    /* Body — starting word of every paragraph indented one standard tab (36pt / 0.5in) */
     .doc-salutation { margin-bottom: 10px; }
     .doc-salutation.memo-sal { font-weight: 700; }
     .doc-body p { margin: 0 0 11px 0; text-align: justify; orphans: 3; widows: 3; }
-    .doc-body.indent-first p { text-indent: 34px; }
-    .doc-body ul, .doc-body ol { margin: 4px 0 12px 0; padding-left: 34px; text-align: justify; }
+    .doc-body.indent-first p { text-indent: 36pt; }
+    .doc-body ul, .doc-body ol { margin: 4px 0 12px 0; padding-left: 36pt; text-align: justify; }
     .doc-body li { margin-bottom: 4px; }
     .doc-closing { margin-top: 10px; }
 
@@ -282,7 +287,7 @@
           </div>
         </div>
 
-        <!-- Recipient, Subject, Salutation, Closing (Letters & Memorandums) -->
+        <!-- Recipient, Subject, Provisional Reference, Salutation, Closing -->
         <div id="wrap-letter-fields">
           <div class="field">
             <label for="f-recipient">To (Recipient Block)</label>
@@ -292,6 +297,16 @@
           <div class="field">
             <label for="f-subject">Subject</label>
             <input type="text" id="f-subject" placeholder="Enter subject line..." oninput="renderPreview()">
+          </div>
+
+          <!-- Provisional Reference No. (below Subject) -->
+          <div class="check-card">
+            <label class="check-hdr">
+              <input type="checkbox" id="chk-ref" onchange="toggleExtraSections()"> Include Ref: (Below Subject — for replies)
+            </label>
+            <div id="wrap-ref" style="display:none;margin-top:8px;">
+              <textarea id="f-ref" rows="2" placeholder="e.g. Letter No. GU/UG/Con/Misc/2026/024 dated 22-04-2026" oninput="renderPreview()" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:0.83rem;"></textarea>
+            </div>
           </div>
 
           <div class="row-2">
@@ -312,7 +327,7 @@
             <span>Body Drafting Helper (Zero API Key)</span>
             <span id="ai-status" style="font-weight:600;font-size:0.72rem;color:#6d28d9;"></span>
           </div>
-          <input type="text" id="ai-brief" placeholder="Short instruction (e.g. request upgradation / inform HoDs about exam dates)" style="width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid #c4b5fd;border-radius:6px;font-size:0.82rem;margin-bottom:7px;">
+          <input type="text" id="ai-brief" placeholder="Short instruction (e.g. reply confirming compliance / inform HoDs about exam dates)" style="width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid #c4b5fd;border-radius:6px;font-size:0.82rem;margin-bottom:7px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-sm" type="button" onclick="draftWithPuter()">Draft with Puter.js</button>
             <button class="btn btn-sm" type="button" onclick="copyPromptAndOpenGemini()">Copy Prompt &amp; Open Gemini</button>
@@ -555,7 +570,7 @@
   <script>
     var STATE = null;
     var AUTH_CREDS = null;
-    var CURRENT_MODE = 'VP_LETTER'; // VP_LETTER | FOR_PRINCIPAL | PRINCIPAL | VP_NOTICE | MEMORANDUM | REGISTERS | TEMPLATES | SETTINGS
+    var CURRENT_MODE = 'VP_LETTER';
     var ACTIVE_REG_TAB = 'VP';
     var EDITING_RECORD = null;
     var YEAR_SERIAL_CACHE = {};
@@ -856,6 +871,7 @@
     }
 
     function toggleExtraSections() {
+      document.getElementById('wrap-ref').style.display = document.getElementById('chk-ref').checked ? 'block' : 'none';
       document.getElementById('wrap-enclo').style.display = document.getElementById('chk-enclo').checked ? 'block' : 'none';
       document.getElementById('wrap-copyto').style.display = document.getElementById('chk-copyto').checked ? 'block' : 'none';
       renderPreview();
@@ -941,7 +957,6 @@
         'else if(!this.dataset.f3){this.dataset.f3=1;this.src=\'./govt_logo.png\';}' +
         'else{this.style.display=\'none\';}">';
 
-      // Clean college name without trailing ", AMJONGA" duplication on Principal letterhead
       var collegeName = String(s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA')
         .replace(/,\s*AMJONGA\s*$/i, '').trim();
 
@@ -988,12 +1003,22 @@
           '<div class="doc-date">' + dateHtml + '</div>' +
         '</div>';
 
+      // Optional Reference line HTML (directly below Subject, aligned flush left with To & Subject)
+      var hasRef = !!docData.includeRef;
+      var refHtml = '';
+      if (hasRef) {
+        var refBody = docData.refText
+          ? esc(docData.refText)
+          : '<span style="color:#94a3b8;font-style:italic;">[Reference No. &amp; Date]</span>';
+        refHtml = '<div class="doc-ref' + (isMemo ? ' memo-ref' : '') + '"><strong>Ref:</strong> ' + refBody + '</div>';
+      }
+
       // Document Core
       var coreHtml = '';
       if (isNotice) {
         coreHtml += '<div class="doc-notice-heading">' + esc(docData.noticeType || 'NOTICE') + '</div>';
         if (docData.noticeSub) coreHtml += '<div class="doc-notice-sub">' + esc(docData.noticeSub) + '</div>';
-        coreHtml += '<div class="doc-body">' + formatBodyHtml(docData.bodyText) + '</div>';
+        coreHtml += '<div class="doc-body indent-first">' + formatBodyHtml(docData.bodyText) + '</div>';
       } else if (isMemo) {
         coreHtml += '<div class="doc-memo-heading">' + esc(docData.memoHeading || 'MEMORANDUM') + '</div>';
         if (docData.memoTitle) coreHtml += '<div class="doc-memo-title">' + esc(docData.memoTitle) + '</div>';
@@ -1003,8 +1028,9 @@
             '<div class="doc-to-lines">' + (docData.recipient ? esc(docData.recipient) : '<span style="color:#94a3b8;font-style:italic;">[Recipient details]</span>') + '</div>' +
           '</div>';
         if (docData.subject) {
-          coreHtml += '<div class="doc-subject memo-subj">Subject: ' + esc(docData.subject) + '</div>';
+          coreHtml += '<div class="doc-subject memo-subj' + (hasRef ? ' has-ref' : '') + '">Subject: ' + esc(docData.subject) + '</div>';
         }
+        coreHtml += refHtml;
         if (docData.salutation) coreHtml += '<div class="doc-salutation memo-sal">' + esc(docData.salutation) + '</div>';
         coreHtml += '<div class="doc-body indent-first">' + formatBodyHtml(docData.bodyText) + '</div>';
         if (isVpHead && docData.closing) coreHtml += '<div class="doc-closing">' + esc(docData.closing) + '</div>';
@@ -1015,12 +1041,13 @@
             '<div class="doc-to-lines">' + (docData.recipient ? esc(docData.recipient) : '<span style="color:#94a3b8;font-style:italic;">[Recipient details]</span>') + '</div>' +
           '</div>';
         if (isVpHead) {
-          coreHtml += '<div class="doc-subject vp-subj">SUBJECT: ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[SUBJECT LINE]</span>') + '</div>';
+          coreHtml += '<div class="doc-subject vp-subj' + (hasRef ? ' has-ref' : '') + '">SUBJECT: ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[SUBJECT LINE]</span>') + '</div>';
         } else {
-          coreHtml += '<div class="doc-subject"><strong>Sub:</strong> ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[Subject line]</span>') + '</div>';
+          coreHtml += '<div class="doc-subject' + (hasRef ? ' has-ref' : '') + '"><strong>Sub:</strong> ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[Subject line]</span>') + '</div>';
         }
+        coreHtml += refHtml;
         if (docData.salutation) coreHtml += '<div class="doc-salutation">' + esc(docData.salutation) + '</div>';
-        coreHtml += '<div class="doc-body' + (isVpHead ? '' : ' indent-first') + '">' + formatBodyHtml(docData.bodyText) + '</div>';
+        coreHtml += '<div class="doc-body indent-first">' + formatBodyHtml(docData.bodyText) + '</div>';
         if (isVpHead && docData.closing) coreHtml += '<div class="doc-closing">' + esc(docData.closing) + '</div>';
       }
 
@@ -1076,6 +1103,8 @@
         memoTitle: document.getElementById('f-memo-title').value.trim(),
         recipient: document.getElementById('f-recipient').value.trim(),
         subject: document.getElementById('f-subject').value.trim(),
+        includeRef: document.getElementById('chk-ref').checked,
+        refText: document.getElementById('f-ref').value.trim(),
         salutation: document.getElementById('f-salutation').value.trim(),
         closing: document.getElementById('f-closing').value.trim(),
         bodyText: document.getElementById('f-body').value,
@@ -1230,6 +1259,8 @@
       document.getElementById('sel-template').value = '';
       document.getElementById('f-recipient').value = '';
       document.getElementById('f-subject').value = '';
+      document.getElementById('chk-ref').checked = false;
+      document.getElementById('f-ref').value = '';
       document.getElementById('f-notice-sub').value = '';
       document.getElementById('f-memo-title').value = '';
       document.getElementById('f-body').value = '';
@@ -1327,6 +1358,8 @@
         memoTitle: d.memoTitle || '',
         recipient: d.recipient !== undefined ? d.recipient : (rec.Recipient || ''),
         subject: d.subject !== undefined ? d.subject : (rec.Subject || ''),
+        includeRef: !!d.includeRef,
+        refText: d.refText || '',
         salutation: d.salutation !== undefined ? d.salutation : 'Sir/Madam,',
         closing: d.closing !== undefined ? d.closing : (rec.Sign_Mode === 'VP' ? 'Thanking you.' : 'Yours Faithfully,'),
         bodyText: d.bodyText !== undefined ? d.bodyText : (rec.Body_Preview || ''),
@@ -1378,6 +1411,8 @@
       document.getElementById('f-memo-title').value = d.memoTitle || '';
       document.getElementById('f-recipient').value = d.recipient || '';
       document.getElementById('f-subject').value = d.subject || '';
+      document.getElementById('chk-ref').checked = !!d.includeRef;
+      document.getElementById('f-ref').value = d.refText || '';
       document.getElementById('f-salutation').value = d.salutation || '';
       document.getElementById('f-closing').value = d.closing || '';
       document.getElementById('f-body').value = d.bodyText || '';
@@ -1596,11 +1631,13 @@
         : (CURRENT_MODE === 'MEMORANDUM' ? 'a formal institutional memorandum' : 'a formal Indian college official letter');
       var rec = document.getElementById('f-recipient').value.trim();
       var sub = document.getElementById('f-subject').value.trim() || document.getElementById('f-memo-title').value.trim() || document.getElementById('f-notice-sub').value.trim();
+      var ref = document.getElementById('chk-ref').checked ? document.getElementById('f-ref').value.trim() : '';
       var brief = document.getElementById('ai-brief').value.trim();
       return 'Draft ONLY the body paragraphs (no letterhead, no memo number, no salutation, no signature) of ' + kind +
         ' from Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga, Goalpara, Assam (affiliated to Gauhati University).' +
         (rec ? '\nRecipient: ' + rec : '') +
         (sub ? '\nSubject: ' + sub : '') +
+        (ref ? '\nReference: ' + ref : '') +
         (brief ? '\nKey points: ' + brief : '') +
         '\nUse crisp, formal Indian academic administrative prose. You may wrap key phrases in **bold** where appropriate.';
     }
