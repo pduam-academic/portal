@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDUAM Master Class Routine — Academic Suite</title>
+  <script src="../config.js"></script>
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --navy-dark: #142842;
+      --accent: #2563EB;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --border: #D9E2EC;
+      --text: #1F2933;
+      --muted: #616E7C;
+      --major-bg: #FFF3CD; --major-fg: #7A4F01;
+      --gs-bg: #D1E7DD; --gs-fg: #0F5132;
+      --common-bg: #DBEAFE; --common-fg: #1E40AF;
+      --prac-bg: #E5E7EB; --prac-fg: #374151;
+      --danger-bg: #FEE2E2; --danger-fg: #991B1B;
+      --warn-bg: #FEF3C7; --warn-fg: #92400E;
+      --ok-bg: #DCFCE7; --ok-fg: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--navy); color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 38px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.85; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid transparent; border-radius: 6px; padding: 7px 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; transition: 0.15s; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-light { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-light:hover { background: rgba(255,255,255,0.24); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { background: #EEF2F6; }
+    .btn-success { background: #15803D; color: #fff; }
+    .btn-danger { background: #DC2626; color: #fff; }
+    .btn-warn { background: #D97706; color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    select, input[type="text"], input[type="password"] {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
+
+    /* Container */
+    .wrap { max-width: 1460px; margin: 16px auto; padding: 0 16px 40px; }
+
+    /* Setup Banner */
+    .setup-bar {
+      background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #F59E0B;
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 14px;
+      display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+      border-bottom: 2px solid var(--border); padding-bottom: 8px;
+    }
+    .tab {
+      padding: 8px 14px; border-radius: 6px 6px 0 0; border: 1px solid transparent;
+      background: transparent; cursor: pointer; font-weight: 600; color: var(--muted);
+    }
+    .tab.active {
+      background: var(--navy); color: #fff;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .controls {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: end;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    /* Pills / Stats */
+    .stats-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 14px; min-width: 145px;
+    }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-box .val { font-size: 19px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+    /* Routine Table */
+    .table-wrap { overflow-x: auto; }
+    table.grid {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff;
+    }
+    table.grid th, table.grid td {
+      border: 1px solid #CBD5E1; padding: 6px 7px; text-align: center; vertical-align: middle;
+    }
+    table.grid thead th {
+      background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 2;
+      font-size: 12px; white-space: nowrap;
+    }
+    table.grid thead th.peak-col { background: #264B7A; }
+    table.grid thead th.live-col { background: #15803D; }
+    table.grid td.day-cell {
+      background: #EEF2F7; font-weight: 700; color: var(--navy); width: 88px;
+    }
+    table.grid td.cls-cell {
+      background: #F8FAFC; font-weight: 600; text-align: left; white-space: nowrap; width: 130px;
+    }
+    .stream-tag {
+      display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      margin-right: 4px; font-weight: 700;
+    }
+    .stream-arts { background: #FCE7F3; color: #9D174D; }
+    .stream-sci  { background: #E0F2FE; color: #075985; }
+
+    /* Cell types */
+    td.slot-cell { position: relative; min-width: 112px; transition: 0.12s; }
+    td.slot-cell.editable { cursor: pointer; }
+    td.slot-cell.editable:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+    td.type-major { background: var(--major-bg); color: var(--major-fg); font-weight: 700; }
+    td.type-gs { background: var(--gs-bg); color: var(--gs-fg); font-weight: 700; }
+    td.type-common { background: var(--common-bg); color: var(--common-fg); font-weight: 600; }
+    td.type-prac { background: var(--prac-bg); color: var(--prac-fg); }
+    td.slot-live { box-shadow: inset 0 0 0 2px #16A34A; }
+    td.slot-dim { opacity: 0.22; }
+    .cell-sub { font-weight: 600; line-height: 1.25; }
+    .cell-meta { font-size: 10.5px; color: #475569; margin-top: 2px; }
+    .leave-pill {
+      display: inline-block; margin-top: 2px; font-size: 9.5px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; background: #DC2626; color: #fff;
+    }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .b-err { background: var(--danger-bg); color: var(--danger-fg); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 10px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 18px 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--navy); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .clash-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12.5px;
+      border: 1px solid var(--border); background: #F8FAFC;
+    }
+    .clash-box.has-err { background: var(--danger-bg); border-color: #EF4444; color: var(--danger-fg); }
+    .clash-box.has-ok { background: var(--ok-bg); border-color: #22C55E; color: var(--ok-fg); }
+    .modal-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy-dark); color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 13px;
+      display: none; z-index: 80; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    /* Official A4 Landscape Print Layout */
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 7mm; }
+      body { background: #fff; font-size: 9.5px; }
+      .no-print { display: none !important; }
+      #printArea { display: block !important; }
+      .p-header {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        border-bottom: 1.5px solid #000; padding-bottom: 5px; margin-bottom: 6px; text-align: center;
+      }
+      .p-header img { height: 42px; }
+      .p-header h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.3px; }
+      .p-header p { margin: 1px 0 0; font-size: 10px; }
+      table.p-table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+      table.p-table th, table.p-table td {
+        border: 1px solid #222; padding: 2.5px 3px; text-align: center;
+      }
+      table.p-table th { background: #E5E7EB !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      table.p-table td.p-cls { text-align: left; font-weight: 600; white-space: nowrap; }
+      table.p-table td.p-major { background: #FEF3C7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      table.p-table td.p-gs { background: #DCFCE7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      .p-rooms {
+        margin-top: 6px; font-size: 8.5px; border: 1px solid #444; padding: 4px 8px;
+        display: flex; flex-wrap: wrap; gap: 12px;
+      }
+      .p-sigs {
+        margin-top: 22px; display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">
+    <img src="../assets/govt_logo.png" alt="Logo" onerror="this.style.display='none'" />
+    <div>
+      <h1>PDUAM Master Class Routine</h1>
+      <p>Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="adminBadge" class="badge b-warn">View Mode</span>
+    <button class="btn btn-light btn-sm" id="btnAdminToggle" onclick="toggleAdminMode()">Unlock Admin Edit</button>
+    <button class="btn btn-light btn-sm" onclick="loadData()">Refresh</button>
+    <a class="btn btn-light btn-sm" href="../index.html">← Portal Home</a>
+  </div>
+</div>
+
+<div class="wrap no-print">
+  <!-- API URL Setup Helper (shown only if ROUTINE_API_URL is missing in config.js) -->
+  <div id="setupBar" class="setup-bar">
+    <strong>Routine API URL not found in config.js:</strong>
+    <input type="text" id="apiInput" placeholder="Paste deployed Routine_Code.gs /exec URL" style="flex:1; min-width:260px;" />
+    <button class="btn btn-primary btn-sm" onclick="saveTempApi()">Connect</button>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('grid', this)">Master Timetable Grid</button>
+    <button class="tab" onclick="switchTab('filter', this)">Filter & Table Explorer</button>
+    <button class="tab" onclick="switchTab('audit', this)">Paper Counts & Clash Audit</button>
+    <button class="tab" onclick="switchTab('free', this)">Free Room & Dept Finder</button>
+    <button class="tab" onclick="switchTab('rooms', this)">Room Map</button>
+  </div>
+
+  <!-- Global Term & Print Controls -->
+  <div class="card">
+    <div class="controls">
+      <div class="ctrl">
+        <label>Academic Term</label>
+        <select id="selTerm" onchange="renderAll()">
+          <option value="Even">Even Semester (HS + 2nd / 4th / 6th)</option>
+          <option value="Odd">Odd Semester (HS + 1st / 3rd / 5th)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Stream</label>
+        <select id="selStream" onchange="renderAll()">
+          <option value="ALL">All Streams (Arts + Science)</option>
+          <option value="Arts">Arts Stream Only</option>
+          <option value="Science">Science Stream Only</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Day</label>
+        <select id="selDay" onchange="renderAll()">
+          <option value="ALL">All Days (Mon–Sat)</option>
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option><option>Saturday</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Highlight Dept / Subject</label>
+        <select id="selHighlight" onchange="renderAll()">
+          <option value="">None (Show All Equally)</option>
+        </select>
+      </div>
+      <div class="ctrl" style="margin-left:auto; flex-direction:row; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="printOfficial('Arts')">Print Arts A4</button>
+        <button class="btn btn-outline btn-sm" onclick="printOfficial('Science')">Print Science A4</button>
+        <button class="btn btn-outline btn-sm" onclick="printOfficial('ALL')">Print Combined A4</button>
+        <button class="btn btn-primary btn-sm" id="btnAddSlot" style="display:none;" onclick="openAddModal()">+ Add Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: MASTER GRID -->
+  <div id="tab-grid" class="tab-pane">
+    <div id="liveBanner" class="stats-row"></div>
+    <div class="card table-wrap" id="gridContainer">Loading routine from PDUAM_Routine_DB...</div>
+  </div>
+
+  <!-- TAB 2: FILTER & TABLE EXPLORER -->
+  <div id="tab-filter" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl"><label>Class / Semester</label><select id="fClass" onchange="renderFilterTab()"><option value="ALL">All</option></select></div>
+        <div class="ctrl"><label>Time Slot</label><select id="fTime" onchange="renderFilterTab()"><option value="ALL">All</option></select></div>
+        <div class="ctrl"><label>Subject / Dept</label><select id="fSubj" onchange="renderFilterTab()"><option value="ALL">All</option></select></div>
+        <div class="ctrl"><label>Paper Type</label><select id="fType" onchange="renderFilterTab()"><option value="ALL">All</option></select></div>
+        <div class="ctrl"><label>Room</label><select id="fRoom" onchange="renderFilterTab()"><option value="ALL">All</option></select></div>
+        <div class="ctrl"><label>Faculty / Search</label><input type="text" id="fSearch" placeholder="Name, room, paper..." oninput="renderFilterTab()" /></div>
+        <div class="ctrl">
+          <label>&nbsp;</label>
+          <button class="btn btn-success btn-sm" onclick="exportFilteredCSV()">Export CSV</button>
+        </div>
+      </div>
+    </div>
+    <div id="filterStats" class="stats-row"></div>
+    <div class="card table-wrap" id="filterTableWrap"></div>
+  </div>
+
+  <!-- TAB 3: AUDIT & COUNTS -->
+  <div id="tab-audit" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl">
+          <label>Filter Audit Class / Semester</label>
+          <select id="auditClass" onchange="renderAuditTab()"><option value="ALL">All Classes</option></select>
+        </div>
+      </div>
+    </div>
+    <div id="auditClashes" class="card"></div>
+    <div id="auditFairness" class="card table-wrap"></div>
+    <div id="auditCounts" class="card table-wrap"></div>
+  </div>
+
+  <!-- TAB 4: FREE ROOM & DEPT FINDER -->
+  <div id="tab-free" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl">
+          <label>Day</label>
+          <select id="freeDay" onchange="renderFreeTab()">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option><option>Saturday</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label>Period</label>
+          <select id="freePeriod" onchange="renderFreeTab()"></select>
+        </div>
+        <div class="ctrl">
+          <label>&nbsp;</label>
+          <button class="btn btn-outline btn-sm" onclick="setFreeNow()">Jump to Now</button>
+        </div>
+      </div>
+    </div>
+    <div id="freeResults" class="card"></div>
+  </div>
+
+  <!-- TAB 5: ROOM MAP -->
+  <div id="tab-rooms" class="tab-pane" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <strong>Default Classroom Allocation Map</strong>
+        <div id="roomSaveBar" style="display:none; gap:8px; align-items:center;">
+          <label style="font-size:12px;"><input type="checkbox" id="chkApplyRooms" /> Also update matching slots in Routine_Master</label>
+          <button class="btn btn-primary btn-sm" onclick="saveRoomMap()">Save Room Map</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="roomMapWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT / SWAP MODAL -->
+<div class="modal-bg no-print" id="editModal">
+  <div class="modal">
+    <h3 id="modalTitle">Edit Class Slot</h3>
+    <div id="modalSubInfo" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
+
+    <div class="form-grid">
+      <div class="ctrl">
+        <label>Subject / Paper</label>
+        <input type="text" id="edSubject" oninput="runLiveClashCheck()" />
+      </div>
+      <div class="ctrl">
+        <label>Paper Type</label>
+        <select id="edType" onchange="runLiveClashCheck()">
+          <option>Pure Major</option>
+          <option>Combo (Maj/Min)</option>
+          <option>AEC</option><option>MDC</option><option>SEC</option><option>VAC</option>
+          <option>Practical/Tutorial</option><option>Practical</option>
+          <option>Extension/Internship</option>
+          <option>HS Core</option><option>General Studies</option><option>HS Co-Curricular</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Room</label>
+        <input type="text" id="edRoom" oninput="runLiveClashCheck()" />
+      </div>
+      <div class="ctrl">
+        <label>Faculty Name (Optional)</label>
+        <input type="text" id="edFaculty" placeholder="Matches Leave DB name" oninput="runLiveClashCheck()" />
+      </div>
+      <div class="ctrl full">
+        <label>Parallel Group (Optional, e.g. BODO_ECO or HS_SHARED)</label>
+        <input type="text" id="edParallel" oninput="runLiveClashCheck()" />
+      </div>
+    </div>
+
+    <div id="clashBox" class="clash-box">Checking constraints...</div>
+
+    <!-- Swap Section -->
+    <div id="swapSection" style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+      <div class="ctrl">
+        <label>Or Swap This Slot With Another Slot (Same Class)</label>
+        <div style="display:flex; gap:8px;">
+          <select id="swapTarget" style="flex:1;"></select>
+          <button class="btn btn-warn btn-sm" onclick="doSwap()">Swap</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" id="btnDeleteSlot" onclick="doDeleteSlot()">Delete Slot</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="doSaveSlot()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFICIAL PRINT CONTAINER -->
+<div id="printArea"></div>
+
+<div id="toast" class="toast no-print"></div>
+
+<script>
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const PERIODS = ['9 AM-10 AM', '10 AM-11 AM', '11 AM-12 PM', '12 PM-1 PM', '1 PM-2 PM', '2 PM-3 PM', '3 PM-4 PM'];
+const ARTS_DEPTS = ['Assamese', 'English', 'Economics', 'Education', 'History', 'Pol Sc', 'Sociology'];
+const SCI_DEPTS  = ['Physics', 'Chemistry', 'Math', 'Botany', 'Zoology', 'Comp Sci'];
+const ALL_DEPTS  = [...ARTS_DEPTS, ...SCI_DEPTS];
+
+const CLASS_ORDER_EVEN = [
+  'HS 1st Arts', 'HS 1st Science', 'HS 2nd Arts', 'HS 2nd Science',
+  'BA 2nd Sem', 'BSc 2nd Sem', 'BA 4th Sem', 'BSc 4th Sem', 'BA 6th Sem', 'BSc 6th Sem'
+];
+const CLASS_ORDER_ODD = [
+  'HS 1st Arts', 'HS 1st Science', 'HS 2nd Arts', 'HS 2nd Science',
+  'BA 1st Sem', 'BSc 1st Sem', 'BA 3rd Sem', 'BSc 3rd Sem', 'BA 5th Sem', 'BSc 5th Sem'
+];
+
+let routineData = [];
+let roomMapData = [];
+let activeLeaves = []; // optional live overlay if LEAVE_API_URL exists in config.js
+let isAdmin = false;
+let adminPin = sessionStorage.getItem('pduam_routine_pin') || '';
+let editingSlot = null;
+
+function getApiUrl() {
+  if (window.CONFIG && window.CONFIG.ROUTINE_API_URL) return window.CONFIG.ROUTINE_API_URL;
+  if (window.ROUTINE_API_URL) return window.ROUTINE_API_URL;
+  return localStorage.getItem('pduam_routine_api') || '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2800);
+}
+
+function saveTempApi() {
+  const v = document.getElementById('apiInput').value.trim();
+  if (!v) return;
+  localStorage.setItem('pduam_routine_api', v);
+  document.getElementById('setupBar').style.display = 'none';
+  loadData();
+}
+
+function updateAdminUI() {
+  const badge = document.getElementById('adminBadge');
+  const btn = document.getElementById('btnAdminToggle');
+  const addBtn = document.getElementById('btnAddSlot');
+  const roomBar = document.getElementById('roomSaveBar');
+  if (isAdmin) {
+    badge.textContent = 'Admin Edit Mode';
+    badge.className = 'badge b-ok';
+    btn.textContent = 'Lock View Mode';
+    addBtn.style.display = 'inline-flex';
+    roomBar.style.display = 'flex';
+  } else {
+    badge.textContent = 'View Mode';
+    badge.className = 'badge b-warn';
+    btn.textContent = 'Unlock Admin Edit';
+    addBtn.style.display = 'none';
+    roomBar.style.display = 'none';
+  }
+  renderAll();
+}
+
+function toggleAdminMode() {
+  if (isAdmin) {
+    isAdmin = false;
+    updateAdminUI();
+    return;
+  }
+  const entered = prompt('Enter Routine Admin PIN:');
+  if (!entered) return;
+  adminPin = entered.trim();
+  sessionStorage.setItem('pduam_routine_pin', adminPin);
+  isAdmin = true;
+  updateAdminUI();
+  showToast('Admin Edit Mode unlocked. Click any routine cell to edit or swap.');
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+  el.classList.add('active');
+  document.getElementById('tab-' + name).style.display = 'block';
+  if (name === 'filter') renderFilterTab();
+  if (name === 'audit') renderAuditTab();
+  if (name === 'free') renderFreeTab();
+  if (name === 'rooms') renderRoomsTab();
+}
+
+async function loadData() {
+  const url = getApiUrl();
+  if (!url) {
+    document.getElementById('setupBar').style.display = 'flex';
+    document.getElementById('gridContainer').innerHTML = '<p style="color:var(--muted);">Connect your deployed Routine_Code.gs URL above (or set ROUTINE_API_URL in config.js) to load the master routine.</p>';
+    return;
+  }
+  document.getElementById('gridContainer').innerHTML = 'Loading routine from PDUAM_Routine_DB...';
+  try {
+    const res = await fetch(url + '?action=getAll');
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Failed to fetch data');
+    routineData = json.routine || [];
+    roomMapData = json.rooms || [];
+    populateDropdowns();
+    renderAll();
+    showToast(`Loaded ${routineData.length} timetable slots.`);
+  } catch (err) {
+    document.getElementById('gridContainer').innerHTML = `<p style="color:#DC2626;">Error loading routine: ${err.message}</p>`;
+  }
+}
+
+function populateDropdowns() {
+  const term = document.getElementById('selTerm').value;
+  const rows = routineData.filter(r => r.Term === term);
+  const uniq = k => [...new Set(rows.map(r => r[k]).filter(Boolean))].sort();
+
+  const fill = (id, items, firstLabel) => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = `<option value="${firstLabel === 'None (Show All Equally)' ? '' : 'ALL'}">${firstLabel}</option>` +
+      items.map(x => `<option value="${x}">${x}</option>`).join('');
+    if ([...el.options].some(o => o.value === prev)) el.value = prev;
+  };
+
+  fill('selHighlight', uniq('Subject'), 'None (Show All Equally)');
+  fill('fClass', uniq('Class_Sem'), 'All Classes');
+  fill('fTime', PERIODS, 'All Periods');
+  fill('fSubj', uniq('Subject'), 'All Subjects');
+  fill('fType', uniq('Paper_Type'), 'All Paper Types');
+  fill('fRoom', uniq('Room'), 'All Rooms');
+  fill('auditClass', uniq('Class_Sem'), 'All Classes');
+
+  const fp = document.getElementById('freePeriod');
+  if (!fp.options.length) {
+    fp.innerHTML = PERIODS.map((p, i) => `<option value="${i+1}">${p}</option>`).join('');
+    setFreeNow(false);
+  }
+}
+
+function getLiveNow() {
+  const now = new Date();
+  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const day = dayNames[now.getDay()];
+  const hr = now.getHours();
+  const pNo = (hr >= 9 && hr <= 15) ? (hr - 8) : 0; // 9->P1 ... 15->P7
+  return { day, pNo, timeStr: pNo ? PERIODS[pNo - 1] : 'Outside Class Hours' };
+}
+
+function getClassOrder(term) {
+  const base = term === 'Even' ? CLASS_ORDER_EVEN : CLASS_ORDER_ODD;
+  const extras = [...new Set(routineData.filter(r => r.Term === term).map(r => r.Class_Sem))]
+    .filter(c => !base.includes(c));
+  return [...base, ...extras];
+}
+
+function cellClass(r) {
+  if (!r) return '';
+  const t = (r.Paper_Type || '').toLowerCase();
+  if (t.includes('major') && !t.includes('combo')) return 'type-major';
+  if (t.includes('general studies')) return 'type-gs';
+  if (['aec', 'mdc', 'sec', 'vac'].includes(t)) return 'type-common';
+  if (t.includes('practical') || t.includes('tutorial')) return 'type-prac';
+  return '';
+}
+
+function renderAll() {
+  populateDropdowns();
+  renderGrid();
+  renderFilterTab();
+  renderAuditTab();
+  renderFreeTab();
+  renderRoomsTab();
+}
+
+/* ---------------- TAB 1: MASTER GRID ---------------- */
+
+function renderGrid() {
+  const term = document.getElementById('selTerm').value;
+  const stream = document.getElementById('selStream').value;
+  const dayFilter = document.getElementById('selDay').value;
+  const hl = document.getElementById('selHighlight').value;
+  const live = getLiveNow();
+
+  const termRows = routineData.filter(r => r.Term === term);
+  const lookup = {};
+  termRows.forEach(r => {
+    lookup[`${r.Day}|${r.Class_Sem}|${r.Period_No}`] = r;
+  });
+
+  // Live banner
+  const todayCount = termRows.filter(r => r.Day === live.day).length;
+  const runningNow = live.pNo ? termRows.filter(r => r.Day === live.day && Number(r.Period_No) === live.pNo).length : 0;
+  document.getElementById('liveBanner').innerHTML = `
+    <div class="stat-box"><div class="lbl">Active Term</div><div class="val">${term} Sem</div></div>
+    <div class="stat-box"><div class="lbl">Today</div><div class="val">${live.day}</div></div>
+    <div class="stat-box"><div class="lbl">Current Period</div><div class="val" style="font-size:15px;">${live.timeStr}</div></div>
+    <div class="stat-box"><div class="lbl">Classes Right Now</div><div class="val">${runningNow}</div></div>
+    <div class="stat-box"><div class="lbl">Total Slots Loaded</div><div class="val">${termRows.length}</div></div>
+  `;
+
+  const daysToShow = dayFilter === 'ALL' ? DAYS : [dayFilter];
+  const classes = getClassOrder(term).filter(c => {
+    if (stream === 'ALL') return true;
+    const isArts = c.includes('Arts') || c.startsWith('BA');
+    return stream === 'Arts' ? isArts : !isArts;
+  });
+
+  let html = `<table class="grid"><thead><tr><th>Day</th><th>Class / Sem</th>`;
+  PERIODS.forEach((p, idx) => {
+    const isPeak = idx >= 1 && idx <= 3;
+    const isLive = (idx + 1) === live.pNo;
+    html += `<th class="${isLive ? 'live-col' : (isPeak ? 'peak-col' : '')}">${p}${isPeak ? '<br><span style="font-size:9.5px;opacity:.85;">PEAK</span>' : ''}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  daysToShow.forEach(day => {
+    const maxP = day === 'Saturday' ? 5 : 7;
+    classes.forEach((cls, cIdx) => {
+      const isArts = cls.includes('Arts') || cls.startsWith('BA');
+      html += `<tr>`;
+      if (cIdx === 0) {
+        html += `<td class="day-cell" rowspan="${classes.length}">${day}</td>`;
+      }
+      html += `<td class="cls-cell"><span class="stream-tag ${isArts ? 'stream-arts' : 'stream-sci'}">${isArts ? 'A' : 'S'}</span>${cls}</td>`;
+      for (let p = 1; p <= 7; p++) {
+        if (p > maxP) {
+          html += `<td style="background:#F1F5F9;color:#94A3B8;">—</td>`;
+          continue;
+        }
+        const slot = lookup[`${day}|${cls}|${p}`];
+        const isLiveCell = (day === live.day && p === live.pNo);
+        if (!slot) {
+          html += `<td class="slot-cell ${isAdmin ? 'editable' : ''}" ${isAdmin ? `onclick="openAddModal('${day}','${cls}',${p})"` : ''}>—</td>`;
+          continue;
+        }
+        const dim = hl && slot.Subject !== hl && !(hl === 'Economics' && slot.Subject === 'Eco/Bodo');
+        const clsList = ['slot-cell', cellClass(slot), isAdmin ? 'editable' : '', isLiveCell ? 'slot-live' : '', dim ? 'slot-dim' : ''].join(' ');
+        const metaParts = [slot.Room, slot.Faculty].filter(Boolean).join(' · ');
+        html += `<td class="${clsList}" ${isAdmin ? `onclick="openEditModal('${slot.Slot_ID}')"` : ''}>
+          <div class="cell-sub">${slot.Subject}</div>
+          ${metaParts ? `<div class="cell-meta">${metaParts}</div>` : ''}
+        </td>`;
+      }
+      html += `</tr>`;
+    });
+  });
+
+  html += `</tbody></table>`;
+  document.getElementById('gridContainer').innerHTML = html;
+}
+
+/* ---------------- TAB 2: FILTER EXPLORER ---------------- */
+
+function getFilteredRows() {
+  const term = document.getElementById('selTerm').value;
+  const stream = document.getElementById('selStream').value;
+  const day = document.getElementById('selDay').value;
+  const cls = document.getElementById('fClass').value;
+  const time = document.getElementById('fTime').value;
+  const subj = document.getElementById('fSubj').value;
+  const type = document.getElementById('fType').value;
+  const room = document.getElementById('fRoom').value;
+  const q = (document.getElementById('fSearch').value || '').toLowerCase().trim();
+
+  return routineData.filter(r => {
+    if (r.Term !== term) return false;
+    if (stream !== 'ALL' && r.Stream !== stream) return false;
+    if (day !== 'ALL' && r.Day !== day) return false;
+    if (cls !== 'ALL' && r.Class_Sem !== cls) return false;
+    if (time !== 'ALL' && r.Time_Slot !== time) return false;
+    if (subj !== 'ALL' && r.Subject !== subj) return false;
+    if (type !== 'ALL' && r.Paper_Type !== type) return false;
+    if (room !== 'ALL' && r.Room !== room) return false;
+    if (q) {
+      const blob = `${r.Class_Sem} ${r.Day} ${r.Time_Slot} ${r.Subject} ${r.Paper_Type} ${r.Room} ${r.Faculty}`.toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderFilterTab() {
+  const rows = getFilteredRows();
+  const peak = rows.filter(r => [2, 3, 4].includes(Number(r.Period_No))).length;
+  const late = rows.filter(r => [6, 7].includes(Number(r.Period_No))).length;
+  const uniqSub = new Set(rows.map(r => r.Subject)).size;
+
+  document.getElementById('filterStats').innerHTML = `
+    <div class="stat-box"><div class="lbl">Matching Classes</div><div class="val">${rows.length}</div></div>
+    <div class="stat-box"><div class="lbl">Unique Papers</div><div class="val">${uniqSub}</div></div>
+    <div class="stat-box"><div class="lbl">Peak (10 AM–1 PM)</div><div class="val">${peak}</div></div>
+    <div class="stat-box"><div class="lbl">Late (2 PM–4 PM)</div><div class="val">${late}</div></div>
+  `;
+
+  let html = `<table class="grid"><thead><tr>
+    <th>Day</th><th>Time</th><th>Stream</th><th>Class / Sem</th>
+    <th>Subject / Paper</th><th>Type</th><th>Room</th><th>Faculty</th>${isAdmin ? '<th>Action</th>' : ''}
+  </tr></thead><tbody>`;
+
+  rows.forEach(r => {
+    html += `<tr>
+      <td><strong>${r.Day}</strong></td><td>${r.Time_Slot}</td><td>${r.Stream}</td><td>${r.Class_Sem}</td>
+      <td class="${cellClass(r)}">${r.Subject}</td><td>${r.Paper_Type}</td><td>${r.Room}</td><td>${r.Faculty || '—'}</td>
+      ${isAdmin ? `<td><button class="btn btn-outline btn-sm" onclick="openEditModal('${r.Slot_ID}')">Edit</button></td>` : ''}
+    </tr>`;
+  });
+  if (!rows.length) html += `<tr><td colspan="${isAdmin ? 9 : 8}" style="padding:18px;color:var(--muted);">No matching slots found.</td></tr>`;
+  html += `</tbody></table>`;
+  document.getElementById('filterTableWrap').innerHTML = html;
+}
+
+function exportFilteredCSV() {
+  const rows = getFilteredRows();
+  const cols = ['Slot_ID', 'Term', 'Stream', 'Class_Sem', 'Day', 'Period_No', 'Time_Slot', 'Subject', 'Paper_Type', 'Room', 'Faculty', 'Parallel_Group'];
+  const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c])).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PDUAM_Routine_${document.getElementById('selTerm').value}_Filtered.csv`;
+  a.click();
+}
+
+/* ---------------- TAB 3: AUDIT, FAIRNESS & CLASH SCANNER ---------------- */
+
+function computeSlotIssues(termRows) {
+  const issues = [];
+  const bySlot = {};
+  termRows.forEach(r => {
+    const k = `${r.Day}|${r.Period_No}`;
+    (bySlot[k] = bySlot[k] || []).push(r);
+  });
+
+  Object.entries(bySlot).forEach(([key, list]) => {
+    const [day, pNo] = key.split('|');
+    const time = PERIODS[Number(pNo) - 1] || ('P' + pNo);
+
+    // 1. Dept concurrency
+    const deptLoad = {};
+    const ugCombo = {};
+    const roomMap = {};
+    const facMap = {};
+
+    // Deduplicate shared HS Arts+Sci slots
+    const hs1A = list.find(r => r.Class_Sem === 'HS 1st Arts');
+    const hs1S = list.find(r => r.Class_Sem === 'HS 1st Science');
+    const hs2A = list.find(r => r.Class_Sem === 'HS 2nd Arts');
+    const hs2S = list.find(r => r.Class_Sem === 'HS 2nd Science');
+
+    const countHS = (a, s, label) => {
+      const sharedSet = new Set(['English', 'Comp Sci', 'MIL', 'EVS', 'General Studies']);
+      if (a && s && a.Subject === s.Subject && sharedSet.has(a.Subject)) {
+        const d = a.Subject === 'MIL' ? 'Assamese' : a.Subject;
+        if (ALL_DEPTS.includes(d)) (deptLoad[d] = deptLoad[d] || []).push(label + '(A+S)');
+      } else {
+        [a, s].forEach(x => {
+          if (!x) return;
+          const d = x.Subject === 'MIL' ? 'Assamese' : x.Subject;
+          if (ALL_DEPTS.includes(d)) (deptLoad[d] = deptLoad[d] || []).push(x.Class_Sem);
+        });
+      }
+    };
+    countHS(hs1A, hs1S, 'HS 1st');
+    countHS(hs2A, hs2S, 'HS 2nd');
+
+    // Bidirectional HS MIL <-> Comp Sci check (skip Wed P6 intentional exception)
+    if (!(day === 'Wednesday' && Number(pNo) === 6)) {
+      if (hs1A && hs2A) {
+        if (hs1A.Subject === 'MIL' && hs2A.Subject !== 'Comp Sci') {
+          issues.push({ level: 'warn', msg: `${day} ${time}: HS 1st MIL is not paired with HS 2nd Comp Sci.` });
+        }
+        if (hs2A.Subject === 'MIL' && hs1A.Subject !== 'Comp Sci') {
+          issues.push({ level: 'warn', msg: `${day} ${time}: HS 2nd MIL is not paired with HS 1st Comp Sci.` });
+        }
+      }
+    }
+
+    list.forEach(r => {
+      // Room clash (ignore generic labels & intentional parallel groups)
+      const genericRooms = new Set(['', 'Dept / Room', 'Respective Dept', 'Dept Lab', 'TBD']);
+      if (!genericRooms.has(r.Room)) {
+        const rk = r.Room;
+        (roomMap[rk] = roomMap[rk] || []).push(r);
+      }
+      // Faculty clash
+      if (r.Faculty) {
+        const fk = r.Faculty.toLowerCase();
+        (facMap[fk] = facMap[fk] || []).push(r);
+      }
+      // UG dept load
+      if (!r.Class_Sem.startsWith('HS')) {
+        if (r.Subject === 'Eco/Bodo') {
+          (deptLoad['Economics'] = deptLoad['Economics'] || []).push(r.Class_Sem);
+          (ugCombo['Economics'] = ugCombo['Economics'] || []).push(r.Class_Sem);
+        } else if (ALL_DEPTS.includes(r.Subject)) {
+          (deptLoad[r.Subject] = deptLoad[r.Subject] || []).push(r.Class_Sem);
+          (ugCombo[r.Subject] = ugCombo[r.Subject] || []).push(r.Class_Sem);
+        } else if (r.Paper_Type === 'Pure Major' || r.Subject.startsWith('Major')) {
+          const depts = r.Stream === 'Arts' ? ARTS_DEPTS : SCI_DEPTS;
+          depts.forEach(d => (deptLoad[d] = deptLoad[d] || []).push(`${r.Class_Sem}(${r.Subject})`));
+        }
+      }
+    });
+
+    Object.entries(deptLoad).forEach(([d, arr]) => {
+      if (arr.length >= 3) {
+        issues.push({ level: 'err', msg: `${day} ${time}: ${d} has ${arr.length} simultaneous classes (${arr.join(', ')})` });
+      }
+    });
+    Object.entries(ugCombo).forEach(([d, arr]) => {
+      if (arr.length >= 2) {
+        issues.push({ level: 'warn', msg: `${day} ${time}: ${d} UG Combo overlap (${arr.join(' & ')})` });
+      }
+    });
+    Object.entries(roomMap).forEach(([rm, arr]) => {
+      if (arr.length > 1) {
+        const allShared = arr.every(x => x.Parallel_Group && x.Parallel_Group === arr[0].Parallel_Group);
+        if (!allShared) {
+          issues.push({ level: 'err', msg: `${day} ${time}: Room ${rm} clash (${arr.map(x => x.Class_Sem + ' ' + x.Subject).join(' vs ')})` });
+        }
+      }
+    });
+    Object.entries(facMap).forEach(([f, arr]) => {
+      if (arr.length > 1) {
+        const allShared = arr.every(x => x.Parallel_Group && x.Parallel_Group === arr[0].Parallel_Group);
+        if (!allShared) {
+          issues.push({ level: 'err', msg: `${day} ${time}: Faculty "${arr[0].Faculty}" double-booked (${arr.map(x => x.Class_Sem).join(' & ')})` });
+        }
+      }
+    });
+  });
+
+  // Same-day repeat check for UG
+  const byClsDay = {};
+  termRows.filter(r => !r.Class_Sem.startsWith('HS')).forEach(r => {
+    const k = `${r.Class_Sem}|${r.Day}|${r.Subject}`;
+    byClsDay[k] = (byClsDay[k] || 0) + 1;
+  });
+  Object.entries(byClsDay).forEach(([k, cnt]) => {
+    if (cnt > 1) {
+      const [c, d, s] = k.split('|');
+      issues.push({ level: 'warn', msg: `${c} on ${d}: "${s}" appears ${cnt} times in one day.` });
+    }
+  });
+
+  return issues;
+}
+
+function renderAuditTab() {
+  const term = document.getElementById('selTerm').value;
+  const clsFilter = document.getElementById('auditClass').value;
+  const termRows = routineData.filter(r => r.Term === term);
+
+  // 1. Clash summary
+  const issues = computeSlotIssues(termRows);
+  let clashHtml = `<h3 style="margin:0 0 8px;color:var(--navy);">Full-Week Clash & Rule Audit (${term} Semester)</h3>`;
+  if (!issues.length) {
+    clashHtml += `<span class="badge b-ok">ZERO CLASHES DETECTED — All department concurrency, room, faculty & H.S. pairing checks passed.</span>`;
+  } else {
+    clashHtml += `<div style="margin-bottom:8px;"><span class="badge b-warn">${issues.length} notice(s) found</span></div><ul style="margin:0;padding-left:18px;font-size:13px;">` +
+      issues.map(i => `<li style="margin-bottom:4px;color:${i.level === 'err' ? '#991B1B' : '#92400E'};">${i.msg}</li>`).join('') + `</ul>`;
+  }
+  document.getElementById('auditClashes').innerHTML = clashHtml;
+
+  // 2. Peak-hour & Late-afternoon fairness table (UG)
+  const ugRows = termRows.filter(r => !r.Class_Sem.startsWith('HS'));
+  let fairHtml = `<h3 style="margin:0 0 8px;color:var(--navy);">UG Time-Slot Fairness & Peak-Hour Distribution (${term} Semester)</h3>
+  <table class="grid"><thead><tr>
+    <th>Department / Pure Major</th><th>Stream</th><th>9–10 AM</th><th>10 AM–1 PM (Peak)</th>
+    <th>1–2 PM</th><th>2–3 PM</th><th>3–4 PM</th><th>Total 2–4 PM</th><th>Total Weekly</th>
+  </tr></thead><tbody>`;
+
+  const bucketList = [
+    ...ARTS_DEPTS.map(d => ({ name: d, stream: 'Arts', fn: r => r.Stream === 'Arts' && (r.Subject === d || (d === 'Economics' && r.Subject === 'Eco/Bodo')) })),
+    ...SCI_DEPTS.map(d => ({ name: d, stream: 'Science', fn: r => r.Stream === 'Science' && r.Subject === d })),
+    { name: 'All Pure Majors (Arts)', stream: 'Arts', fn: r => r.Stream === 'Arts' && r.Paper_Type === 'Pure Major' },
+    { name: 'All Pure Majors (Science)', stream: 'Science', fn: r => r.Stream === 'Science' && r.Paper_Type === 'Pure Major' }
+  ];
+
+  bucketList.forEach(b => {
+    const m = ugRows.filter(b.fn);
+    const c9 = m.filter(r => Number(r.Period_No) === 1).length;
+    const cpk = m.filter(r => [2, 3, 4].includes(Number(r.Period_No))).length;
+    const c1 = m.filter(r => Number(r.Period_No) === 5).length;
+    const c2 = m.filter(r => Number(r.Period_No) === 6).length;
+    const c3 = m.filter(r => Number(r.Period_No) === 7).length;
+    fairHtml += `<tr>
+      <td style="text-align:left;font-weight:600;">${b.name}</td><td>${b.stream}</td>
+      <td>${c9}</td><td style="background:#EFF6FF;font-weight:700;">${cpk}</td>
+      <td>${c1}</td><td>${c2}</td><td>${c3}</td>
+      <td style="font-weight:700;background:${(c2 + c3) >= 5 ? '#FEE2E2' : '#F0FDF4'};">${c2 + c3}</td>
+      <td><strong>${m.length}</strong></td>
+    </tr>`;
+  });
+  fairHtml += `</tbody></table>`;
+  document.getElementById('auditFairness').innerHTML = fairHtml;
+
+  // 3. Semester-wise Paper Period Counts
+  const classes = getClassOrder(term).filter(c => clsFilter === 'ALL' || c === clsFilter);
+  let cntHtml = `<h3 style="margin:0 0 8px;color:var(--navy);">Semester-Wise Paper Period Counts (${term} Semester)</h3>
+  <table class="grid"><thead><tr><th>Class / Semester</th><th>Subject / Paper</th><th>Paper Type</th><th>Weekly Periods</th><th>Status</th></tr></thead><tbody>`;
+
+  classes.forEach(cls => {
+    const map = {};
+    termRows.filter(r => r.Class_Sem === cls).forEach(r => {
+      const k = r.Subject + '||' + r.Paper_Type;
+      map[k] = (map[k] || 0) + 1;
+    });
+    const entries = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0]));
+    entries.forEach(([k, cnt], idx) => {
+      const [sub, ptype] = k.split('||');
+      let ok = true, note = 'OK';
+      if (!cls.startsWith('HS')) {
+        if (ptype === 'Pure Major' || ptype === 'Combo (Maj/Min)') { ok = cnt === 4; note = ok ? 'OK (4/wk)' : `Expected 4 (Found ${cnt})`; }
+        else if (sub === 'AEC') { ok = cnt === 4; note = ok ? 'OK (4/wk)' : `Expected 4`; }
+        else if (sub === 'MDC' || sub === 'SEC') { ok = cnt === 3; note = ok ? 'OK (3/wk)' : `Expected 3`; }
+        else if (sub === 'VAC') { ok = cnt === 2; note = ok ? 'OK (2/wk)' : `Expected 2`; }
+      } else if (sub === 'General Studies') {
+        ok = cnt === 2; note = ok ? 'OK (2/wk)' : `Expected 2`;
+      }
+      cntHtml += `<tr>
+        ${idx === 0 ? `<td rowspan="${entries.length}" style="font-weight:700;background:#F8FAFC;text-align:left;">${cls}</td>` : ''}
+        <td style="text-align:left;font-weight:600;">${sub}</td><td>${ptype}</td><td><strong>${cnt}</strong></td>
+        <td><span class="badge ${ok ? 'b-ok' : 'b-err'}">${note}</span></td>
+      </tr>`;
+    });
+  });
+  cntHtml += `</tbody></table>`;
+  document.getElementById('auditCounts').innerHTML = cntHtml;
+}
+
+/* ---------------- TAB 4: FREE ROOM & DEPT FINDER ---------------- */
+
+function setFreeNow(shouldRender = true) {
+  const live = getLiveNow();
+  if (DAYS.includes(live.day)) document.getElementById('freeDay').value = live.day;
+  if (live.pNo >= 1 && live.pNo <= 7) document.getElementById('freePeriod').value = String(live.pNo);
+  if (shouldRender) renderFreeTab();
+}
+
+function renderFreeTab() {
+  const term = document.getElementById('selTerm').value;
+  const day = document.getElementById('freeDay').value;
+  const pNo = Number(document.getElementById('freePeriod').value || 1);
+  const active = routineData.filter(r => r.Term === term && r.Day === day && Number(r.Period_No) === pNo);
+
+  const allRooms = [...new Set([
+    ...roomMapData.map(x => x.Default_Room),
+    ...routineData.map(x => x.Room)
+  ])].filter(r => r && !['Dept / Room', 'Respective Dept', 'Dept Lab', 'TBD'].includes(r)).sort();
+
+  const busyRooms = new Set(active.map(r => r.Room));
+  const freeRooms = allRooms.filter(r => !busyRooms.has(r));
+
+  const busyDepts = new Set();
+  active.forEach(r => {
+    if (r.Subject === 'Eco/Bodo') busyDepts.add('Economics');
+    else if (r.Subject === 'MIL') busyDepts.add('Assamese');
+    else if (ALL_DEPTS.includes(r.Subject)) busyDepts.add(r.Subject);
+    else if (r.Paper_Type === 'Pure Major') (r.Stream === 'Arts' ? ARTS_DEPTS : SCI_DEPTS).forEach(d => busyDepts.add(d));
+  });
+  const freeDepts = ALL_DEPTS.filter(d => !busyDepts.has(d));
+
+  document.getElementById('freeResults').innerHTML = `
+    <h3 style="margin:0 0 10px;color:var(--navy);">${day} · ${PERIODS[pNo - 1]} (${term} Semester)</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:14px;">
+      <div class="stat-box">
+        <div class="lbl">Vacant Rooms (${freeRooms.length})</div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${freeRooms.length ? freeRooms.map(r => `<span class="badge b-ok">${r}</span>`).join('') : '<span style="color:var(--muted);">None</span>'}
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">Free Departments (${freeDepts.length})</div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${freeDepts.length ? freeDepts.map(d => `<span class="badge b-ok">${d}</span>`).join('') : '<span style="color:var(--muted);">All departments engaged (Pure Major hour)</span>'}
+        </div>
+      </div>
+    </div>
+    <strong>Running Classes (${active.length})</strong>
+    <table class="grid" style="margin-top:8px;">
+      <thead><tr><th>Class / Sem</th><th>Stream</th><th>Subject / Paper</th><th>Room</th><th>Faculty</th></tr></thead>
+      <tbody>
+        ${active.map(r => `<tr><td><strong>${r.Class_Sem}</strong></td><td>${r.Stream}</td><td class="${cellClass(r)}">${r.Subject}</td><td>${r.Room}</td><td>${r.Faculty || '—'}</td></tr>`).join('') || '<tr><td colspan="5">No classes scheduled in this slot.</td></tr>'}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ---------------- TAB 5: ROOM MAP ---------------- */
+
+function renderRoomsTab() {
+  let html = `<table class="grid"><thead><tr><th>Class / Semester</th><th>Default Room</th><th>Notes</th></tr></thead><tbody>`;
+  roomMapData.forEach((r, i) => {
+    html += `<tr>
+      <td style="text-align:left;font-weight:600;">${r.Class_Sem}</td>
+      <td>${isAdmin ? `<input type="text" data-ridx="${i}" class="rm-room" value="${r.Default_Room || ''}" style="width:160px;" />` : (r.Default_Room || '—')}</td>
+      <td>${isAdmin ? `<input type="text" data-ridx="${i}" class="rm-note" value="${r.Notes || ''}" style="width:240px;" />` : (r.Notes || '—')}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('roomMapWrap').innerHTML = html;
+}
+
+async function saveRoomMap() {
+  const updated = roomMapData.map((r, i) => ({
+    Class_Sem: r.Class_Sem,
+    Default_Room: document.querySelector(`.rm-room[data-ridx="${i}"]`).value.trim(),
+    Notes: document.querySelector(`.rm-note[data-ridx="${i}"]`).value.trim()
+  }));
+  const apply = document.getElementById('chkApplyRooms').checked;
+  const res = await postApi({ action: 'saveRoomMap', rooms: updated, applyToMaster: apply });
+  if (res.ok) {
+    showToast('Room Map saved!');
+    loadData();
+  }
+}
+
+/* ---------------- ADMIN EDIT & SWAP MODAL ---------------- */
+
+function openEditModal(slotId) {
+  editingSlot = routineData.find(r => r.Slot_ID === slotId);
+  if (!editingSlot) return;
+  document.getElementById('modalTitle').textContent = 'Edit Slot — ' + editingSlot.Class_Sem;
+  document.getElementById('modalSubInfo').textContent = `${editingSlot.Term} Semester · ${editingSlot.Day} · ${editingSlot.Time_Slot} (${editingSlot.Slot_ID})`;
+  document.getElementById('edSubject').value = editingSlot.Subject || '';
+  document.getElementById('edType').value = editingSlot.Paper_Type || 'Combo (Maj/Min)';
+  document.getElementById('edRoom').value = editingSlot.Room || '';
+  document.getElementById('edFaculty').value = editingSlot.Faculty || '';
+  document.getElementById('edParallel').value = editingSlot.Parallel_Group || '';
+  document.getElementById('swapSection').style.display = 'block';
+  document.getElementById('btnDeleteSlot').style.display = 'inline-flex';
+
+  // Populate swap targets (same Term + Class_Sem)
+  const peers = routineData.filter(r => r.Term === editingSlot.Term && r.Class_Sem === editingSlot.Class_Sem && r.Slot_ID !== editingSlot.Slot_ID);
+  document.getElementById('swapTarget').innerHTML = peers.map(p =>
+    `<option value="${p.Slot_ID}">${p.Day} · ${p.Time_Slot} — ${p.Subject}</option>`
+  ).join('');
+
+  runLiveClashCheck();
+  document.getElementById('editModal').style.display = 'flex';
+}
+
+function openAddModal(day = 'Monday', cls = '', pNo = 1) {
+  const term = document.getElementById('selTerm').value;
+  const targetCls = cls || getClassOrder(term)[0];
+  editingSlot = {
+    isNew: true,
+    Term: term,
+    Stream: (targetCls.includes('Arts') || targetCls.startsWith('BA')) ? 'Arts' : 'Science',
+    Class_Sem: targetCls,
+    Day: day,
+    Period_No: String(pNo),
+    Time_Slot: PERIODS[pNo - 1]
+  };
+  document.getElementById('modalTitle').textContent = 'Add New Slot — ' + targetCls;
+  document.getElementById('modalSubInfo').textContent = `${term} Semester · ${day} · ${PERIODS[pNo - 1]}`;
+  document.getElementById('edSubject').value = '';
+  document.getElementById('edType').value = 'Combo (Maj/Min)';
+  document.getElementById('edRoom').value = '';
+  document.getElementById('edFaculty').value = '';
+  document.getElementById('edParallel').value = '';
+  document.getElementById('swapSection').style.display = 'none';
+  document.getElementById('btnDeleteSlot').style.display = 'none';
+  runLiveClashCheck();
+  document.getElementById('editModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('editModal').style.display = 'none';
+  editingSlot = null;
+}
+
+function runLiveClashCheck() {
+  if (!editingSlot) return;
+  const candidate = {
+    ...editingSlot,
+    Subject: document.getElementById('edSubject').value.trim(),
+    Paper_Type: document.getElementById('edType').value,
+    Room: document.getElementById('edRoom').value.trim(),
+    Faculty: document.getElementById('edFaculty').value.trim(),
+    Parallel_Group: document.getElementById('edParallel').value.trim()
+  };
+
+  // Simulate term rows with candidate applied
+  const termRows = routineData
+    .filter(r => r.Term === candidate.Term && r.Slot_ID !== candidate.Slot_ID)
+    .concat([candidate]);
+
+  const slotKey = `${candidate.Day} ${candidate.Time_Slot}`;
+  const issues = computeSlotIssues(termRows).filter(i => i.msg.startsWith(slotKey) || i.msg.startsWith(`${candidate.Class_Sem} on ${candidate.Day}`));
+
+  const box = document.getElementById('clashBox');
+  if (!issues.length) {
+    box.className = 'clash-box has-ok';
+    box.innerHTML = '<strong>Clash Check Passed:</strong> No room, faculty, department concurrency, or same-day conflicts detected for this edit.';
+  } else {
+    box.className = 'clash-box has-err';
+    box.innerHTML = '<strong>Clash Warning(s):</strong><ul style="margin:4px 0 0;padding-left:18px;">' +
+      issues.map(i => `<li>${i.msg}</li>`).join('') + '</ul>';
+  }
+}
+
+async function postApi(payload) {
+  const url = getApiUrl();
+  payload.pin = adminPin;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) {
+      alert('Error: ' + (json.error || 'Action failed'));
+    }
+    return json;
+  } catch (err) {
+    alert('Network Error: ' + err.message);
+    return { ok: false };
+  }
+}
+
+async function doSaveSlot() {
+  if (!editingSlot) return;
+  const slot = {
+    ...editingSlot,
+    Subject: document.getElementById('edSubject').value.trim(),
+    Paper_Type: document.getElementById('edType').value,
+    Room: document.getElementById('edRoom').value.trim(),
+    Faculty: document.getElementById('edFaculty').value.trim(),
+    Parallel_Group: document.getElementById('edParallel').value.trim()
+  };
+  if (!slot.Subject) return alert('Please enter a Subject / Paper name.');
+  const action = editingSlot.isNew ? 'addSlot' : 'updateSlot';
+  delete slot.isNew;
+  const res = await postApi({ action, slot });
+  if (res.ok) {
+    closeModal();
+    showToast('Saved to PDUAM_Routine_DB!');
+    loadData();
+  }
+}
+
+async function doSwap() {
+  const targetId = document.getElementById('swapTarget').value;
+  if (!editingSlot || !targetId) return;
+  const res = await postApi({ action: 'swapSlots', slotIdA: editingSlot.Slot_ID, slotIdB: targetId });
+  if (res.ok) {
+    closeModal();
+    showToast('Slots swapped cleanly!');
+    loadData();
+  }
+}
+
+async function doDeleteSlot() {
+  if (!editingSlot || editingSlot.isNew) return;
+  if (!confirm(`Delete slot ${editingSlot.Slot_ID}?`)) return;
+  const res = await postApi({ action: 'deleteSlot', slotId: editingSlot.Slot_ID });
+  if (res.ok) {
+    closeModal();
+    showToast('Slot deleted.');
+    loadData();
+  }
+}
+
+/* ---------------- OFFICIAL A4 LANDSCAPE PRINT ---------------- */
+
+function printOfficial(streamChoice) {
+  const term = document.getElementById('selTerm').value;
+  const termRows = routineData.filter(r => r.Term === term);
+  const lookup = {};
+  termRows.forEach(r => { lookup[`${r.Day}|${r.Class_Sem}|${r.Period_No}`] = r; });
+
+  const classes = getClassOrder(term).filter(c => {
+    if (streamChoice === 'ALL') return true;
+    const isArts = c.includes('Arts') || c.startsWith('BA');
+    return streamChoice === 'Arts' ? isArts : !isArts;
+  });
+
+  const streamLabel = streamChoice === 'ALL' ? 'ARTS & SCIENCE STREAMS' : `${streamChoice.toUpperCase()} STREAM`;
+  const roomNotes = roomMapData
+    .filter(r => classes.includes(r.Class_Sem) && r.Default_Room)
+    .map(r => `<span><strong>${r.Class_Sem}:</strong> ${r.Default_Room}</span>`)
+    .join('');
+
+  let html = `
+    <div class="p-header">
+      <img src="../assets/govt_logo.png" onerror="this.style.display='none'" />
+      <div>
+        <h2>Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga</h2>
+        <p>Goalpara, Assam · Affiliated to Gauhati University</p>
+        <p style="font-weight:700;margin-top:2px;">MASTER CLASS ROUTINE — ${term.toUpperCase()} SEMESTER (${streamLabel})</p>
+      </div>
+    </div>
+    <table class="p-table">
+      <thead><tr><th>Day</th><th>Class / Sem</th>${PERIODS.map(p => `<th>${p}</th>`).join('')}</tr></thead>
+      <tbody>
+  `;
+
+  DAYS.forEach(day => {
+    const maxP = day === 'Saturday' ? 5 : 7;
+    classes.forEach((cls, idx) => {
+      html += `<tr>`;
+      if (idx === 0) html += `<td rowspan="${classes.length}" style="font-weight:700;">${day.slice(0, 3).toUpperCase()}</td>`;
+      html += `<td class="p-cls">${cls}</td>`;
+      for (let p = 1; p <= 7; p++) {
+        if (p > maxP) { html += `<td>—</td>`; continue; }
+        const s = lookup[`${day}|${cls}|${p}`];
+        if (!s) { html += `<td></td>`; continue; }
+        const pCls = s.Paper_Type === 'Pure Major' ? 'p-major' : (s.Subject === 'General Studies' ? 'p-gs' : '');
+        html += `<td class="${pCls}">${s.Subject}</td>`;
+      }
+      html += `</tr>`;
+    });
+  });
+
+  html += `</tbody></table>`;
+  if (roomNotes) {
+    html += `<div class="p-rooms"><strong>Room Allocation:</strong> ${roomNotes} <span><strong>HS Comp. Sc.:</strong> 9A</span></div>`;
+  }
+  html += `
+    <div class="p-sigs">
+      <div>Academic Coordinator / Vice Principal<br><span style="font-weight:400;">PDUAM, Amjonga</span></div>
+      <div style="text-align:right;">Principal<br><span style="font-weight:400;">PDUAM, Amjonga</span></div>
+    </div>
+  `;
+
+  document.getElementById('printArea').innerHTML = html;
+  window.print();
+}
+
+// Auto-init
+window.addEventListener('DOMContentLoaded', loadData);
+</script>
+</body>
+</html>
