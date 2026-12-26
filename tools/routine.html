@@ -458,6 +458,17 @@ let activeLeaves = []; // optional live overlay if LEAVE_API_URL exists in confi
 let isAdmin = false;
 let adminPin = sessionStorage.getItem('pduam_routine_pin') || '';
 let editingSlot = null;
+const IS_PUBLIC_MODE = new URLSearchParams(window.location.search).get('mode') === 'public';
+
+function applyPublicMode() {
+  if (!IS_PUBLIC_MODE) return;
+  document.getElementById('adminBadge').style.display = 'none';
+  document.getElementById('btnAdminToggle').style.display = 'none';
+  document.getElementById('btnAddSlot').style.display = 'none';
+  // Hide admin-only Clash Audit tab; keep Grid, Filter, Free Rooms & read-only Room Map visible
+  const auditBtn = document.querySelector(".tab[onclick*=\"'audit'\"]");
+  if (auditBtn) auditBtn.style.display = 'none';
+}
 
 function getApiUrl() {
   if (window.CONFIG && window.CONFIG.ROUTINE_API_URL) return window.CONFIG.ROUTINE_API_URL;
@@ -1271,7 +1282,7 @@ function printOfficial(streamChoice) {
 }
 
 // Auto-init
-window.addEventListener('DOMContentLoaded', loadData);
+window.addEventListener('DOMContentLoaded', () => { applyPublicMode(); loadData(); });
 </script>
 </body>
 </html>
