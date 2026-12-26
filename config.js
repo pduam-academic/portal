@@ -8,6 +8,7 @@ window.APP_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwSx09t0_E-sNm0YDJdCtKR-9-B3KA7LuZ8jP255yOSjrFBe5XqrRmyLTVS8Y9W3VxU/exec',
   LEAVE_API_URL: 'https://script.google.com/macros/s/AKfycbwO1UFIsl9H4dN9KvEFDaHKGYuc39N7cHnPKQfrLDe9kgpK-xkwEp_c40gjbxsyNqpVFw/exec',
   STUDENT_API_URL: 'https://script.google.com/macros/s/AKfycbyiPeXrHiNGfTAxulHfLUedUaCAP3bJ-gPHMqxvW_v5Mts-XPFZAYTqEP49a7fSUEDX/exec',
+  LETTER_API_URL: 'https://script.google.com/macros/s/AKfycbxaParTuRIUJ4wWG2fuw6w23wsUPd7PtD0MPjFQdjFFkXobuntYccM6Flez1CfAKqA_6w/exec',
 
   // Institutional Branding
   COLLEGE_NAME: 'Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya',
@@ -171,6 +172,15 @@ window.APP_CONFIG = {
       adminOnly: false,
       anyPermissions: ['SUBMIT_EXAMINER', 'SUBMIT_QP', 'DOWNLOAD_FOIL']
     },
+    {
+    id: 'letter-generator',
+    title: 'Letters & Notices',
+    description: 'Draft official Principal/VP letters & notices with auto memo numbers, dispatch registers, and A4 print preview.',
+    href: 'tools/letter.html',
+    icon: 'file-text',
+    badge: 'Admin',
+    adminOnly: true
+  },
     {
       id: 'public-uploads',
       title: 'Public Documents',
