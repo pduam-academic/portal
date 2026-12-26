@@ -9,6 +9,7 @@ window.APP_CONFIG = {
   LEAVE_API_URL: 'https://script.google.com/macros/s/AKfycbwO1UFIsl9H4dN9KvEFDaHKGYuc39N7cHnPKQfrLDe9kgpK-xkwEp_c40gjbxsyNqpVFw/exec',
   STUDENT_API_URL: 'https://script.google.com/macros/s/AKfycbyiPeXrHiNGfTAxulHfLUedUaCAP3bJ-gPHMqxvW_v5Mts-XPFZAYTqEP49a7fSUEDX/exec',
   LETTER_API_URL: 'https://script.google.com/macros/s/AKfycbxaParTuRIUJ4wWG2fuw6w23wsUPd7PtD0MPjFQdjFFkXobuntYccM6Flez1CfAKqA_6w/exec',
+  ROUTINE_API_URL: 'https://script.google.com/macros/s/AKfycbzs9E65klRcIRAFNeShz084lQ7KUJelhfnI37ryUAcc0urfVPf_HQtSIhWqkbM2-Mtl/exec',
 
   // Institutional Branding
   COLLEGE_NAME: 'Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya',
@@ -172,6 +173,15 @@ window.APP_CONFIG = {
       adminOnly: false,
       anyPermissions: ['SUBMIT_EXAMINER', 'SUBMIT_QP', 'DOWNLOAD_FOIL']
     },
+    {
+  id: "class-routine",
+  title: "Master Class Routine",
+  description: "Interactive Odd & Even timetables, admin clash-checked editor, paper period counts & A4 PDF print.",
+  url: "tools/routine.html",
+  icon: "📅",
+  category: "Academic",
+  adminOnly: true // Change to false later if you want faculty to have read-only access (edits stay PIN-locked)
+},
     {
     id: 'letter-generator',
     title: 'Letters & Notices',
