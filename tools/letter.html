@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../assets/style.css">
   <style>
     .tab-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-    .tab-btn { padding:8px 14px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; font-weight:700; font-size:0.84rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .tab-btn { padding:8px 13px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; font-weight:700; font-size:0.83rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
     .tab-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); }
     .tab-count { background:#e2e8f0; color:#334155; font-size:0.72rem; font-weight:800; padding:1px 7px; border-radius:999px; }
     .tab-btn.active .tab-count { background:#fff; color:var(--brand); }
@@ -49,7 +49,7 @@
     .preview-shell { background:#cbd5e1; padding:16px; border-radius:10px; overflow-x:auto; }
     .preview-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:0.8rem; color:#1e293b; }
 
-    /* Exact A4 Printable Sheet */
+    /* Shared A4 Typography (used in both Live Preview and Direct Print Stage) */
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
@@ -59,60 +59,69 @@
       padding: 13mm 17mm 15mm 17mm;
       box-sizing: border-box;
       box-shadow: 0 8px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    .doc-content {
       font-family: 'Times New Roman', Times, 'Noto Serif Bengali', serif;
       font-size: 12pt;
       line-height: 1.48;
-      position: relative;
+      color: #000000;
     }
 
-    /* Letterhead common */
-    .lh-wrap { text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #000; margin-bottom: 12px; }
+    /* Letterhead */
+    .lh-wrap { text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #000; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
     .lh-logo { height: 54px; width: auto; display: block; margin: 0 auto 3px auto; object-fit: contain; }
     .lh-office { font-size: 12.5pt; font-weight: 700; letter-spacing: 0.3px; margin: 2px 0 1px 0; color: #000; }
     .lh-college { font-size: 13pt; font-weight: 700; letter-spacing: 0.2px; margin: 1px 0; color: #000; }
 
-    /* Principal Letterhead Specific (matches LetterHead_principal.pdf) */
     .lh-principal .lh-assamese { font-size: 13pt; font-weight: 700; margin: 2px 0; line-height: 1.3; color: #000; }
     .lh-principal .lh-addr { font-size: 11.5pt; font-weight: 700; margin: 1px 0 3px 0; color: #000; }
     .lh-principal .lh-contact { font-size: 9.2pt; font-weight: 700; font-style: italic; margin-top: 2px; color: #000; }
-    .lh-principal .lh-contact a, .lh-principal .lh-contact .lnk { color: #0000ee; text-decoration: underline; }
+    .lh-principal .lh-contact .lnk { color: #0000ee; text-decoration: underline; }
 
-    /* VP Letterhead Specific (matches Letter_ACAD_ADM_2026-27_02.pdf) */
     .lh-vp .lh-addr { font-size: 10.2pt; font-weight: 400; color: #222; margin: 2px 0 1px 0; letter-spacing: 0.2px; }
     .lh-vp .lh-contact { font-size: 9.8pt; font-weight: 400; color: #222; margin-top: 1px; }
 
-    /* Memo / Date Bar */
-    .doc-meta-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 10px 0 18px 0; font-size: 11.5pt; }
+    /* Memo / Date Row */
+    .doc-meta-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 10px 0 16px 0; font-size: 11.5pt; }
     .doc-memo { font-weight: 400; }
     .doc-date { text-align: right; white-space: nowrap; }
-    .blank-line { display: inline-block; border-bottom: 1px solid #000; min-width: 115px; height: 12px; vertical-align: baseline; }
+    .blank-line { display: inline-block; border-bottom: 1px solid #000; min-width: 110px; height: 11px; vertical-align: baseline; }
 
-    /* Recipient, Subject, Notice Heading */
-    .doc-to-block { margin-bottom: 14px; }
+    /* Recipient, Subject, Notice, Memorandum */
+    .doc-to-block { margin-bottom: 13px; break-inside: avoid; page-break-inside: avoid; }
     .doc-to-lines { padding-left: 34px; white-space: pre-line; margin-top: 2px; }
-    .doc-subject { margin: 14px 0 14px 0; text-align: justify; }
+    .doc-subject { margin: 13px 0; text-align: justify; }
     .doc-subject.vp-subj { padding-left: 22px; font-weight: 700; text-transform: uppercase; }
+    .doc-subject.memo-subj { font-weight: 700; }
+
     .doc-notice-heading { text-align: center; font-size: 13pt; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; letter-spacing: 0.6px; margin: 12px 0 16px 0; }
     .doc-notice-sub { text-align: center; font-size: 11.5pt; font-weight: 700; margin: -10px 0 14px 0; }
 
+    .doc-memo-heading { font-size: 12.5pt; font-weight: 700; letter-spacing: 0.3px; margin: 6px 0 12px 0; text-transform: uppercase; }
+    .doc-memo-title { font-size: 12pt; font-weight: 700; margin: 0 0 14px 0; line-height: 1.4; }
+
     /* Body */
     .doc-salutation { margin-bottom: 10px; }
-    .doc-body p { margin: 0 0 11px 0; text-align: justify; }
+    .doc-salutation.memo-sal { font-weight: 700; }
+    .doc-body p { margin: 0 0 11px 0; text-align: justify; orphans: 3; widows: 3; }
     .doc-body.indent-first p { text-indent: 34px; }
+    .doc-body ul, .doc-body ol { margin: 4px 0 12px 0; padding-left: 34px; text-align: justify; }
+    .doc-body li { margin-bottom: 4px; }
     .doc-closing { margin-top: 10px; }
 
-    /* Signatory Block */
-    .doc-sig-wrap { display: flex; justify-content: flex-end; margin-top: 26px; }
+    /* Signatory Block — stays strictly at end (last page) and never splits */
+    .doc-sig-wrap { display: flex; justify-content: flex-end; margin-top: 24px; break-inside: avoid; page-break-inside: avoid; }
     .doc-sig-box { text-align: center; min-width: 210px; line-height: 1.35; }
     .doc-sig-box.vp-align { text-align: right; }
     .doc-sig-space { height: 42px; }
     .doc-sig-name { font-weight: 700; }
 
     /* Enclosures & Copy To */
-    .doc-enclo { margin-top: 18px; font-size: 11pt; }
+    .doc-enclo { margin-top: 16px; font-size: 11pt; break-inside: avoid; page-break-inside: avoid; }
     .doc-enclo ol, .doc-copy-list { margin: 4px 0 0 0; padding-left: 24px; }
     .doc-enclo li, .doc-copy-list li { margin-bottom: 3px; }
-    .doc-copy-section { margin-top: 24px; padding-top: 10px; border-top: 1px dashed #94a3b8; font-size: 11pt; }
+    .doc-copy-section { margin-top: 22px; padding-top: 10px; border-top: 1px dashed #94a3b8; font-size: 11pt; break-inside: avoid; page-break-inside: avoid; }
     .doc-copy-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 
     /* Register & Settings tables */
@@ -129,16 +138,31 @@
     .pill-fp { background:#dcfce7; color:#166534; }
     .pill-pr { background:#fef3c7; color:#92400e; }
 
-    /* Clean A4 Print Output */
-    @page { size: A4 portrait; margin: 13mm 16mm 14mm 16mm; }
+    /* Dedicated Print Stage (hidden on screen, sole content on print) */
+    #direct-print-stage { display: none; }
+
+    /* ZERO browser header/footer text + repeating clean A4 margins on every page */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
     @media print {
-      body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      header, footer, #status-strip, #toast, .tab-bar, .editor-panel, .preview-toolbar,
-      #view-registers, #view-templates, #view-settings { display: none !important; }
-      main.page-container { max-width: none !important; margin: 0 !important; padding: 0 !important; }
-      .workspace { display: block !important; }
-      .preview-shell { background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
-      .a4-sheet { width: auto !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      header, footer, main.page-container { display: none !important; }
+      #direct-print-stage { display: block !important; width: 100% !important; background: #ffffff !important; }
+      table.print-frame { width: 100%; border-collapse: collapse; border: 0; }
+      table.print-frame thead { display: table-header-group; }
+      table.print-frame tfoot { display: table-footer-group; }
+      table.print-frame td { padding: 0; border: 0; }
+      .page-top-spacer { height: 13mm; }
+      .page-bottom-spacer { height: 14mm; }
+      td.print-frame-body { padding: 0 17mm !important; vertical-align: top; }
       .doc-copy-section { border-top: none !important; }
     }
   </style>
@@ -150,18 +174,19 @@
     <div id="status-strip" class="status-strip"></div>
     <div id="toast" class="toast-box"></div>
 
-    <!-- Main 7-Tab Bar: 4 Document Composers + Dispatch Registers + Templates + Settings -->
+    <!-- Main Tab Bar -->
     <div class="tab-bar" id="main-tabs">
       <button class="tab-btn active" data-mode="VP_LETTER">1. VP Letter</button>
       <button class="tab-btn" data-mode="FOR_PRINCIPAL">2. For Principal</button>
       <button class="tab-btn" data-mode="PRINCIPAL">3. Principal Letter</button>
       <button class="tab-btn" data-mode="VP_NOTICE">4. Notice (VP)</button>
+      <button class="tab-btn" data-mode="MEMORANDUM">5. Memorandum</button>
       <button class="tab-btn" data-mode="REGISTERS">Dispatch Registers <span class="tab-count" id="reg-total-badge">0</span></button>
       <button class="tab-btn" data-mode="TEMPLATES">Templates</button>
       <button class="tab-btn" data-mode="SETTINGS">Settings</button>
     </div>
 
-    <!-- COMPOSER WORKSPACE (shared cleanly across tabs 1-4) -->
+    <!-- COMPOSER WORKSPACE -->
     <section id="view-composer" class="workspace">
       <div class="editor-panel">
         <div id="editor-banner" class="editor-banner">
@@ -175,33 +200,53 @@
           </div>
         </div>
 
-        <!-- Edit-existing notice bar -->
         <div id="edit-existing-bar" class="editor-banner edit-mode" style="display:none;">
           <div>
             <strong>Editing Logged Record:</strong> <span id="edit-rec-label"></span><br>
-            <span style="font-size:0.74rem;">Saving will update this record in-place with the <strong>same Memo No.</strong> (no new number generated).</span>
+            <span style="font-size:0.74rem;">Saving updates this entry in-place with the <strong>same Memo No.</strong></span>
           </div>
           <button class="btn btn-sm" type="button" onclick="cancelEditRecord()">Start Fresh</button>
         </div>
 
-        <!-- Load Preset / Template row -->
         <div class="field">
           <label for="sel-template">Load Saved Template</label>
           <div style="display:flex;gap:6px;">
             <select id="sel-template" onchange="applySelectedTemplate()">
-              <option value="">-- Choose a template for this mode --</option>
+              <option value="">-- Choose a saved template --</option>
             </select>
             <button class="btn btn-sm" type="button" onclick="clearComposer(false)" title="Reset fields">Reset</button>
           </div>
         </div>
 
-        <!-- Principal 2-format Memo Dropdown (shown ONLY on Principal Letter tab) -->
-        <div id="wrap-pr-fmt" class="field" style="display:none;">
-          <label for="f-pr-fmt">Principal Memo Number Format *</label>
-          <select id="f-pr-fmt" onchange="renderPreview()"></select>
+        <!-- Memorandum Issued-Under selector (shown ONLY on Memorandum tab) -->
+        <div id="wrap-memo-signer" class="row-2" style="display:none;">
+          <div class="field">
+            <label for="f-memo-signer">Issued Under (Letterhead &amp; Register)</label>
+            <select id="f-memo-signer" onchange="onMemoSignerChange()">
+              <option value="PRINCIPAL">Principal (Own Signatory)</option>
+              <option value="FOR_PRINCIPAL">For Principal (On Behalf)</option>
+              <option value="VP">Vice-Principal (Own Capacity)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-memo-heading">Heading Text</label>
+            <input type="text" id="f-memo-heading" value="MEMORANDUM" oninput="renderPreview()">
+          </div>
         </div>
 
-        <!-- Notice Heading Selector (shown ONLY on VP Notice tab) -->
+        <!-- Memorandum Title (shown ONLY on Memorandum tab) -->
+        <div id="wrap-memo-title" class="field" style="display:none;">
+          <label for="f-memo-title">Memorandum Title (Bold, below MEMORANDUM)</label>
+          <textarea id="f-memo-title" rows="2" placeholder="e.g. Seeking Upgradation of Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga, Goalpara, into a University" oninput="renderPreview()"></textarea>
+        </div>
+
+        <!-- Principal 2-format Memo Dropdown -->
+        <div id="wrap-pr-fmt" class="field" style="display:none;">
+          <label for="f-pr-fmt">Principal Memo Number Format *</label>
+          <select id="f-pr-fmt" onchange="updateBanner(); renderPreview();"></select>
+        </div>
+
+        <!-- Notice Heading Selector (VP Notice tab) -->
         <div id="wrap-notice-head" class="row-2" style="display:none;">
           <div class="field">
             <label for="f-notice-type">Heading</label>
@@ -218,7 +263,7 @@
           </div>
         </div>
 
-        <!-- Date & Optional Manual Memo (Principal) -->
+        <!-- Date & Optional Manual Memo / Date Style -->
         <div class="row-2">
           <div class="field">
             <label for="f-date" id="lbl-date">Date</label>
@@ -226,7 +271,7 @@
           </div>
           <div class="field" id="wrap-manual-memo" style="display:none;">
             <label for="f-manual-suffix">Manual Suffix (leave blank for office)</label>
-            <input type="text" id="f-manual-suffix" placeholder="Leave blank after slash" oninput="renderPreview()">
+            <input type="text" id="f-manual-suffix" placeholder="Leave blank after slash" oninput="updateBanner(); renderPreview();">
           </div>
           <div class="field" id="wrap-date-style">
             <label for="f-date-style">Date Format on Sheet</label>
@@ -237,11 +282,11 @@
           </div>
         </div>
 
-        <!-- Letter-only fields (hidden in VP Notice mode) -->
+        <!-- Recipient, Subject, Salutation, Closing (Letters & Memorandums) -->
         <div id="wrap-letter-fields">
           <div class="field">
             <label for="f-recipient">To (Recipient Block)</label>
-            <textarea id="f-recipient" rows="3" placeholder="All Heads of the Departments,&#10;Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga" oninput="renderPreview()"></textarea>
+            <textarea id="f-recipient" rows="3" placeholder="Hon'ble Chief Minister of Assam&#10;Government of Assam&#10;Dispur, Guwahati – 781006" oninput="renderPreview()"></textarea>
           </div>
 
           <div class="field">
@@ -267,7 +312,7 @@
             <span>Body Drafting Helper (Zero API Key)</span>
             <span id="ai-status" style="font-weight:600;font-size:0.72rem;color:#6d28d9;"></span>
           </div>
-          <input type="text" id="ai-brief" placeholder="Short bullet/instruction (e.g. inform HoDs to submit internal marks by 5 Jan)" style="width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid #c4b5fd;border-radius:6px;font-size:0.82rem;margin-bottom:7px;">
+          <input type="text" id="ai-brief" placeholder="Short instruction (e.g. request upgradation / inform HoDs about exam dates)" style="width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid #c4b5fd;border-radius:6px;font-size:0.82rem;margin-bottom:7px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-sm" type="button" onclick="draftWithPuter()">Draft with Puter.js</button>
             <button class="btn btn-sm" type="button" onclick="copyPromptAndOpenGemini()">Copy Prompt &amp; Open Gemini</button>
@@ -275,8 +320,8 @@
         </div>
 
         <div class="field">
-          <label for="f-body">Body Text (separate paragraphs with a blank line; use **bold** for emphasis)</label>
-          <textarea id="f-body" rows="8" placeholder="Write the letter or notice body here..." oninput="renderPreview()"></textarea>
+          <label for="f-body">Body Text (blank line = new paragraph · **bold** · "- " bullets · "1. " numbered)</label>
+          <textarea id="f-body" rows="8" placeholder="Write the letter, notice, or memorandum body here..." oninput="renderPreview()"></textarea>
         </div>
 
         <!-- Enclosures -->
@@ -313,9 +358,9 @@
         </div>
 
         <div class="action-bar">
-          <button type="button" id="btn-log-print" class="btn btn-primary" onclick="saveAndPrint(true)">Log &amp; Print / Save PDF</button>
+          <button type="button" id="btn-log-print" class="btn btn-primary" onclick="saveAndPrint(true)">Log &amp; Download PDF</button>
           <button type="button" id="btn-log-only" class="btn" onclick="saveAndPrint(false)">Log Only</button>
-          <button type="button" class="btn" onclick="window.print()">Print Preview Only</button>
+          <button type="button" class="btn" onclick="printCurrentComposer()">Print Preview Only</button>
           <button type="button" class="btn" onclick="saveCurrentAsTemplate()">Save as Template</button>
         </div>
       </div>
@@ -324,19 +369,19 @@
       <div class="preview-shell">
         <div class="preview-toolbar">
           <strong>Live A4 Print Preview</strong>
-          <span>Use <strong>Ctrl+P → Save as PDF</strong> (Margins: Default/None, Headers &amp; Footers: Off)</span>
+          <span>Browser headers &amp; URLs are auto-suppressed · Signatory stays on last page</span>
         </div>
         <div id="a4-preview" class="a4-sheet"></div>
       </div>
     </section>
 
-    <!-- DISPATCH REGISTERS VIEW (3 Separate Tabs Visible Inside Portal) -->
+    <!-- DISPATCH REGISTERS VIEW -->
     <section id="view-registers" style="display:none;">
       <div class="panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h3 style="margin:0;">Dispatch Registers</h3>
-            <div style="font-size:0.78rem;color:var(--muted);">Deleting a logged letter removes its dispatch entry and frees that exact Memo No. for reuse by the next letter.</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Download any logged letter directly as PDF, edit in-place with the same Memo No., or delete to free its serial for reuse.</div>
           </div>
           <div class="act-row">
             <button class="btn btn-sm" type="button" onclick="exportRegisterCsv()">Export CSV</button>
@@ -384,7 +429,7 @@
       <div class="panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h3 style="margin:0;">Saved Reusable Templates</h3>
-          <span style="font-size:0.8rem;color:var(--muted);">Compose any letter/notice and click <strong>Save as Template</strong> to add new formats here.</span>
+          <span style="font-size:0.8rem;color:var(--muted);">Compose any letter, notice, or memorandum and click <strong>Save as Template</strong>.</span>
         </div>
         <div class="tbl-wrap">
           <table class="data-tbl">
@@ -400,12 +445,15 @@
     <!-- SETTINGS MANAGER -->
     <section id="view-settings" style="display:none;">
       <div class="panel-card">
-        <h3 style="margin-top:0;">Letterhead, Logo &amp; Memo Prefix Settings</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">Letterhead, Logo &amp; Memo Prefix Settings</h3>
+          <button type="button" class="btn btn-sm" onclick="fillRecommendedDefaults()">Load Updated PDUAM Defaults</button>
+        </div>
         <form id="settings-form" onsubmit="saveSettingsForm(event)">
           <div class="row-2">
             <div class="field">
               <label for="s-logo">Assam Govt Logo Path / URL</label>
-              <input type="text" id="s-logo" placeholder="../assets/assam-govt-logo.png">
+              <input type="text" id="s-logo" placeholder="../assets/govt_logo.png">
             </div>
             <div class="field">
               <label for="s-college">College Name (English)</label>
@@ -491,6 +539,15 @@
     </section>
   </main>
 
+  <!-- Dedicated Print Container (only element printed; eliminates all browser headers/footers) -->
+  <div id="direct-print-stage">
+    <table class="print-frame">
+      <thead><tr><td><div class="page-top-spacer"></div></td></tr></thead>
+      <tbody><tr><td class="print-frame-body" id="direct-print-body"></td></tr></tbody>
+      <tfoot><tr><td><div class="page-bottom-spacer"></div></td></tr></tfoot>
+    </table>
+  </div>
+
   <footer class="site-footer" id="site-footer"></footer>
 
   <script src="../config.js"></script>
@@ -498,10 +555,11 @@
   <script>
     var STATE = null;
     var AUTH_CREDS = null;
-    var CURRENT_MODE = 'VP_LETTER'; // VP_LETTER | FOR_PRINCIPAL | PRINCIPAL | VP_NOTICE | REGISTERS | TEMPLATES | SETTINGS
+    var CURRENT_MODE = 'VP_LETTER'; // VP_LETTER | FOR_PRINCIPAL | PRINCIPAL | VP_NOTICE | MEMORANDUM | REGISTERS | TEMPLATES | SETTINGS
     var ACTIVE_REG_TAB = 'VP';
-    var EDITING_RECORD = null;      // { signMode, recordId, memoNo, serialNo, calendarYear } when editing in-place
-    var YEAR_SERIAL_CACHE = {};     // year -> peekNextSerial response
+    var EDITING_RECORD = null;
+    var YEAR_SERIAL_CACHE = {};
+    var ORIGINAL_DOC_TITLE = document.title;
     var cfg = window.APP_CONFIG || {};
 
     function esc(s) {
@@ -521,6 +579,11 @@
     function todayIso() {
       var d = new Date();
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+
+    function dmyToIso(str) {
+      var m = String(str || '').trim().match(/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})$/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (/^\d{4}-\d{2}-\d{2}$/.test(str) ? str : '');
     }
 
     function fmtSlashDMY(iso) {
@@ -589,7 +652,7 @@
           principalFormats: STATE.principalFormats
         };
         document.getElementById('status-strip').innerHTML =
-          '<div class="strip-left"><strong>' + esc(STATE.user.fullName) + '</strong> · <span class="pill pill-fp">ADMIN</span> · Official Letter &amp; Notice Generator</div>' +
+          '<div class="strip-left"><strong>' + esc(STATE.user.fullName) + '</strong> · <span class="pill pill-fp">ADMIN</span> · Official Letters, Notices &amp; Memorandums</div>' +
           '<div class="strip-right"><a href="../portal.html" class="btn btn-sm">Dashboard</a></div>';
 
         updateRegisterCounts();
@@ -603,9 +666,12 @@
       }
     }
 
-    function signModeForTab(tabMode) {
-      if (tabMode === 'FOR_PRINCIPAL') return 'FOR_PRINCIPAL';
-      if (tabMode === 'PRINCIPAL') return 'PRINCIPAL';
+    function activeSignMode() {
+      if (CURRENT_MODE === 'MEMORANDUM') {
+        return document.getElementById('f-memo-signer').value || 'PRINCIPAL';
+      }
+      if (CURRENT_MODE === 'FOR_PRINCIPAL') return 'FOR_PRINCIPAL';
+      if (CURRENT_MODE === 'PRINCIPAL') return 'PRINCIPAL';
       return 'VP';
     }
 
@@ -617,12 +683,29 @@
 
     async function onDateChanged() {
       var yr = getActiveYearForForm();
-      if (STATE && !YEAR_SERIAL_CACHE[yr] && (CURRENT_MODE === 'VP_LETTER' || CURRENT_MODE === 'VP_NOTICE' || CURRENT_MODE === 'FOR_PRINCIPAL' || CURRENT_MODE === 'PRINCIPAL')) {
+      if (STATE && !YEAR_SERIAL_CACHE[yr]) {
         try {
           var peek = await letterApi('peeknextserial', { year: yr });
           YEAR_SERIAL_CACHE[yr] = peek;
           populatePrincipalFormats();
         } catch (ignore) {}
+      }
+      updateBanner();
+      renderPreview();
+    }
+
+    function onMemoSignerChange() {
+      var sm = activeSignMode();
+      var isPr = (sm === 'PRINCIPAL');
+      document.getElementById('wrap-pr-fmt').style.display = isPr ? '' : 'none';
+      document.getElementById('wrap-manual-memo').style.display = isPr ? '' : 'none';
+      document.getElementById('wrap-date-style').style.display = isPr ? 'none' : '';
+      document.getElementById('lbl-date').textContent = isPr
+        ? 'Date (Leave blank for manual date on Principal letterhead)'
+        : 'Date';
+      if (!EDITING_RECORD) {
+        document.getElementById('f-date').value = isPr ? '' : todayIso();
+        document.getElementById('f-date-style').value = (sm === 'VP') ? 'DMY_SLASH' : 'DATED_AMJONGA';
       }
       updateBanner();
       renderPreview();
@@ -637,7 +720,7 @@
       sel.innerHTML = fmts.map(function(f) {
         return '<option value="' + esc(f.slot) + '">' + esc(f.label) + ' — ' + esc(f.resolvedPrefix) + '</option>';
       }).join('');
-      if (cur) sel.value = cur;
+      if (cur && fmts.some(function(f) { return String(f.slot) === String(cur); })) sel.value = cur;
     }
 
     function populateTemplateDropdown() {
@@ -667,7 +750,7 @@
         b.classList.toggle('active', b.getAttribute('data-mode') === mode);
       });
 
-      var isComposer = ['VP_LETTER', 'FOR_PRINCIPAL', 'PRINCIPAL', 'VP_NOTICE'].indexOf(mode) !== -1;
+      var isComposer = ['VP_LETTER', 'FOR_PRINCIPAL', 'PRINCIPAL', 'VP_NOTICE', 'MEMORANDUM'].indexOf(mode) !== -1;
       document.getElementById('view-composer').style.display = isComposer ? '' : 'none';
       document.getElementById('view-registers').style.display = mode === 'REGISTERS' ? '' : 'none';
       document.getElementById('view-templates').style.display = mode === 'TEMPLATES' ? '' : 'none';
@@ -676,9 +759,18 @@
       if (!isComposer || !STATE) return;
 
       var isNotice = mode === 'VP_NOTICE';
-      var isPr = mode === 'PRINCIPAL';
-      var isFp = mode === 'FOR_PRINCIPAL';
+      var isMemo = mode === 'MEMORANDUM';
+      if (isMemo && !keepEditing) {
+        document.getElementById('f-memo-signer').value = 'PRINCIPAL';
+        document.getElementById('f-memo-heading').value = 'MEMORANDUM';
+      }
 
+      var sm = activeSignMode();
+      var isPr = (sm === 'PRINCIPAL');
+      var isFp = (sm === 'FOR_PRINCIPAL');
+
+      document.getElementById('wrap-memo-signer').style.display = isMemo ? '' : 'none';
+      document.getElementById('wrap-memo-title').style.display = isMemo ? '' : 'none';
       document.getElementById('wrap-pr-fmt').style.display = isPr ? '' : 'none';
       document.getElementById('wrap-manual-memo').style.display = isPr ? '' : 'none';
       document.getElementById('wrap-notice-head').style.display = isNotice ? '' : 'none';
@@ -686,14 +778,14 @@
       document.getElementById('wrap-date-style').style.display = isPr ? 'none' : '';
 
       document.getElementById('lbl-date').textContent = isPr
-        ? 'Date (Leave blank for manual date on Principal letter)'
+        ? 'Date (Leave blank for manual date on Principal letterhead)'
         : 'Date';
 
       if (!keepEditing) {
         document.getElementById('f-date').value = isPr ? '' : todayIso();
-        document.getElementById('f-date-style').value = isFp ? 'DATED_AMJONGA' : 'DMY_SLASH';
-        document.getElementById('f-closing').value = (isPr || isFp) ? 'Yours Faithfully,' : 'Thanking you.';
-        document.getElementById('f-salutation').value = isPr ? 'Respected Sir/Madam,' : 'Sir/Madam,';
+        document.getElementById('f-date-style').value = (isFp || isPr) ? 'DATED_AMJONGA' : 'DMY_SLASH';
+        document.getElementById('f-closing').value = (isPr || isFp || isMemo) ? 'Yours Faithfully,' : 'Thanking you.';
+        document.getElementById('f-salutation').value = (isPr || isMemo) ? 'Respected Sir,' : 'Sir/Madam,';
         document.getElementById('f-manual-suffix').value = '';
       }
 
@@ -715,15 +807,15 @@
         return { memoNo: EDITING_RECORD.memoNo, isReusedGap: false, isManualBlank: false };
       }
 
-      if (CURRENT_MODE === 'VP_LETTER' || CURRENT_MODE === 'VP_NOTICE') {
+      var sm = activeSignMode();
+      if (sm === 'VP') {
         var vp = yrData && yrData.VP;
         return { memoNo: vp ? vp.nextMemoNo : 'ACAD/ADM/' + yr + '/01', isReusedGap: !!(vp && vp.isReusedGap), isManualBlank: false };
       }
-      if (CURRENT_MODE === 'FOR_PRINCIPAL') {
+      if (sm === 'FOR_PRINCIPAL') {
         var fp = yrData && yrData.FOR_PRINCIPAL;
         return { memoNo: fp ? fp.nextMemoNo : 'PDUAM/ACAD/' + yr + '/01', isReusedGap: !!(fp && fp.isReusedGap), isManualBlank: false };
       }
-      // PRINCIPAL
       var slot = document.getElementById('f-pr-fmt').value || '1';
       var fmts = (yrData && yrData.principalFormats) || [];
       var chosen = fmts.find(function(f) { return String(f.slot) === String(slot); }) || fmts[0];
@@ -733,11 +825,13 @@
     }
 
     function updateBanner() {
+      var sm = activeSignMode();
       var titles = {
         VP_LETTER: ['VP Official Letter', 'VP Letterhead · Auto Date · Incremental VP Memo No.'],
         FOR_PRINCIPAL: ['Letter — For Principal (On Behalf)', 'Principal Letterhead · Auto Date · Separate Incremental Memo No.'],
         PRINCIPAL: ['Letter — Principal Own Signatory', 'Principal Letterhead · Blank Date · Manual Number After Slash'],
-        VP_NOTICE: ['Notice / Office Order (VP Letterhead)', 'VP Letterhead · Auto Date · Shared VP Incremental Memo No.']
+        VP_NOTICE: ['Notice / Office Order (VP Letterhead)', 'VP Letterhead · Auto Date · Shared VP Incremental Memo No.'],
+        MEMORANDUM: ['Memorandum (' + (sm === 'PRINCIPAL' ? 'Principal' : (sm === 'FOR_PRINCIPAL' ? 'For Principal' : 'VP')) + ')', 'Multi-page ready · Signatory on last page only']
       };
       var t = titles[CURRENT_MODE] || ['', ''];
       document.getElementById('banner-title').textContent = t[0];
@@ -752,12 +846,12 @@
       if (EDITING_RECORD) {
         editBar.style.display = 'flex';
         document.getElementById('edit-rec-label').textContent = EDITING_RECORD.memoNo + ' (' + EDITING_RECORD.recordId + ')';
-        document.getElementById('btn-log-print').textContent = 'Update & Print (Same No.)';
+        document.getElementById('btn-log-print').textContent = 'Update & Download PDF (Same No.)';
         document.getElementById('btn-log-only').textContent = 'Update Record Only';
       } else {
         editBar.style.display = 'none';
-        document.getElementById('btn-log-print').textContent = CURRENT_MODE === 'PRINCIPAL' ? 'Save to Log & Print' : 'Log & Print / Save PDF';
-        document.getElementById('btn-log-only').textContent = CURRENT_MODE === 'PRINCIPAL' ? 'Save to Log Only' : 'Log Only';
+        document.getElementById('btn-log-print').textContent = sm === 'PRINCIPAL' ? 'Save to Log & Download PDF' : 'Log & Download PDF';
+        document.getElementById('btn-log-only').textContent = sm === 'PRINCIPAL' ? 'Save to Log Only' : 'Log Only';
       }
     }
 
@@ -776,20 +870,33 @@
       renderPreview();
     }
 
+    /* ================= SHARED PURE DOCUMENT RENDERER ================= */
+    function formatInlineText(txt) {
+      return esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
     function formatBodyHtml(text) {
-      var blocks = String(text || '').trim().split(/\n\s*\n/).filter(function(p) { return p.trim(); });
-      if (!blocks.length) return '<p style="color:#94a3b8;font-style:italic;">[Letter / Notice body will appear here...]</p>';
-      return blocks.map(function(p) {
-        var safe = esc(p.trim())
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\n/g, '<br>');
-        return '<p>' + safe + '</p>';
+      var rawBlocks = String(text || '').trim().split(/\n\s*\n/).filter(function(p) { return p.trim(); });
+      if (!rawBlocks.length) return '<p style="color:#94a3b8;font-style:italic;">[Document body will appear here...]</p>';
+
+      return rawBlocks.map(function(block) {
+        var lines = block.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+        if (lines.length && lines.every(function(l) { return /^[-•*]\s+/.test(l); })) {
+          return '<ul>' + lines.map(function(l) {
+            return '<li>' + formatInlineText(l.replace(/^[-•*]\s+/, '')) + '</li>';
+          }).join('') + '</ul>';
+        }
+        if (lines.length && lines.every(function(l) { return /^\d+[\.\)]\s+/.test(l); })) {
+          return '<ol>' + lines.map(function(l) {
+            return '<li>' + formatInlineText(l.replace(/^\d+[\.\)]\s+/, '')) + '</li>';
+          }).join('') + '</ol>';
+        }
+        return '<p>' + lines.map(formatInlineText).join('<br>') + '</p>';
       }).join('');
     }
 
-    function buildSignatoryHtml(s, isVpHead, isFp, isPr) {
-      var closing = document.getElementById('f-closing').value.trim();
-      if (isVpHead) {
+    function buildSignatoryBlock(s, signMode, closingText, includeClosing) {
+      if (signMode === 'VP') {
         return '<div class="doc-sig-wrap"><div class="doc-sig-box vp-align">' +
           '<div class="doc-sig-space"></div>' +
           '<div class="doc-sig-name">' + esc(s.VP_NAME || 'Dr. Hari Prasad Goutam') + '</div>' +
@@ -797,9 +904,9 @@
           '<div>' + esc(s.VP_PLACE || 'PDUAM, Amjonga') + '</div>' +
         '</div></div>';
       }
-      if (isFp) {
+      if (signMode === 'FOR_PRINCIPAL') {
         return '<div class="doc-sig-wrap"><div class="doc-sig-box">' +
-          (closing ? '<div style="margin-bottom:4px;">' + esc(closing) + '</div>' : '') +
+          (includeClosing && closingText ? '<div style="margin-bottom:4px;">' + esc(closingText) + '</div>' : '') +
           '<div class="doc-sig-space"></div>' +
           '<div class="doc-sig-name">(' + esc(s.VP_NAME || 'Dr. Hari Prasad Goutam') + ')</div>' +
           '<div>' + esc(s.VP_TITLE || 'Vice-Principal,') + '</div>' +
@@ -807,9 +914,8 @@
           '<div>' + esc(s.PRINCIPAL_PLACE || 'PDUAM, Amjonga, Goalpara') + '</div>' +
         '</div></div>';
       }
-      // Principal own signatory (matches LetterHead_principal.pdf)
       return '<div class="doc-sig-wrap"><div class="doc-sig-box">' +
-        (closing ? '<div style="margin-bottom:4px;">' + esc(closing) + '</div>' : '') +
+        (includeClosing && closingText ? '<div style="margin-bottom:4px;">' + esc(closingText) + '</div>' : '') +
         '<div class="doc-sig-space"></div>' +
         '<div>(' + esc(s.PRINCIPAL_NAME || 'Dr. Navajyoti Sarmah') + ')</div>' +
         '<div>' + esc(s.PRINCIPAL_TITLE || 'Principal,') + '</div>' +
@@ -817,25 +923,35 @@
       '</div></div>';
     }
 
-    function renderPreview() {
-      if (!STATE) return;
-      var s = STATE.settings || {};
-      var isVpHead = (CURRENT_MODE === 'VP_LETTER' || CURRENT_MODE === 'VP_NOTICE');
-      var isNotice = (CURRENT_MODE === 'VP_NOTICE');
-      var isFp = (CURRENT_MODE === 'FOR_PRINCIPAL');
-      var isPr = (CURRENT_MODE === 'PRINCIPAL');
+    function buildDocumentHtml(docData, settings) {
+      var s = settings || {};
+      var tabMode = docData.tabMode || 'VP_LETTER';
+      var signMode = docData.signMode || (tabMode === 'FOR_PRINCIPAL' ? 'FOR_PRINCIPAL' : (tabMode === 'PRINCIPAL' ? 'PRINCIPAL' : 'VP'));
+      var isVpHead = (signMode === 'VP');
+      var isNotice = (tabMode === 'VP_NOTICE');
+      var isMemo = (tabMode === 'MEMORANDUM');
+      var isPr = (signMode === 'PRINCIPAL');
 
-      var logoUrl = s.ASSAM_LOGO_URL || '../assets/assam-govt-logo.png';
-      var logoHtml = '<img class="lh-logo" src="' + esc(logoUrl) + '" alt="Assam Govt Logo" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src=\'../assets/emblem.png\';}else if(!this.dataset.f2){this.dataset.f2=1;this.src=\'../assets/assam_logo.png\';}else{this.style.display=\'none\';}">';
+      // Logo with resilient govt_logo.png fallback
+      var logoUrl = s.ASSAM_LOGO_URL || '../assets/govt_logo.png';
+      if (logoUrl.indexOf('assam-govt-logo.png') !== -1) logoUrl = '../assets/govt_logo.png';
+      var logoHtml = '<img class="lh-logo" src="' + esc(logoUrl) + '" alt="Government of Assam" ' +
+        'onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src=\'../assets/govt_logo.png\';}' +
+        'else if(!this.dataset.f2){this.dataset.f2=1;this.src=\'../govt_logo.png\';}' +
+        'else if(!this.dataset.f3){this.dataset.f3=1;this.src=\'./govt_logo.png\';}' +
+        'else{this.style.display=\'none\';}">';
 
-      // Letterhead HTML
+      // Clean college name without trailing ", AMJONGA" duplication on Principal letterhead
+      var collegeName = String(s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA')
+        .replace(/,\s*AMJONGA\s*$/i, '').trim();
+
       var lhHtml = '';
       if (isVpHead) {
         lhHtml =
           '<div class="lh-wrap lh-vp">' +
             logoHtml +
             '<div class="lh-office">' + esc(s.VP_OFFICE_TITLE || 'OFFICE OF THE VICE-PRINCIPAL') + '</div>' +
-            '<div class="lh-college">' + esc(s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA') + '</div>' +
+            '<div class="lh-college">' + esc(collegeName) + '</div>' +
             '<div class="lh-addr">' + esc(s.VP_ADDRESS || 'AMJONGA :: 783124 :: DIST.: GOALPARA :: ASSAM :: INDIA') + '</div>' +
             '<div class="lh-contact">Website: ' + esc(s.VP_WEBSITE || 'https://acadpduam.pages.dev/') + ' :::::: Email: ' + esc(s.VP_EMAIL || 'acadpduam@gmail.com') + '</div>' +
           '</div>';
@@ -845,26 +961,25 @@
             logoHtml +
             '<div class="lh-office">' + esc(s.PRINCIPAL_OFFICE_TITLE || 'OFFICE OF THE PRINCIPAL') + '</div>' +
             '<div class="lh-assamese">' + esc(s.COLLEGE_NAME_AS || 'পণ্ডিত দীনদয়াল উপাধ্যায় আদর্শ মহাবিদ্যালয়, আমজোঙ্গা, গোৱালপাৰা') + '</div>' +
-            '<div class="lh-college">' + esc(s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA') + '</div>' +
+            '<div class="lh-college">' + esc(collegeName) + '</div>' +
             '<div class="lh-addr">' + esc(s.PRINCIPAL_ADDRESS || 'AMJONGA, GOALPARA-783124') + '</div>' +
             '<div class="lh-contact">Website:<span class="lnk">' + esc(s.PRINCIPAL_WEBSITE || 'www.pduamamjonga.ac.in') + '</span>:::Email:<span class="lnk">' + esc(s.PRINCIPAL_EMAIL || 'modelcollegeamjonga@gmail.com') + '</span>:::Contact No.: ' + esc(s.PRINCIPAL_PHONE || '9435849434') + '</div>' +
           '</div>';
       }
 
       // Memo & Date Row
-      var memoInfo = getComputedMemoInfo();
       var memoLabel = isVpHead ? 'No: ' : 'Memo No: ';
-      var memoDisplay = esc(memoInfo.memoNo) + (memoInfo.isManualBlank ? '<span style="display:inline-block;width:54px;"></span>' : '');
+      var memoNoStr = String(docData.memoNo || '');
+      var isManualBlank = !!docData.isManualBlank;
+      var memoDisplay = esc(memoNoStr) + (isManualBlank ? '<span style="display:inline-block;width:54px;"></span>' : '');
 
-      var rawDate = document.getElementById('f-date').value;
-      var dateStyle = document.getElementById('f-date-style').value;
+      var isoDate = docData.isoDate || dmyToIso(docData.issueDate || '');
+      var dateStyle = docData.dateStyle || (isVpHead ? 'DMY_SLASH' : 'DATED_AMJONGA');
       var dateHtml = '';
-      if (isPr) {
-        dateHtml = rawDate ? fmtDatedAmjonga(rawDate) : 'Dated Amjonga the <span class="blank-line"></span>';
-      } else if (dateStyle === 'DATED_AMJONGA') {
-        dateHtml = rawDate ? fmtDatedAmjonga(rawDate) : 'Dated Amjonga the <span class="blank-line"></span>';
+      if (isPr || dateStyle === 'DATED_AMJONGA') {
+        dateHtml = isoDate ? fmtDatedAmjonga(isoDate) : 'Dated Amjonga the <span class="blank-line"></span>';
       } else {
-        dateHtml = 'Date: ' + (rawDate ? esc(fmtSlashDMY(rawDate)) : '<span class="blank-line"></span>');
+        dateHtml = 'Date: ' + (isoDate ? esc(fmtSlashDMY(isoDate)) : '<span class="blank-line"></span>');
       }
 
       var metaHtml =
@@ -873,54 +988,60 @@
           '<div class="doc-date">' + dateHtml + '</div>' +
         '</div>';
 
-      // Body sections
+      // Document Core
       var coreHtml = '';
       if (isNotice) {
-        var hType = document.getElementById('f-notice-type').value || 'NOTICE';
-        var hSub = document.getElementById('f-notice-sub').value.trim();
-        coreHtml += '<div class="doc-notice-heading">' + esc(hType) + '</div>';
-        if (hSub) coreHtml += '<div class="doc-notice-sub">' + esc(hSub) + '</div>';
-        coreHtml += '<div class="doc-body">' + formatBodyHtml(document.getElementById('f-body').value) + '</div>';
+        coreHtml += '<div class="doc-notice-heading">' + esc(docData.noticeType || 'NOTICE') + '</div>';
+        if (docData.noticeSub) coreHtml += '<div class="doc-notice-sub">' + esc(docData.noticeSub) + '</div>';
+        coreHtml += '<div class="doc-body">' + formatBodyHtml(docData.bodyText) + '</div>';
+      } else if (isMemo) {
+        coreHtml += '<div class="doc-memo-heading">' + esc(docData.memoHeading || 'MEMORANDUM') + '</div>';
+        if (docData.memoTitle) coreHtml += '<div class="doc-memo-title">' + esc(docData.memoTitle) + '</div>';
+        coreHtml +=
+          '<div class="doc-to-block">' +
+            '<div><strong>To</strong></div>' +
+            '<div class="doc-to-lines">' + (docData.recipient ? esc(docData.recipient) : '<span style="color:#94a3b8;font-style:italic;">[Recipient details]</span>') + '</div>' +
+          '</div>';
+        if (docData.subject) {
+          coreHtml += '<div class="doc-subject memo-subj">Subject: ' + esc(docData.subject) + '</div>';
+        }
+        if (docData.salutation) coreHtml += '<div class="doc-salutation memo-sal">' + esc(docData.salutation) + '</div>';
+        coreHtml += '<div class="doc-body indent-first">' + formatBodyHtml(docData.bodyText) + '</div>';
+        if (isVpHead && docData.closing) coreHtml += '<div class="doc-closing">' + esc(docData.closing) + '</div>';
       } else {
-        var rec = document.getElementById('f-recipient').value.trim();
-        var sub = document.getElementById('f-subject').value.trim();
-        var sal = document.getElementById('f-salutation').value.trim();
-        var closing = document.getElementById('f-closing').value.trim();
-
         coreHtml +=
           '<div class="doc-to-block">' +
             '<div>' + (isVpHead ? 'To,' : 'To') + '</div>' +
-            '<div class="doc-to-lines">' + (rec ? esc(rec) : '<span style="color:#94a3b8;font-style:italic;">[Recipient details]</span>') + '</div>' +
+            '<div class="doc-to-lines">' + (docData.recipient ? esc(docData.recipient) : '<span style="color:#94a3b8;font-style:italic;">[Recipient details]</span>') + '</div>' +
           '</div>';
-
         if (isVpHead) {
-          coreHtml += '<div class="doc-subject vp-subj">SUBJECT: ' + (sub ? esc(sub) : '<span style="color:#94a3b8;">[SUBJECT LINE]</span>') + '</div>';
+          coreHtml += '<div class="doc-subject vp-subj">SUBJECT: ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[SUBJECT LINE]</span>') + '</div>';
         } else {
-          coreHtml += '<div class="doc-subject"><strong>Sub:</strong> ' + (sub ? esc(sub) : '<span style="color:#94a3b8;">[Subject line]</span>') + '</div>';
+          coreHtml += '<div class="doc-subject"><strong>Sub:</strong> ' + (docData.subject ? esc(docData.subject) : '<span style="color:#94a3b8;">[Subject line]</span>') + '</div>';
         }
-
-        if (sal) coreHtml += '<div class="doc-salutation">' + esc(sal) + '</div>';
-        coreHtml += '<div class="doc-body' + (isVpHead ? '' : ' indent-first') + '">' + formatBodyHtml(document.getElementById('f-body').value) + '</div>';
-        if (isVpHead && closing) coreHtml += '<div class="doc-closing">' + esc(closing) + '</div>';
+        if (docData.salutation) coreHtml += '<div class="doc-salutation">' + esc(docData.salutation) + '</div>';
+        coreHtml += '<div class="doc-body' + (isVpHead ? '' : ' indent-first') + '">' + formatBodyHtml(docData.bodyText) + '</div>';
+        if (isVpHead && docData.closing) coreHtml += '<div class="doc-closing">' + esc(docData.closing) + '</div>';
       }
 
-      var sigHtml = buildSignatoryHtml(s, isVpHead, isFp, isPr);
+      // Signatory block (strictly at the end of body -> appears ONLY on last page)
+      var sigHtml = buildSignatoryBlock(s, signMode, docData.closing || '', !isNotice);
 
       // Enclosures
       var encloHtml = '';
-      if (document.getElementById('chk-enclo').checked) {
-        var eLines = document.getElementById('f-enclo').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+      if (docData.includeEnclo) {
+        var eLines = Array.isArray(docData.enclosures) ? docData.enclosures.filter(Boolean) : [];
         encloHtml = '<div class="doc-enclo"><strong>Enclo:</strong><ol>' +
           (eLines.length ? eLines.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li style="color:#94a3b8;">As stated above.</li>') +
         '</ol></div>';
       }
 
-      // Copy To (+ Secondary Memo No. (A) + Date + Repeated Signatory)
+      // Copy To (+ Secondary Memo No. (A), Date & Repeated Signatory)
       var copyHtml = '';
-      if (document.getElementById('chk-copyto').checked) {
-        var cLines = document.getElementById('f-copyto').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
-        var memoCopyDisplay = esc(memoInfo.memoNo) + (memoInfo.isManualBlank ? '<span style="display:inline-block;width:44px;"></span>(A)' : '(A)');
-        var copySig = buildSignatoryHtml(s, isVpHead, isFp, isPr).replace(/<div style="margin-bottom:4px;">.*?<\/div>/, '');
+      if (docData.includeCopyTo) {
+        var cLines = Array.isArray(docData.copyTo) ? docData.copyTo.filter(Boolean) : [];
+        var memoCopyDisplay = esc(memoNoStr) + (isManualBlank ? '<span style="display:inline-block;width:44px;"></span>(A)' : '(A)');
+        var copySig = buildSignatoryBlock(s, signMode, '', false);
         copyHtml =
           '<div class="doc-copy-section">' +
             '<div class="doc-copy-meta">' +
@@ -935,58 +1056,104 @@
           '</div>';
       }
 
-      document.getElementById('a4-preview').innerHTML = lhHtml + metaHtml + coreHtml + sigHtml + encloHtml + copyHtml;
+      return '<div class="doc-content">' + lhHtml + metaHtml + coreHtml + sigHtml + encloHtml + copyHtml + '</div>';
+    }
+
+    function getComposerDocData() {
+      var memoInfo = getComputedMemoInfo();
+      return {
+        tabMode: CURRENT_MODE,
+        signMode: activeSignMode(),
+        memoNo: memoInfo.memoNo,
+        isManualBlank: memoInfo.isManualBlank,
+        isoDate: document.getElementById('f-date').value,
+        dateStyle: document.getElementById('f-date-style').value,
+        prFmtSlot: document.getElementById('f-pr-fmt').value || '1',
+        manualSuffix: document.getElementById('f-manual-suffix').value.trim(),
+        noticeType: document.getElementById('f-notice-type').value,
+        noticeSub: document.getElementById('f-notice-sub').value.trim(),
+        memoHeading: document.getElementById('f-memo-heading').value.trim() || 'MEMORANDUM',
+        memoTitle: document.getElementById('f-memo-title').value.trim(),
+        recipient: document.getElementById('f-recipient').value.trim(),
+        subject: document.getElementById('f-subject').value.trim(),
+        salutation: document.getElementById('f-salutation').value.trim(),
+        closing: document.getElementById('f-closing').value.trim(),
+        bodyText: document.getElementById('f-body').value,
+        includeEnclo: document.getElementById('chk-enclo').checked,
+        enclosures: document.getElementById('f-enclo').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean),
+        includeCopyTo: document.getElementById('chk-copyto').checked,
+        copyTo: document.getElementById('f-copyto').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean),
+        remarks: document.getElementById('f-remarks').value.trim()
+      };
+    }
+
+    function renderPreview() {
+      if (!STATE) return;
+      document.getElementById('a4-preview').innerHTML = buildDocumentHtml(getComposerDocData(), STATE.settings);
+    }
+
+    function triggerCleanPrint(docData, filenameHint) {
+      var printBody = document.getElementById('direct-print-body');
+      printBody.innerHTML = buildDocumentHtml(docData, STATE.settings);
+
+      var safeTitle = String(filenameHint || docData.memoNo || 'PDUAM_Document')
+        .replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'PDUAM_Document';
+      document.title = safeTitle;
+
+      var img = printBody.querySelector('img.lh-logo');
+      var doPrint = function() {
+        setTimeout(function() {
+          window.print();
+          setTimeout(function() { document.title = ORIGINAL_DOC_TITLE; }, 1200);
+        }, 80);
+      };
+
+      if (img && !img.complete) {
+        var fired = false;
+        var once = function() { if (!fired) { fired = true; doPrint(); } };
+        img.addEventListener('load', once);
+        img.addEventListener('error', once);
+        setTimeout(once, 600);
+      } else {
+        doPrint();
+      }
+    }
+
+    function printCurrentComposer() {
+      if (!STATE) return;
+      var data = getComposerDocData();
+      triggerCleanPrint(data, (data.tabMode === 'MEMORANDUM' ? 'Memorandum_' : 'Letter_') + data.memoNo);
     }
 
     /* ================= LOG / UPDATE / PRINT ================= */
-    function collectDraftPayload() {
+    function collectEntryForApi() {
+      var d = getComposerDocData();
       var isNotice = CURRENT_MODE === 'VP_NOTICE';
-      var isPr = CURRENT_MODE === 'PRINCIPAL';
-      var rawDate = document.getElementById('f-date').value;
-      var formattedDate = rawDate ? fmtSlashDMY(rawDate) : '';
-      var encloLines = document.getElementById('f-enclo').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
-      var copyLines = document.getElementById('f-copyto').value.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
-      var memoInfo = getComputedMemoInfo();
+      var isMemo = CURRENT_MODE === 'MEMORANDUM';
+      var formattedDate = d.isoDate ? fmtSlashDMY(d.isoDate) : '';
+      var docMode = isNotice ? (d.noticeType || 'NOTICE') : (isMemo ? 'MEMORANDUM' : 'LETTER');
 
       return {
-        signMode: signModeForTab(CURRENT_MODE),
-        docMode: isNotice ? (document.getElementById('f-notice-type').value || 'NOTICE') : 'LETTER',
+        signMode: d.signMode,
+        docMode: docMode,
         calendarYear: getActiveYearForForm(),
         issueDate: formattedDate,
-        memoFormatSlot: document.getElementById('f-pr-fmt').value || '1',
-        manualMemoNo: isPr ? memoInfo.memoNo : '',
-        recipient: isNotice ? '' : document.getElementById('f-recipient').value.trim(),
+        memoFormatSlot: d.prFmtSlot,
+        manualMemoNo: d.signMode === 'PRINCIPAL' ? d.memoNo : '',
+        recipient: isNotice ? '' : d.recipient,
         subject: isNotice
-          ? ((document.getElementById('f-notice-type').value || 'NOTICE') + (document.getElementById('f-notice-sub').value.trim() ? ' — ' + document.getElementById('f-notice-sub').value.trim() : ''))
-          : document.getElementById('f-subject').value.trim(),
-        bodyText: document.getElementById('f-body').value.trim(),
-        hasEnclo: document.getElementById('chk-enclo').checked,
-        hasCopyTo: document.getElementById('chk-copyto').checked,
-        remarks: document.getElementById('f-remarks').value.trim(),
-        draft: {
-          tabMode: CURRENT_MODE,
-          isoDate: rawDate,
-          dateStyle: document.getElementById('f-date-style').value,
-          prFmtSlot: document.getElementById('f-pr-fmt').value || '1',
-          manualSuffix: document.getElementById('f-manual-suffix').value.trim(),
-          noticeType: document.getElementById('f-notice-type').value,
-          noticeSub: document.getElementById('f-notice-sub').value.trim(),
-          recipient: document.getElementById('f-recipient').value,
-          subject: document.getElementById('f-subject').value,
-          salutation: document.getElementById('f-salutation').value,
-          closing: document.getElementById('f-closing').value,
-          bodyText: document.getElementById('f-body').value,
-          includeEnclo: document.getElementById('chk-enclo').checked,
-          enclosures: encloLines,
-          includeCopyTo: document.getElementById('chk-copyto').checked,
-          copyTo: copyLines,
-          remarks: document.getElementById('f-remarks').value.trim()
-        }
+          ? ((d.noticeType || 'NOTICE') + (d.noticeSub ? ' — ' + d.noticeSub : ''))
+          : (d.subject || d.memoTitle || (isMemo ? 'MEMORANDUM' : '')),
+        bodyText: d.bodyText.trim(),
+        hasEnclo: d.includeEnclo,
+        hasCopyTo: d.includeCopyTo,
+        remarks: d.remarks,
+        draft: d
       };
     }
 
     async function saveAndPrint(shouldPrint) {
-      var entry = collectDraftPayload();
+      var entry = collectEntryForApi();
       if (!entry.bodyText) { showToast('Please enter the Body text before logging.', 'err'); return; }
 
       var btn = document.getElementById(shouldPrint ? 'btn-log-print' : 'btn-log-only');
@@ -996,8 +1163,8 @@
 
       try {
         if (EDITING_RECORD) {
-          // Update existing logged record in-place (keeps the EXACT same Memo No.)
           entry.draft.memoNo = EDITING_RECORD.memoNo;
+          entry.draft.isManualBlank = (entry.signMode === 'PRINCIPAL' && !entry.draft.manualSuffix && /\/$/.test(EDITING_RECORD.memoNo));
           await letterApi('updatedispatch', {
             signMode: EDITING_RECORD.signMode,
             recordId: EDITING_RECORD.recordId,
@@ -1012,12 +1179,11 @@
           });
           showToast('Updated ' + EDITING_RECORD.memoNo + ' in-place (same Memo No. preserved).', 'ok');
           renderPreview();
-          if (shouldPrint) setTimeout(function() { window.print(); }, 120);
-          await loadBootstrap(false);
+          if (shouldPrint) triggerCleanPrint(entry.draft, EDITING_RECORD.memoNo);
+          await refreshStateSilently();
         } else {
           var res = await letterApi('logdispatch', { entry: entry });
           var rec = res.record;
-          // Lock the preview onto the exact issued Memo No. so Print matches the logged record
           EDITING_RECORD = {
             signMode: rec.Sign_Mode,
             recordId: rec.Record_ID,
@@ -1025,21 +1191,12 @@
             serialNo: rec.Serial_No,
             calendarYear: rec.Calendar_Year
           };
+          entry.draft.memoNo = rec.Memo_No;
+          entry.draft.isManualBlank = (rec.Sign_Mode === 'PRINCIPAL' && /\/$/.test(rec.Memo_No));
           renderPreview();
           showToast('Logged in Register: ' + rec.Memo_No + ' (' + rec.Record_ID + ')', 'ok');
-          if (shouldPrint) setTimeout(function() { window.print(); }, 150);
-          // Refresh registers in background while keeping current issued letter loaded for printing
-          STATE = await letterApi('bootstrap', {});
-          YEAR_SERIAL_CACHE = {};
-          YEAR_SERIAL_CACHE[STATE.currentYear] = {
-            VP: STATE.nextSerials.VP,
-            FOR_PRINCIPAL: STATE.nextSerials.FOR_PRINCIPAL,
-            principalFormats: STATE.principalFormats
-          };
-          updateRegisterCounts();
-          populateRegisterYearFilter();
-          renderRegisterTable();
-          updateBanner();
+          if (shouldPrint) triggerCleanPrint(entry.draft, rec.Memo_No);
+          await refreshStateSilently();
         }
       } catch (err) {
         showToast(err.message, 'err');
@@ -1047,6 +1204,20 @@
         btn.disabled = false;
         btn.textContent = oldTxt;
       }
+    }
+
+    async function refreshStateSilently() {
+      STATE = await letterApi('bootstrap', {});
+      YEAR_SERIAL_CACHE = {};
+      YEAR_SERIAL_CACHE[STATE.currentYear] = {
+        VP: STATE.nextSerials.VP,
+        FOR_PRINCIPAL: STATE.nextSerials.FOR_PRINCIPAL,
+        principalFormats: STATE.principalFormats
+      };
+      updateRegisterCounts();
+      populateRegisterYearFilter();
+      renderRegisterTable();
+      updateBanner();
     }
 
     function cancelEditRecord() {
@@ -1060,6 +1231,7 @@
       document.getElementById('f-recipient').value = '';
       document.getElementById('f-subject').value = '';
       document.getElementById('f-notice-sub').value = '';
+      document.getElementById('f-memo-title').value = '';
       document.getElementById('f-body').value = '';
       document.getElementById('f-enclo').value = '';
       document.getElementById('f-copyto').value = '';
@@ -1071,7 +1243,7 @@
       else { updateBanner(); renderPreview(); }
     }
 
-    /* ================= DISPATCH REGISTERS (WITH EDIT & DELETE-TO-REUSE) ================= */
+    /* ================= DISPATCH REGISTERS (DIRECT DOWNLOAD, EDIT, DELETE) ================= */
     function updateRegisterCounts() {
       var r = (STATE && STATE.registers) || { VP: [], FOR_PRINCIPAL: [], PRINCIPAL: [] };
       document.getElementById('cnt-vp').textContent = r.VP.length;
@@ -1123,12 +1295,54 @@
           '<td><strong>' + esc(r.Subject || '-') + '</strong>' + (r.Recipient ? '<div style="font-size:0.76rem;color:var(--muted);">To: ' + esc(r.Recipient.split('\n')[0]) + '</div>' : '') + '</td>' +
           '<td style="font-size:0.78rem;color:var(--muted);">' + esc(r.Remarks || '-') + '</td>' +
           '<td><div class="act-row">' +
-            '<button class="btn btn-sm" type="button" onclick="loadDispatchForEdit(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\',false)">Edit / Reprint</button>' +
-            '<button class="btn btn-sm" type="button" onclick="loadDispatchForEdit(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\',true)">Clone New</button>' +
+            '<button class="btn btn-primary btn-sm" type="button" onclick="downloadFromRegister(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\')">Download PDF</button>' +
+            '<button class="btn btn-sm" type="button" onclick="loadDispatchForEdit(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\',false)">Edit</button>' +
+            '<button class="btn btn-sm" type="button" onclick="loadDispatchForEdit(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\',true)">Clone</button>' +
             '<button class="btn btn-sm" style="color:#b91c1c;border-color:#fca5a5;" type="button" onclick="deleteDispatchRecord(\'' + esc(r.Sign_Mode) + '\',\'' + esc(r.Record_ID) + '\',\'' + esc(r.Memo_No) + '\')">Delete</button>' +
           '</div></td>' +
         '</tr>';
       }).join('');
+    }
+
+    function recordToDocData(rec) {
+      var d = {};
+      try { d = JSON.parse(rec.Draft_JSON || '{}'); } catch (ignore) {}
+      var inferredTab = d.tabMode || (
+        String(rec.Doc_Mode || '').toUpperCase() === 'MEMORANDUM' ? 'MEMORANDUM'
+        : (rec.Sign_Mode === 'FOR_PRINCIPAL' ? 'FOR_PRINCIPAL'
+        : (rec.Sign_Mode === 'PRINCIPAL' ? 'PRINCIPAL'
+        : (rec.Doc_Mode && rec.Doc_Mode !== 'LETTER' ? 'VP_NOTICE' : 'VP_LETTER')))
+      );
+      return {
+        tabMode: inferredTab,
+        signMode: d.signMode || rec.Sign_Mode || 'VP',
+        memoNo: rec.Memo_No || d.memoNo || '',
+        isManualBlank: (rec.Sign_Mode === 'PRINCIPAL' && /\/$/.test(String(rec.Memo_No || ''))),
+        isoDate: d.isoDate || dmyToIso(rec.Issue_Date || ''),
+        issueDate: rec.Issue_Date || '',
+        dateStyle: d.dateStyle || (rec.Sign_Mode === 'VP' ? 'DMY_SLASH' : 'DATED_AMJONGA'),
+        noticeType: d.noticeType || rec.Doc_Mode || 'NOTICE',
+        noticeSub: d.noticeSub || '',
+        memoHeading: d.memoHeading || 'MEMORANDUM',
+        memoTitle: d.memoTitle || '',
+        recipient: d.recipient !== undefined ? d.recipient : (rec.Recipient || ''),
+        subject: d.subject !== undefined ? d.subject : (rec.Subject || ''),
+        salutation: d.salutation !== undefined ? d.salutation : 'Sir/Madam,',
+        closing: d.closing !== undefined ? d.closing : (rec.Sign_Mode === 'VP' ? 'Thanking you.' : 'Yours Faithfully,'),
+        bodyText: d.bodyText !== undefined ? d.bodyText : (rec.Body_Preview || ''),
+        includeEnclo: !!d.includeEnclo,
+        enclosures: Array.isArray(d.enclosures) ? d.enclosures : [],
+        includeCopyTo: !!d.includeCopyTo,
+        copyTo: Array.isArray(d.copyTo) ? d.copyTo : []
+      };
+    }
+
+    function downloadFromRegister(signMode, recordId) {
+      var list = (STATE.registers && STATE.registers[signMode]) || [];
+      var rec = list.find(function(r) { return r.Record_ID === recordId; });
+      if (!rec) { showToast('Dispatch record not found.', 'err'); return; }
+      var docData = recordToDocData(rec);
+      triggerCleanPrint(docData, rec.Memo_No || rec.Record_ID);
     }
 
     function loadDispatchForEdit(signMode, recordId, asClone) {
@@ -1136,10 +1350,9 @@
       var rec = list.find(function(r) { return r.Record_ID === recordId; });
       if (!rec) return;
 
-      var d = {};
-      try { d = JSON.parse(rec.Draft_JSON || '{}'); } catch (ignore) {}
-
-      var targetTab = d.tabMode || (signMode === 'FOR_PRINCIPAL' ? 'FOR_PRINCIPAL' : (signMode === 'PRINCIPAL' ? 'PRINCIPAL' : (rec.Doc_Mode && rec.Doc_Mode !== 'LETTER' ? 'VP_NOTICE' : 'VP_LETTER')));
+      var d = recordToDocData(rec);
+      var rawDraft = {};
+      try { rawDraft = JSON.parse(rec.Draft_JSON || '{}'); } catch (ignore) {}
 
       EDITING_RECORD = asClone ? null : {
         signMode: rec.Sign_Mode,
@@ -1149,29 +1362,35 @@
         calendarYear: rec.Calendar_Year
       };
 
-      configureModeUI(targetTab, true);
+      if (d.tabMode === 'MEMORANDUM') {
+        document.getElementById('f-memo-signer').value = d.signMode;
+      }
 
-      document.getElementById('f-date').value = d.isoDate || (targetTab === 'PRINCIPAL' ? '' : todayIso());
-      if (d.dateStyle) document.getElementById('f-date-style').value = d.dateStyle;
-      if (d.prFmtSlot) document.getElementById('f-pr-fmt').value = d.prFmtSlot;
-      document.getElementById('f-manual-suffix').value = d.manualSuffix || '';
-      if (d.noticeType) document.getElementById('f-notice-type').value = d.noticeType;
+      configureModeUI(d.tabMode, true);
+
+      document.getElementById('f-date').value = d.isoDate || (d.signMode === 'PRINCIPAL' ? '' : todayIso());
+      document.getElementById('f-date-style').value = d.dateStyle;
+      if (rawDraft.prFmtSlot) document.getElementById('f-pr-fmt').value = rawDraft.prFmtSlot;
+      document.getElementById('f-manual-suffix').value = rawDraft.manualSuffix || '';
+      document.getElementById('f-notice-type').value = d.noticeType || 'NOTICE';
       document.getElementById('f-notice-sub').value = d.noticeSub || '';
-      document.getElementById('f-recipient').value = d.recipient !== undefined ? d.recipient : (rec.Recipient || '');
-      document.getElementById('f-subject').value = d.subject !== undefined ? d.subject : (rec.Subject || '');
-      document.getElementById('f-salutation').value = d.salutation !== undefined ? d.salutation : 'Sir/Madam,';
-      document.getElementById('f-closing').value = d.closing !== undefined ? d.closing : 'Thanking you.';
-      document.getElementById('f-body').value = d.bodyText || rec.Body_Preview || '';
+      document.getElementById('f-memo-heading').value = d.memoHeading || 'MEMORANDUM';
+      document.getElementById('f-memo-title').value = d.memoTitle || '';
+      document.getElementById('f-recipient').value = d.recipient || '';
+      document.getElementById('f-subject').value = d.subject || '';
+      document.getElementById('f-salutation').value = d.salutation || '';
+      document.getElementById('f-closing').value = d.closing || '';
+      document.getElementById('f-body').value = d.bodyText || '';
       document.getElementById('chk-enclo').checked = !!d.includeEnclo;
-      document.getElementById('f-enclo').value = Array.isArray(d.enclosures) ? d.enclosures.join('\n') : '';
+      document.getElementById('f-enclo').value = (d.enclosures || []).join('\n');
       document.getElementById('chk-copyto').checked = !!d.includeCopyTo;
-      document.getElementById('f-copyto').value = Array.isArray(d.copyTo) ? d.copyTo.join('\n') : '';
-      document.getElementById('f-remarks').value = d.remarks || rec.Remarks || '';
+      document.getElementById('f-copyto').value = (d.copyTo || []).join('\n');
+      document.getElementById('f-remarks').value = rawDraft.remarks || rec.Remarks || '';
 
       toggleExtraSections();
       updateBanner();
       renderPreview();
-      showToast(asClone ? 'Cloned draft into a new letter (will receive next available Memo No.).' : ('Loaded ' + rec.Memo_No + ' for in-place editing / reprint.'), 'info');
+      showToast(asClone ? 'Cloned draft into a new document (will receive next available Memo No.).' : ('Loaded ' + rec.Memo_No + ' for in-place editing.'), 'info');
     }
 
     async function deleteDispatchRecord(signMode, recordId, memoNo) {
@@ -1181,7 +1400,7 @@
       try {
         await letterApi('deletedispatch', { signMode: signMode, recordId: recordId });
         if (EDITING_RECORD && EDITING_RECORD.recordId === recordId) EDITING_RECORD = null;
-        showToast('Deleted ' + memoNo + '. That Memo No. is now free and will be assigned to the next new letter.', 'ok');
+        showToast('Deleted ' + memoNo + '. That Memo No. is now free for reuse.', 'ok');
         await loadBootstrap(false);
       } catch (err) {
         showToast(err.message, 'err');
@@ -1207,7 +1426,11 @@
       if (!id) return;
       var t = (STATE.templates || []).find(function(x) { return x.Template_ID === id; });
       if (!t) return;
-      if (t.Doc_Heading) document.getElementById('f-notice-type').value = t.Doc_Heading;
+      if (t.Target_Tab === 'MEMORANDUM') {
+        document.getElementById('f-memo-title').value = t.Doc_Heading || '';
+      } else if (t.Doc_Heading) {
+        document.getElementById('f-notice-type').value = t.Doc_Heading;
+      }
       if (t.Memo_Format_Slot) document.getElementById('f-pr-fmt').value = t.Memo_Format_Slot;
       document.getElementById('f-recipient').value = t.Recipient_Block || '';
       document.getElementById('f-subject').value = t.Subject || '';
@@ -1231,7 +1454,9 @@
           template: {
             Title: title.trim(),
             Target_Tab: CURRENT_MODE,
-            Doc_Heading: CURRENT_MODE === 'VP_NOTICE' ? document.getElementById('f-notice-type').value : '',
+            Doc_Heading: CURRENT_MODE === 'VP_NOTICE'
+              ? document.getElementById('f-notice-type').value
+              : (CURRENT_MODE === 'MEMORANDUM' ? document.getElementById('f-memo-title').value.trim() : ''),
             Memo_Format_Slot: document.getElementById('f-pr-fmt').value || '1',
             Recipient_Block: document.getElementById('f-recipient').value.trim(),
             Subject: document.getElementById('f-subject').value.trim(),
@@ -1287,10 +1512,34 @@
     }
 
     /* ================= SETTINGS ================= */
+    function fillRecommendedDefaults() {
+      document.getElementById('s-logo').value = '../assets/govt_logo.png';
+      document.getElementById('s-college').value = 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA';
+      document.getElementById('s-college-as').value = 'পণ্ডিত দীনদয়াল উপাধ্যায় আদর্শ মহাবিদ্যালয়, আমজোঙ্গা, গোৱালপাৰা';
+      document.getElementById('s-pr-addr').value = 'AMJONGA, GOALPARA-783124';
+      document.getElementById('s-pr-web').value = 'www.pduamamjonga.ac.in';
+      document.getElementById('s-pr-email').value = 'modelcollegeamjonga@gmail.com';
+      document.getElementById('s-pr-phone').value = '9435849434';
+      document.getElementById('s-vp-addr').value = 'AMJONGA :: 783124 :: DIST.: GOALPARA :: ASSAM :: INDIA';
+      document.getElementById('s-vp-web').value = 'https://acadpduam.pages.dev/';
+      document.getElementById('s-vp-email').value = 'acadpduam@gmail.com';
+      document.getElementById('s-pr-name').value = 'Dr. Navajyoti Sarmah';
+      document.getElementById('s-vp-name').value = 'Dr. Hari Prasad Goutam';
+      document.getElementById('s-vp-prefix').value = 'ACAD/ADM/{YYYY}/';
+      document.getElementById('s-fp-prefix').value = 'PDUAM/ACAD/{YYYY}/';
+      document.getElementById('s-pr1-label').value = 'Misc / General Dispatch';
+      document.getElementById('s-pr1-prefix').value = 'PDUAM/GA/MISC/PT-1/2019/22/';
+      document.getElementById('s-pr2-label').value = 'Examination Dispatch';
+      document.getElementById('s-pr2-prefix').value = 'PDUAM/GA/EXAM/2025/01/';
+      showToast('Loaded updated PDUAM defaults into the form. Click "Save Settings" to apply.', 'info');
+    }
+
     function populateSettingsForm() {
       var s = (STATE && STATE.settings) || {};
-      document.getElementById('s-logo').value = s.ASSAM_LOGO_URL || '../assets/assam-govt-logo.png';
-      document.getElementById('s-college').value = s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA';
+      var savedLogo = s.ASSAM_LOGO_URL || '../assets/govt_logo.png';
+      if (savedLogo.indexOf('assam-govt-logo.png') !== -1) savedLogo = '../assets/govt_logo.png';
+      document.getElementById('s-logo').value = savedLogo;
+      document.getElementById('s-college').value = String(s.COLLEGE_NAME || 'PANDIT DEENDAYAL UPADHYAYA ADARSHA MAHAVIDYALAYA').replace(/,\s*AMJONGA\s*$/i, '').trim();
       document.getElementById('s-college-as').value = s.COLLEGE_NAME_AS || 'পণ্ডিত দীনদয়াল উপাধ্যায় আদর্শ মহাবিদ্যালয়, আমজোঙ্গা, গোৱালপাৰা';
       document.getElementById('s-pr-addr').value = s.PRINCIPAL_ADDRESS || 'AMJONGA, GOALPARA-783124';
       document.getElementById('s-pr-web').value = s.PRINCIPAL_WEBSITE || 'www.pduamamjonga.ac.in';
@@ -1344,16 +1593,16 @@
     function buildDraftPrompt() {
       var kind = CURRENT_MODE === 'VP_NOTICE'
         ? ('an official college ' + document.getElementById('f-notice-type').value)
-        : 'a formal Indian college official letter';
+        : (CURRENT_MODE === 'MEMORANDUM' ? 'a formal institutional memorandum' : 'a formal Indian college official letter');
       var rec = document.getElementById('f-recipient').value.trim();
-      var sub = document.getElementById('f-subject').value.trim() || document.getElementById('f-notice-sub').value.trim();
+      var sub = document.getElementById('f-subject').value.trim() || document.getElementById('f-memo-title').value.trim() || document.getElementById('f-notice-sub').value.trim();
       var brief = document.getElementById('ai-brief').value.trim();
       return 'Draft ONLY the body paragraphs (no letterhead, no memo number, no salutation, no signature) of ' + kind +
         ' from Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga, Goalpara, Assam (affiliated to Gauhati University).' +
         (rec ? '\nRecipient: ' + rec : '') +
         (sub ? '\nSubject: ' + sub : '') +
         (brief ? '\nKey points: ' + brief : '') +
-        '\nUse crisp, formal Indian academic administrative prose in 2-4 concise paragraphs.';
+        '\nUse crisp, formal Indian academic administrative prose. You may wrap key phrases in **bold** where appropriate.';
     }
 
     function copyPromptAndOpenGemini() {
@@ -1396,6 +1645,10 @@
 
     /* ================= INIT ================= */
     document.addEventListener('DOMContentLoaded', function() {
+      window.addEventListener('afterprint', function() {
+        document.title = ORIGINAL_DOC_TITLE;
+      });
+
       document.querySelectorAll('#main-tabs .tab-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           configureModeUI(btn.getAttribute('data-mode'), false);
@@ -1418,7 +1671,7 @@
       if (window.OfficeSuite && OfficeSuite.renderHeader) {
         OfficeSuite.renderHeader('site-header', {
           root: '../',
-          portalLine: (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Official Letters & Notices',
+          portalLine: (cfg.OFFICE_TITLE || 'PDUAM Office Suite') + ' · Official Letters, Notices & Memorandums',
           actionHref: '../portal.html',
           actionLabel: 'Dashboard',
           actionIcon: 'layers'
