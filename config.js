@@ -176,11 +176,10 @@ window.APP_CONFIG = {
     {
   id: "class-routine",
   title: "Master Class Routine",
-  description: "Interactive Odd & Even timetables, admin clash-checked editor, paper period counts & A4 PDF print.",
-  url: "tools/routine.html",
-  icon: "📅",
-  category: "Academic",
-  adminOnly: true // Change to false later if you want faculty to have read-only access (edits stay PIN-locked)
+  subtitle: "Odd & Even timetables, clash-checked editor, paper counts & A4 print.",
+  href: "tools/routine.html",
+  icon: "calendar",
+  adminOnly: true
 },
     {
     id: 'letter-generator',
