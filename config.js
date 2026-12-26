@@ -38,11 +38,11 @@ window.APP_CONFIG = {
   // Public 2x2 Grid (PDUAM Academic Portal)
   PUBLIC_CARDS: [
     {
-      title: 'Class Routine',
-      subtitle: 'Filtered semester & department schedules with PDF download',
-      href: 'public/class-routine.html',
-      icon: 'calendar'
-    },
+  title: "Class Routine",
+  subtitle: "View Odd & Even semester timetables, room allocations & print schedules.",
+  href: "tools/routine.html?mode=public",
+  icon: "calendar"
+},
     {
       title: 'Notices',
       subtitle: 'College notices and a direct link to GU notices',
