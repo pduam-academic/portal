@@ -471,11 +471,11 @@ function applyPublicMode() {
 }
 
 function getApiUrl() {
+  if (window.APP_CONFIG && window.APP_CONFIG.ROUTINE_API_URL) return window.APP_CONFIG.ROUTINE_API_URL;
   if (window.CONFIG && window.CONFIG.ROUTINE_API_URL) return window.CONFIG.ROUTINE_API_URL;
   if (window.ROUTINE_API_URL) return window.ROUTINE_API_URL;
   return localStorage.getItem('pduam_routine_api') || '';
 }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
