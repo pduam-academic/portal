@@ -1,0 +1,21 @@
+PDUAM Mobile Read-Only PWA — Quick Upload Steps
+================================================
+1. Inside your GitHub repo (`pduam-academic/portal`), create a folder named `mobile/` at the root (next to `index.html`, `config.js`, and `tools/`).
+2. Upload these 3 files into `mobile/`:
+   - mobile/index.html
+   - mobile/manifest.json
+   - mobile/sw.js
+3. Add square PNG icons into `mobile/` (copy/resize your existing `assets/college_logo.png`):
+   - mobile/icon-192.png (192x192 px)
+   - mobile/icon-512.png (512x512 px)
+4. Wait ~20 seconds for Cloudflare Pages to deploy, then open:
+   https://pduam.pages.dev/mobile/
+5. Sign in with your existing Office Suite Admin username & password.
+   - Android Chrome: menu (⋮) -> Install app / Add to Home screen
+   - iPhone Safari: Share -> Add to Home Screen
+
+Desktop Isolation:
+- `index.html`, `config.js`, `assets/`, and `tools/` are NOT touched.
+- `sw.js` is scoped strictly to `/mobile/` with Network-First fetching.
+- Cached sheet snapshots live in IndexedDB (`pduam_mobile_cache_v1`), separate from desktop `localStorage`.
+- All API calls are strictly read-only (`login`, `batchread`, `staffbootstrap`, `GET ?action=getAll`).

@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PDUAM Quick View</title>
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PDUAM Quick">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --brand: #1e3a8a;
+      --brand-light: #2563eb;
+      --brand-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-fg: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-fg: #075985;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    a { color: var(--brand-light); text-decoration: none; }
+
+    /* ---------- Login Screen ---------- */
+    #login-view {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bot));
+      background: linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 48%, #f1f5f9 48.2%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      border: 1px solid var(--border);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .login-logo {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid #bfdbfe;
+      font-weight: 800; color: var(--brand); font-size: 16px;
+    }
+    .login-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .login-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--brand); }
+    .login-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .readonly-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--ok-bg); color: var(--ok-fg);
+      font-size: 11px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 700; color: #334155;
+      margin-bottom: 4px;
+    }
+    .inp, .sel {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .inp:focus, .sel:focus { border-color: var(--brand-light); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: #334155; margin: 10px 0 16px;
+      cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--brand); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--brand); border-color: var(--brand); color: #fff;
+    }
+    .btn-soft {
+      background: var(--brand-soft); border-color: #bfdbfe; color: var(--brand);
+    }
+    .btn-danger {
+      background: var(--bad-bg); border-color: #fecaca; color: var(--bad-fg);
+    }
+    .btn-block { width: 100%; padding: 12px; font-size: 14px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .alert-err { background: var(--bad-bg); color: var(--bad-fg); border: 1px solid #fecaca; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #fde68a; }
+    .alert-info { background: var(--info-bg); color: var(--info-fg); border: 1px solid #bae6fd; }
+    .alert-ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid #bbf7d0; }
+
+    /* ---------- App Shell ---------- */
+    #app-view { display: none; padding-bottom: calc(74px + var(--safe-bot)); }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--brand);
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-left { min-width: 0; }
+    .topbar-title {
+      font-size: 15.5px; font-weight: 800; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-meta {
+      font-size: 10.5px; opacity: 0.86; margin-top: 2px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .dot-online, .dot-offline {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+    }
+    .dot-online { background: #4ade80; }
+    .dot-offline { background: #fbbf24; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .container { padding: 12px; max-width: 760px; margin: 0 auto; }
+
+    /* ---------- Bottom Nav ---------- */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bot));
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .nav-btn {
+      border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 5px 2px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 10.5px; font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--brand); background: var(--brand-soft); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* ---------- Shared Components ---------- */
+    .seg-bar {
+      display: flex; gap: 4px;
+      background: #e2e8f0; padding: 4px;
+      border-radius: 10px; margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .seg-btn {
+      flex: 1 0 auto;
+      border: none; background: transparent;
+      padding: 7px 11px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; color: #475569;
+      cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn.active { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(15,23,42,0.1); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.25px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--brand); margin-top: 2px; line-height: 1.15; }
+    .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:active { background: #f8fafc; }
+    .card-hd {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--text); margin: 0; line-height: 1.25; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; margin-top: 7px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px;
+      background: #eef2ff; color: #3730a3;
+      white-space: nowrap;
+    }
+    .badge-gray { background: #f1f5f9; color: #334155; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+    .search-row {
+      display: flex; gap: 7px; align-items: center; margin-bottom: 10px;
+    }
+    .search-row .inp { flex: 1; padding: 9px 11px; }
+
+    .chip-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .f-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .f-grid .field { margin-bottom: 0; }
+    .f-grid label { font-size: 11px; }
+    .f-grid .sel, .f-grid .inp { padding: 7px 9px; font-size: 12.5px; border-radius: 8px; }
+
+    .group-hd {
+      font-size: 11.5px; font-weight: 800; color: var(--brand);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      margin: 14px 2px 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 14px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+
+    .mini-table-wrap { overflow-x: auto; }
+    table.mini {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    }
+    table.mini th, table.mini td {
+      padding: 7px 8px; border-bottom: 1px solid #edf2f7; text-align: left; vertical-align: top;
+    }
+    table.mini th {
+      font-size: 10.5px; text-transform: uppercase; color: var(--muted);
+      background: var(--surface-alt); font-weight: 800;
+    }
+    table.mini tr:last-child td { border-bottom: none; }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 800; }
+
+    /* More Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .menu-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px;
+      text-align: left;
+    }
+    .menu-tile:active { background: #f8fafc; }
+    .menu-tile-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .menu-tile-sub { font-size: 11px; color: var(--muted); }
+    .menu-tile-count {
+      font-size: 11px; font-weight: 800; color: var(--brand);
+      background: var(--brand-soft); padding: 2px 7px; border-radius: 999px;
+      align-self: flex-start; margin-top: 2px;
+    }
+
+    /* Call / Mail buttons */
+    .action-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--brand-soft); color: var(--brand);
+      border: 1px solid #bfdbfe;
+      padding: 5px 9px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .act-btn.call { background: var(--ok-bg); color: var(--ok-fg); border-color: #bbf7d0; }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.48);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 640px; max-height: 86dvh;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      padding-bottom: var(--safe-bot);
+    }
+    .sheet-hd {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .sheet-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--brand); }
+    .sheet-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .sheet-body { padding: 14px 16px; overflow-y: auto; }
+    .kv-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 12px; }
+    .kv-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+    .kv-k { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kv-v { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 1px; word-break: break-word; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(76px + var(--safe-bot));
+      transform: translateX(-50%);
+      background: #0f172a; color: #fff;
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      z-index: 99; display: none;
+      max-width: 90vw; text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    }
+    #toast.show { display: block; }
+
+    .paper-pick-list {
+      max-height: 190px; overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: #fff; margin-top: 6px;
+    }
+    .paper-pick-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 10px; border-bottom: 1px solid #f1f5f9;
+      font-size: 12px; cursor: pointer;
+    }
+    .paper-pick-item:last-child { border-bottom: none; }
+    .paper-pick-item input { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--brand); flex-shrink: 0; }
+
+    .banner-sync {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; color: var(--muted);
+      margin-bottom: 8px; padding: 0 2px;
+    }
+    .more-back {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">
+          <img src="./icon-192.png" alt="PDUAM" onerror="this.remove();this.parentNode.textContent='PD';">
+        </div>
+        <div>
+          <h1 class="login-title">PDUAM Quick View</h1>
+          <p class="login-sub">Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya, Amjonga</p>
+        </div>
+      </div>
+
+      <div class="readonly-pill">🔒 Read-Only Admin Mobile Viewer</div>
+      <div id="login-alert"></div>
+
+      <form id="login-form" autocomplete="on">
+        <div class="field">
+          <label for="login-user">Admin Username</label>
+          <input id="login-user" type="text" class="inp" placeholder="e.g., admin" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" class="inp" placeholder="Enter your Office Suite password" autocomplete="current-password" required>
+        </div>
+        <label class="check-row">
+          <input id="login-remember" type="checkbox" checked>
+          <span>Keep me signed in on this personal phone</span>
+        </label>
+        <button id="login-btn" type="submit" class="btn btn-primary btn-block">Sign In &amp; Sync Data</button>
+      </form>
+      <p style="font-size:11px;color:#64748b;margin:14px 0 0;text-align:center;">
+        Connects directly to your existing Google Sheets (read-only). Nothing on your desktop portal or sheets is modified.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Exams</div>
+        <div class="topbar-meta">
+          <span id="conn-dot" class="dot-online"></span>
+          <span id="sync-status">Not synced yet</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="icon-btn" type="button" title="Refresh all data" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="signout-btn" class="icon-btn" type="button" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="global-banner"></div>
+
+      <!-- TAB 1: EXAMS -->
+      <section id="tab-exams"></section>
+
+      <!-- TAB 2: STUDENTS -->
+      <section id="tab-students" class="hidden"></section>
+
+      <!-- TAB 3: FACULTY -->
+      <section id="tab-faculty" class="hidden"></section>
+
+      <!-- TAB 4: CLASS ROUTINE -->
+      <section id="tab-routine" class="hidden"></section>
+
+      <!-- TAB 5: MORE -->
+      <section id="tab-more" class="hidden"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" type="button" data-nav="exams">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+        <span>Exams</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="students">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Students</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="faculty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Faculty</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="routine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Routine</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="more">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet Detail Modal -->
+  <div id="sheet-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-hd">
+        <div>
+          <h2 class="sheet-title" id="sheet-title">Details</h2>
+          <p class="sheet-sub" id="sheet-sub"></p>
+        </div>
+        <button id="sheet-close" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =====================================================
+     * CONFIGURATION (Strictly Read-Only Endpoints from config.js)
+     * ===================================================== */
+    const MOBILE_CFG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbwSx09t0_E-sNm0YDJdCtKR-9-B3KA7LuZ8jP255yOSjrFBe5XqrRmyLTVS8Y9W3VxU/exec',
+      STUDENT_API_URL: 'https://script.google.com/macros/s/AKfycbyiPeXrHiNGfTAxulHfLUedUaCAP3bJ-gPHMqxvW_v5Mts-XPFZAYTqEP49a7fSUEDX/exec',
+      ROUTINE_API_URL: 'https://script.google.com/macros/s/AKfycbzs9E65klRcIRAFNeShz084lQ7KUJelhfnI37ryUAcc0urfVPf_HQtSIhWqkbM2-Mtl/exec',
+      AUTH_KEY: 'pduam_mobile_v1_auth',
+      PREF_KEY: 'pduam_mobile_v1_prefs',
+      IDB_NAME: 'pduam_mobile_cache_v1',
+      IDB_STORE: 'snapshots',
+      FETCH_TIMEOUT_MS: 28000,
+      OFFICE_TABS: [
+        'Faculty_List',
+        'Examinations',
+        'Exam_Routine',
+        'Invigilation_Duties',
+        'Student_Attendance',
+        'Seat_Plans',
+        'Duty_Requests',
+        'Practical_Rosters',
+        'Common_Course_Papers',
+        'QP_Submissions',
+        'Script_Dispatch',
+        'Letter_Log',
+        'Public_Documents'
+      ]
+    };
+
+    /* =====================================================
+     * STATE
+     * ===================================================== */
+    let authCreds = null;   // { username, password, accountType: 'ADMIN' }
+    let userInfo = null;
+    let activeTab = 'exams';
+    let isSyncing = false;
+    let lastSyncErrors = [];
+
+    // Cached read-only datasets
+    const DB = {
+      office: {
+        updatedAt: null,
+        config: {},
+        tabs: {}
+      },
+      student: {
+        updatedAt: null,
+        config: {},
+        departments: [],
+        batches: [],
+        courses: [],
+        students: [],
+        studentPapers: [],
+        locks: [],
+        requests: []
+      },
+      routine: {
+        updatedAt: null,
+        routine: [],
+        rooms: [],
+        tasks: []
+      }
+    };
+
+    // UI Filter States
+    const UI = {
+      exam: {
+        sub: 'today', // today | roomqp | schedule | duties
+        examId: '',
+        dateMode: 'today', // today | tomorrow | custom | all
+        customDate: '',
+        seatPlanId: '',
+        qpSession: '',
+        qpSem: '',
+        qpType: '',
+        qpSearch: '',
+        qpSelectedCodes: new Set(),
+        rollFind: '',
+        dutySearch: ''
+      },
+      stu: {
+        q: '',
+        showFilters: false,
+        showCats: true,
+        batch: '',
+        sem: '',
+        program: '',
+        progType: '',
+        major: '',
+        minor: '',
+        category: '',
+        gender: '',
+        status: '',
+        mdc: '',
+        limit: 80
+      },
+      fac: {
+        q: '',
+        dept: '',
+        onlyHod: false,
+        onlyEligible: false
+      },
+      rt: {
+        term: (new Date().getMonth() >= 0 && new Date().getMonth() <= 5) ? 'Even' : 'Odd',
+        day: 'TODAY', // TODAY | Monday..Saturday | ALL
+        cls: '',
+        stream: '',
+        room: '',
+        faculty: '',
+        q: ''
+      },
+      more: {
+        section: '', // '' = menu hub
+        q: '',
+        filterA: '',
+        filterB: '',
+        seatPlanId: '',
+        rollFind: ''
+      }
+    };
+
+    /* =====================================================
+     * UTILITIES & SAFETY HELPERS
+     * ===================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function cleanPhone(p) {
+      return String(p || '').replace(/[^\d+]/g, '');
+    }
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function todayIST(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(d);
+      } catch (_) {
+        return d.toISOString().slice(0, 10);
+      }
+    }
+
+    function weekdayIST() {
+      try {
+        return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+      } catch (_) {
+        return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+      }
+    }
+
+    function normDate(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+      return s;
+    }
+
+    function fmtDateDisplay(iso) {
+      const n = normDate(iso);
+      const m = n.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(iso || '—');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${m[3]} ${months[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
+    }
+
+    function fmtRelTime(isoStr) {
+      if (!isoStr) return 'Not synced';
+      const ts = new Date(isoStr).getTime();
+      if (!ts) return 'Synced';
+      const mins = Math.round((Date.now() - ts) / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function normSemNum(s) {
+      const t = String(s || '').trim().toLowerCase();
+      if (!t) return '';
+      const dm = t.match(/\b([1-8])(?:st|nd|rd|th)?\b/);
+      if (dm) return dm[1];
+      const sm = t.match(/(?:sem|semester)[_\-\s]*([1-8])/);
+      if (sm) return sm[1];
+      if (/\b(first|i)\b/.test(t)) return '1';
+      if (/\b(second|ii)\b/.test(t)) return '2';
+      if (/\b(third|iii)\b/.test(t)) return '3';
+      if (/\b(fourth|iv)\b/.test(t)) return '4';
+      if (/\b(fifth|v)\b/.test(t)) return '5';
+      if (/\b(sixth|vi)\b/.test(t)) return '6';
+      return t;
+    }
+
+    function semLabel(s) {
+      const n = normSemNum(s);
+      const map = { '1':'1st Sem','2':'2nd Sem','3':'3rd Sem','4':'4th Sem','5':'5th Sem','6':'6th Sem','7':'7th Sem','8':'8th Sem' };
+      return map[n] || String(s || '').trim();
+    }
+
+    function naturalCmp(a, b) {
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    function splitRollPrefix(roll) {
+      const s = String(roll || '').trim();
+      const m = s.match(/^(.*[-/])(\d+)$/);
+      if (m) return { prefix: m[1], tail: m[2] };
+      const m2 = s.match(/^([A-Za-z]+)(\d+)$/);
+      if (m2) return { prefix: m2[1], tail: m2[2] };
+      return { prefix: '', tail: s };
+    }
+
+    function rollRanges(rollsInput) {
+      const rolls = [...new Set(rollsInput.map((x) => String(x || '').trim()).filter(Boolean))].sort(naturalCmp);
+      const byP = {};
+      const ord = [];
+      rolls.forEach((r) => {
+        const p = splitRollPrefix(r).prefix;
+        if (!byP[p]) { byP[p] = []; ord.push(p); }
+        byP[p].push(r);
+      });
+      return ord.map((p) => {
+        const arr = byP[p];
+        if (arr.length === 1) return arr[0] + ' (1)';
+        const tail = splitRollPrefix(arr[arr.length - 1]).tail;
+        return arr[0] + ' – ' + (p ? tail : arr[arr.length - 1]) + ' (' + arr.length + ')';
+      });
+    }
+
+    function isTrue(v) {
+      const s = String(v == null ? '' : v).trim().toUpperCase();
+      return s === 'TRUE' || s === 'YES' || s === '1';
+    }
+
+    function uniqSorted(arr) {
+      return [...new Set(arr.map((x) => String(x || '').trim()).filter(Boolean))].sort(naturalCmp);
+    }
+
+    function countBy(arr, keyFn) {
+      const map = {};
+      arr.forEach((item) => {
+        const k = String(keyFn(item) || '').trim() || '(Blank)';
+        map[k] = (map[k] || 0) + 1;
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function tabRows(name) {
+      return Array.isArray(DB.office.tabs[name]) ? DB.office.tabs[name] : [];
+    }
+
+    function parseJsonSafe(raw, fallback) {
+      try {
+        const v = JSON.parse(String(raw || ''));
+        return v == null ? fallback : v;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function getShiftBucket(shiftStr) {
+      const s = String(shiftStr || '').toLowerCase();
+      if (s.includes('morn')) return 'Morning';
+      if (s.includes('after') || s.includes('even')) return 'Afternoon';
+      return shiftStr || 'Other';
+    }
+
+    function badgeClassForStatus(st) {
+      const s = String(st || '').toLowerCase();
+      if (s.includes('approv') || s.includes('done') || s.includes('active') || s === 'yes' || s === 'issued' || s.includes('locked')) return 'badge-ok';
+      if (s.includes('pend') || s.includes('await') || s.includes('draft')) return 'badge-warn';
+      if (s.includes('reject') || s.includes('cancel') || s.includes('inact') || s.includes('closed')) return 'badge-bad';
+      return 'badge-gray';
+    }
+
+    /* =====================================================
+     * INDEXEDDB CACHE (Isolated from Desktop localStorage)
+     * ===================================================== */
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(MOBILE_CFG.IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MOBILE_CFG.IDB_STORE)) {
+            db.createObjectStore(MOBILE_CFG.IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MOBILE_CFG.IDB_STORE, 'readwrite');
+          tx.objectStore(MOBILE_CFG.IDB_STORE).put(val, key);
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); resolve(false); };
+        });
+      } catch (_) { return false; }
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MOBILE_CFG.IDB_STORE, 'readonly');
+          const req = tx.objectStore(MOBILE_CFG.IDB_STORE).get(key);
+          req.onsuccess = () => { db.close(); resolve(req.result || null); };
+          req.onerror = () => { db.close(); resolve(null); };
+        });
+      } catch (_) { return null; }
+    }
+
+    async function idbClearAll() {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MOBILE_CFG.IDB_STORE, 'readwrite');
+          tx.objectStore(MOBILE_CFG.IDB_STORE).clear();
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); resolve(false); };
+        });
+      } catch (_) { return false; }
+    }
+
+    function saveAuth(creds, remember, user) {
+      try { localStorage.removeItem(MOBILE_CFG.AUTH_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(MOBILE_CFG.AUTH_KEY); } catch (_) {}
+      const payload = JSON.stringify({ creds, user });
+      try {
+        if (remember) localStorage.setItem(MOBILE_CFG.AUTH_KEY, payload);
+        else sessionStorage.setItem(MOBILE_CFG.AUTH_KEY, payload);
+      } catch (_) {}
+    }
+
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(MOBILE_CFG.AUTH_KEY) || sessionStorage.getItem(MOBILE_CFG.AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.creds && parsed.creds.username && parsed.creds.password) ? parsed : null;
+      } catch (_) { return null; }
+    }
+
+    function clearAuth() {
+      try { localStorage.removeItem(MOBILE_CFG.AUTH_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(MOBILE_CFG.AUTH_KEY); } catch (_) {}
+    }
+
+    /* =====================================================
+     * NETWORK HELPERS (Strictly Read-Only Calls)
+     * ===================================================== */
+    async function fetchWithTimeout(url, options) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), MOBILE_CFG.FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, { ...options, signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function postReadOnly(url, bodyObj) {
+      // text/plain avoids CORS preflight OPTIONS on Apps Script Web Apps
+      return fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj)
+      });
+    }
+
+    async function syncAllData(showToastMsg = false) {
+      if (!authCreds || isSyncing) return;
+      isSyncing = true;
+      lastSyncErrors = [];
+      $('refresh-btn').classList.add('spinning');
+      updateHeaderMeta();
+
+      const auth = {
+        username: authCreds.username,
+        password: authCreds.password,
+        accountType: 'ADMIN'
+      };
+
+      const [offRes, stuRes, rtRes] = await Promise.allSettled([
+        postReadOnly(MOBILE_CFG.API_URL, { action: 'batchread', auth, tabs: MOBILE_CFG.OFFICE_TABS }),
+        postReadOnly(MOBILE_CFG.STUDENT_API_URL, { action: 'staffbootstrap', auth }),
+        fetchWithTimeout(MOBILE_CFG.ROUTINE_API_URL + '?action=getAll', { method: 'GET' })
+      ]);
+
+      const nowIso = new Date().toISOString();
+
+      if (offRes.status === 'fulfilled' && offRes.value && offRes.value.ok) {
+        const R = offRes.value.results || {};
+        const tabs = {};
+        MOBILE_CFG.OFFICE_TABS.forEach((t) => {
+          tabs[t] = (R[t] && R[t].ok && Array.isArray(R[t].rows)) ? R[t].rows : (DB.office.tabs[t] || []);
+        });
+        DB.office = { updatedAt: nowIso, config: DB.office.config || {}, tabs };
+        await idbSet('office', DB.office);
+      } else {
+        lastSyncErrors.push('Office Suite (' + (offRes.reason?.message || offRes.value?.error || 'offline') + ')');
+      }
+
+      if (stuRes.status === 'fulfilled' && stuRes.value && stuRes.value.ok) {
+        const sv = stuRes.value;
+        DB.student = {
+          updatedAt: nowIso,
+          config: sv.config || {},
+          departments: Array.isArray(sv.departments) ? sv.departments : [],
+          batches: Array.isArray(sv.batches) ? sv.batches : [],
+          courses: Array.isArray(sv.courses) ? sv.courses : [],
+          students: Array.isArray(sv.students) ? sv.students : [],
+          studentPapers: Array.isArray(sv.studentPapers) ? sv.studentPapers : [],
+          locks: Array.isArray(sv.locks) ? sv.locks : [],
+          requests: Array.isArray(sv.requests) ? sv.requests : []
+        };
+        await idbSet('student', DB.student);
+      } else {
+        lastSyncErrors.push('Student DB (' + (stuRes.reason?.message || stuRes.value?.error || 'offline') + ')');
+      }
+
+      if (rtRes.status === 'fulfilled' && rtRes.value && rtRes.value.ok) {
+        const rv = rtRes.value;
+        DB.routine = {
+          updatedAt: nowIso,
+          routine: Array.isArray(rv.routine) ? rv.routine : [],
+          rooms: Array.isArray(rv.rooms) ? rv.rooms : [],
+          tasks: Array.isArray(rv.tasks) ? rv.tasks : []
+        };
+        await idbSet('routine', DB.routine);
+      } else {
+        lastSyncErrors.push('Class Routine (' + (rtRes.reason?.message || rtRes.value?.error || 'offline') + ')');
+      }
+
+      ensureDefaultSelections();
+      isSyncing = false;
+      $('refresh-btn').classList.remove('spinning');
+      updateHeaderMeta();
+      renderGlobalBanner();
+      renderActiveTab();
+
+      if (showToastMsg) {
+        if (lastSyncErrors.length === 0) toast('All 3 databases refreshed');
+        else if (lastSyncErrors.length === 3) toast('Offline — showing cached data');
+        else toast('Partial refresh (' + (3 - lastSyncErrors.length) + '/3 updated)');
+      }
+    }
+
+    async function hydrateFromCache() {
+      const [off, stu, rt] = await Promise.all([idbGet('office'), idbGet('student'), idbGet('routine')]);
+      if (off) DB.office = off;
+      if (stu) DB.student = stu;
+      if (rt) DB.routine = rt;
+      ensureDefaultSelections();
+    }
+
+    function ensureDefaultSelections() {
+      const exams = tabRows('Examinations');
+      if (!UI.exam.examId && exams.length > 0) {
+        UI.exam.examId = exams[exams.length - 1].Exam_ID || '';
+      }
+      const plans = tabRows('Seat_Plans');
+      if (!UI.exam.seatPlanId && plans.length > 0) {
+        UI.exam.seatPlanId = plans[plans.length - 1].Plan_ID || '';
+      }
+      if (!UI.more.seatPlanId && plans.length > 0) {
+        UI.more.seatPlanId = plans[plans.length - 1].Plan_ID || '';
+      }
+      if (!UI.exam.customDate) UI.exam.customDate = todayIST();
+    }
+
+    function updateHeaderMeta() {
+      const online = navigator.onLine !== false;
+      $('conn-dot').className = online ? 'dot-online' : 'dot-offline';
+      const stamps = [DB.office.updatedAt, DB.student.updatedAt, DB.routine.updatedAt].filter(Boolean).sort();
+      if (isSyncing) {
+        $('sync-status').textContent = 'Syncing live sheets…';
+      } else if (stamps.length > 0) {
+        $('sync-status').textContent = (online ? 'Read-Only · ' : 'Offline Cache · ') + fmtRelTime(stamps[stamps.length - 1]);
+      } else {
+        $('sync-status').textContent = online ? 'Read-Only · Waiting to sync' : 'Offline · No cached data';
+      }
+    }
+
+    function renderGlobalBanner() {
+      const el = $('global-banner');
+      if (lastSyncErrors.length === 0) { el.innerHTML = ''; return; }
+      const isAllOffline = lastSyncErrors.length === 3 && (DB.office.updatedAt || DB.student.updatedAt || DB.routine.updatedAt);
+      el.innerHTML = `<div class="alert alert-warn">${
+        isAllOffline
+          ? 'Showing last cached snapshot (offline or unreachable). Pull Refresh when signal returns.'
+          : 'Could not refresh: ' + esc(lastSyncErrors.join(', ')) + '. Showing cached data where available.'
+      }</div>`;
+    }
+
+    /* =====================================================
+     * SEAT PLAN PARSER & ROLL LOCATOR
+     * ===================================================== */
+    function parseSeatPlan(planRow) {
+      const roomsRaw = parseJsonSafe(planRow && planRow.Rooms_JSON, []);
+      const rooms = Array.isArray(roomsRaw) ? roomsRaw : [];
+      const rollMap = {}; // rollNoUpper -> info
+      const parsedRooms = rooms.map((rm) => {
+        const cols = parseInt(rm.cols, 10) || 0;
+        const maxRows = parseInt(rm.maxRows, 10) || 0;
+        const spb = parseInt(rm.seatsPerBench, 10) || 1;
+        const colRowCounts = Array.isArray(rm.colRowCounts) ? rm.colRowCounts : [];
+        const capacity = colRowCounts.length
+          ? colRowCounts.reduce((s, r) => s + (parseInt(r, 10) || 0) * spb, 0)
+          : cols * maxRows * spb;
+        const grid = Array.isArray(rm.grid) ? rm.grid : [];
+        const seated = [];
+        const roomNo = String(rm.roomNo || '').trim();
+        const doorSide = rm.doorSide === 'Right' ? 'Right' : 'Left';
+        const startFromDoor = rm.startFromDoor !== false;
+
+        for (let r = 0; r < grid.length; r++) {
+          const rowArr = Array.isArray(grid[r]) ? grid[r] : [];
+          for (let c = 0; c < rowArr.length; c++) {
+            const bench = rowArr[c];
+            if (!Array.isArray(bench)) continue;
+            const dispCol = (doorSide === 'Right' && startFromDoor) ? (cols - c) : (c + 1);
+            for (let s = 0; s < bench.length; s++) {
+              const st = bench[s];
+              if (!st || !st.rollNo) continue;
+              const info = {
+                roomNo,
+                col: dispCol,
+                row: r + 1,
+                seatPos: spb === 2 ? (s === 0 ? 'Left' : 'Right') : 'Single',
+                rollNo: String(st.rollNo).trim(),
+                enrolNo: String(st.enrolNo || '').trim(),
+                name: String(st.name || '').trim(),
+                department: String(st.department || '').trim(),
+                program: String(st.program || '').trim(),
+                semester: String(st.semester || '').trim(),
+                candidateType: String(st.candidateType || '').trim()
+              };
+              seated.push(info);
+              rollMap[info.rollNo.toUpperCase()] = info;
+            }
+          }
+        }
+        return { roomNo, cols, maxRows, spb, capacity, doorSide, seated, ranges: rollRanges(seated.map((x) => x.rollNo)) };
+      });
+      return { plan: planRow, rooms: parsedRooms, rollMap };
+    }
+
+    /* =====================================================
+     * BOTTOM SHEET MODAL
+     * ===================================================== */
+    function openSheet(title, subtitle, bodyHtml) {
+      $('sheet-title').textContent = title || 'Details';
+      $('sheet-sub').textContent = subtitle || '';
+      $('sheet-body').innerHTML = bodyHtml || '';
+      $('sheet-backdrop').classList.add('open');
+    }
+    function closeSheet() {
+      $('sheet-backdrop').classList.remove('open');
+    }
+    $('sheet-close').addEventListener('click', closeSheet);
+    $('sheet-backdrop').addEventListener('click', (e) => {
+      if (e.target === $('sheet-backdrop')) closeSheet();
+    });
+
+    /* =====================================================
+     * NAVIGATION
+     * ===================================================== */
+    const TAB_TITLES = {
+      exams: 'Exams & QP Counts',
+      students: 'Students Database',
+      faculty: 'Faculty Directory',
+      routine: 'Class Routine',
+      more: 'More Admin Views'
+    };
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.nav === tab);
+      });
+      ['exams','students','faculty','routine','more'].forEach((t) => {
+        $('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      $('topbar-title').textContent = TAB_TITLES[tab] || 'PDUAM Quick';
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderActiveTab() {
+      if (activeTab === 'exams') renderExamsTab();
+      else if (activeTab === 'students') renderStudentsTab();
+      else if (activeTab === 'faculty') renderFacultyTab();
+      else if (activeTab === 'routine') renderRoutineTab();
+      else if (activeTab === 'more') renderMoreTab();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+
+    /* =====================================================
+     * TAB 1: EXAMS (Today KPIs, Room QP Calc, Schedule, Duties)
+     * ===================================================== */
+    function renderExamsTab() {
+      const el = $('tab-exams');
+      const exams = tabRows('Examinations');
+      const routineAll = tabRows('Exam_Routine');
+      const dutiesAll = tabRows('Invigilation_Duties');
+      const attAll = tabRows('Student_Attendance');
+      const plansAll = tabRows('Seat_Plans');
+
+      const selExam = UI.exam.examId;
+      const routine = selExam ? routineAll.filter((r) => r.Exam_ID === selExam) : routineAll;
+      const duties = selExam ? dutiesAll.filter((d) => d.Exam_ID === selExam) : dutiesAll;
+
+      let html = `
+        <div class="seg-bar">
+          <button class="seg-btn ${UI.exam.sub==='today'?'active':''}" data-exsub="today">Today</button>
+          <button class="seg-btn ${UI.exam.sub==='roomqp'?'active':''}" data-exsub="roomqp">Room QP</button>
+          <button class="seg-btn ${UI.exam.sub==='schedule'?'active':''}" data-exsub="schedule">Schedule</button>
+          <button class="seg-btn ${UI.exam.sub==='duties'?'active':''}" data-exsub="duties">Duties</button>
+        </div>
+      `;
+
+      if (exams.length > 0 && UI.exam.sub !== 'roomqp') {
+        html += `<div class="field" style="margin-bottom:10px;">
+          <select class="sel" id="ex-exam-sel">
+            <option value="">All Examinations (${exams.length})</option>
+            ${exams.slice().reverse().map((ex) => `<option value="${esc(ex.Exam_ID)}" ${ex.Exam_ID===selExam?'selected':''}>${esc(ex.Exam_Name)} (${esc(ex.Session)} · ${esc(ex.Status)})</option>`).join('')}
+          </select>
+        </div>`;
+      }
+
+      if (UI.exam.sub === 'today') {
+        const tIso = todayIST(0);
+        const tmIso = todayIST(1);
+        const targetDate = UI.exam.dateMode === 'today' ? tIso
+          : (UI.exam.dateMode === 'tomorrow' ? tmIso : (UI.exam.dateMode === 'custom' ? UI.exam.customDate : ''));
+
+        const dayRoutine = targetDate ? routine.filter((r) => normDate(r.Exam_Date) === targetDate) : routine;
+        const dayDuties = targetDate ? duties.filter((d) => normDate(d.Exam_Date) === targetDate) : duties;
+
+        const sumStudents = (arr) => arr.reduce((s, r) => s + (parseInt(r.Total_Students, 10) || 0), 0);
+        const mornSlots = dayRoutine.filter((r) => getShiftBucket(r.Shift) === 'Morning');
+        const aftSlots = dayRoutine.filter((r) => getShiftBucket(r.Shift) === 'Afternoon');
+        const roomsSet = new Set();
+        dayRoutine.forEach((r) => {
+          const rp = parseJsonSafe(r.Room_Plan_JSON, []);
+          if (Array.isArray(rp)) rp.forEach((rm) => { if (rm && rm.roomNo) roomsSet.add(String(rm.roomNo).trim()); });
+        });
+        dayDuties.forEach((d) => { if (d.Room_No) roomsSet.add(String(d.Room_No).trim()); });
+
+        const allDates = uniqSorted(routine.map((r) => normDate(r.Exam_Date)));
+
+        html += `
+          <div class="chip-scroll">
+            <button class="pill ${UI.exam.dateMode==='today'?'active':''}" data-exdm="today">Today (${fmtDateDisplay(tIso).slice(0,6)})</button>
+            <button class="pill ${UI.exam.dateMode==='tomorrow'?'active':''}" data-exdm="tomorrow">Tomorrow (${fmtDateDisplay(tmIso).slice(0,6)})</button>
+            <button class="pill ${UI.exam.dateMode==='custom'?'active':''}" data-exdm="custom">Pick Date</button>
+            <button class="pill ${UI.exam.dateMode==='all'?'active':''}" data-exdm="all">All Dates</button>
+          </div>
+          ${UI.exam.dateMode === 'custom' ? `
+            <div class="field" style="margin-bottom:10px;">
+              <input id="ex-custom-date" type="date" class="inp" value="${esc(UI.exam.customDate)}">
+              ${allDates.length ? `<div class="chips" style="margin-top:6px;">${allDates.map((d) => `<button type="button" class="pill ${d===UI.exam.customDate?'active':''}" style="padding:3px 9px;font-size:11px;" data-expickdate="${esc(d)}">${esc(fmtDateDisplay(d).slice(0,6))}</button>`).join('')}</div>` : ''}
+            </div>` : ''}
+          <div class="kpi-grid cols-2">
+            <div class="kpi">
+              <div class="kpi-lbl">Students Appearing</div>
+              <div class="kpi-val">${sumStudents(dayRoutine)}</div>
+              <div class="kpi-sub">From Exam_Routine totals (${dayRoutine.length} slot${dayRoutine.length===1?'':'s'})</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Rooms · Invigilators</div>
+              <div class="kpi-val">${roomsSet.size} · ${dayDuties.length}</div>
+              <div class="kpi-sub">Active rooms &amp; assigned duties</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Morning Shift</div>
+              <div class="kpi-val">${sumStudents(mornSlots)}</div>
+              <div class="kpi-sub">${mornSlots.length} paper slot${mornSlots.length===1?'':'s'}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Afternoon Shift</div>
+              <div class="kpi-val">${sumStudents(aftSlots)}</div>
+              <div class="kpi-sub">${aftSlots.length} paper slot${aftSlots.length===1?'':'s'}</div>
+            </div>
+          </div>
+          <div class="card" style="background:var(--brand-soft);border-color:#bfdbfe;cursor:pointer;" data-exsub="roomqp">
+            <div class="card-hd" style="margin:0;">
+              <div>
+                <div class="card-title" style="color:var(--brand);">Open Room-Wise Question Papers &amp; Seat Plan</div>
+                <div class="card-sub">Joins Student_Attendance + Seat_Plans (${plansAll.length} saved plan${plansAll.length===1?'':'s'})</div>
+              </div>
+              <span class="badge badge-blue">Open →</span>
+            </div>
+          </div>
+        `;
+
+        if (dayRoutine.length === 0) {
+          html += `<div class="empty">No exam routine slots found for ${targetDate ? esc(fmtDateDisplay(targetDate)) : 'this selection'}.${allDates.length ? `<div style="margin-top:8px;font-size:12px;">Scheduled dates: ${esc(allDates.slice(0,8).map(fmtDateDisplay).join(', '))}</div>` : ''}</div>`;
+        } else {
+          // Group by Date -> Shift
+          const sorted = dayRoutine.slice().sort((a,b) => {
+            const dc = normDate(a.Exam_Date).localeCompare(normDate(b.Exam_Date));
+            if (dc !== 0) return dc;
+            return getShiftBucket(a.Shift).localeCompare(getShiftBucket(b.Shift));
+          });
+          sorted.forEach((slot) => {
+            const rp = parseJsonSafe(slot.Room_Plan_JSON, []);
+            const slotDuties = duties.filter((d) =>
+              (slot.Routine_ID && d.Routine_ID === slot.Routine_ID) ||
+              (normDate(d.Exam_Date) === normDate(slot.Exam_Date) && getShiftBucket(d.Shift) === getShiftBucket(slot.Shift) && (!slot.Semester || d.Semester === slot.Semester))
+            );
+            const totalNeeded = Array.isArray(rp) ? rp.reduce((s, x) => s + (parseInt(x.invigilatorsNeeded, 10) || 0), 0) : 0;
+            html += `
+              <div class="card clickable" data-exslot="${esc(slot.Routine_ID)}">
+                <div class="card-hd">
+                  <div>
+                    <div class="card-title">${esc(slot.Paper_Name || slot.Paper_Code || 'Exam Paper')}</div>
+                    <div class="card-sub">${esc(fmtDateDisplay(slot.Exam_Date))} · ${esc(slot.Shift)} · ${esc(slot.Semester)}</div>
+                  </div>
+                  <span class="badge badge-blue">${esc(slot.Total_Students || '0')} st</span>
+                </div>
+                <div class="chips">
+                  ${slot.Paper_Code ? `<span class="badge badge-gray">${esc(slot.Paper_Code)}</span>` : ''}
+                  ${slot.Paper_Type ? `<span class="badge">${esc(slot.Paper_Type)}</span>` : ''}
+                  ${Array.isArray(rp) ? rp.map((rm) => `<span class="badge badge-info">Rm ${esc(rm.roomNo)} (${esc(rm.streamPool || '')}${rm.invigilatorsNeeded ? '·'+esc(rm.invigilatorsNeeded)+' inv' : ''})</span>`).join('') : ''}
+                  ${totalNeeded ? `<span class="badge ${slotDuties.length >= totalNeeded ? 'badge-ok' : 'badge-warn'}">${slotDuties.length}/${totalNeeded} assigned</span>` : ''}
+                </div>
+              </div>
+            `;
+          });
+        }
+      } else if (UI.exam.sub === 'roomqp') {
+        html += renderRoomQPCalculatorHtml(attAll, plansAll);
+      } else if (UI.exam.sub === 'schedule') {
+        if (routine.length === 0) {
+          html += `<div class="empty">No exam routine records found.</div>`;
+        } else {
+          const byDate = {};
+          routine.forEach((r) => {
+            const k = normDate(r.Exam_Date) || 'Undated';
+            (byDate[k] = byDate[k] || []).push(r);
+          });
+          Object.keys(byDate).sort().forEach((dk) => {
+            const items = byDate[dk];
+            const dtot = items.reduce((s, r) => s + (parseInt(r.Total_Students, 10) || 0), 0);
+            html += `<div class="group-hd"><span>${esc(fmtDateDisplay(dk))}</span><span>${dtot} st · ${items.length} slot${items.length===1?'':'s'}</span></div>`;
+            items.forEach((slot) => {
+              const rp = parseJsonSafe(slot.Room_Plan_JSON, []);
+              html += `
+                <div class="card clickable" data-exslot="${esc(slot.Routine_ID)}">
+                  <div class="card-hd">
+                    <div>
+                      <div class="card-title">${esc(slot.Paper_Name || slot.Paper_Code || 'Paper')}</div>
+                      <div class="card-sub">${esc(slot.Shift)} · ${esc(slot.Semester)}${slot.Paper_Type ? ' · ' + esc(slot.Paper_Type) : ''}</div>
+                    </div>
+                    <span class="badge badge-blue">${esc(slot.Total_Students || '0')}</span>
+                  </div>
+                  ${Array.isArray(rp) && rp.length ? `<div class="chips">${rp.map((rm) => `<span class="badge badge-gray">Rm ${esc(rm.roomNo)} (${esc(rm.invigilatorsNeeded || 1)} inv)</span>`).join('')}</div>` : ''}
+                </div>
+              `;
+            });
+          });
+        }
+      } else if (UI.exam.sub === 'duties') {
+        const q = UI.exam.dutySearch.trim().toLowerCase();
+        const filtered = duties.filter((d) => {
+          if (!q) return true;
+          return `${d.Faculty_Name} ${d.Room_No} ${d.Exam_Date} ${d.Shift} ${d.Department} ${d.Paper_Name}`.toLowerCase().includes(q);
+        }).sort((a,b) => {
+          const dc = normDate(a.Exam_Date).localeCompare(normDate(b.Exam_Date));
+          if (dc !== 0) return dc;
+          return naturalCmp(a.Room_No, b.Room_No);
+        });
+        html += `<div class="search-row"><input id="ex-duty-q" type="search" class="inp" placeholder="Search faculty, room, date, shift…" value="${esc(UI.exam.dutySearch)}"></div>`;
+        if (filtered.length === 0) {
+          html += `<div class="empty">No matching invigilation duties.</div>`;
+        } else {
+          const byDS = {};
+          filtered.forEach((d) => {
+            const k = `${normDate(d.Exam_Date)}|${getShiftBucket(d.Shift)}`;
+            (byDS[k] = byDS[k] || []).push(d);
+          });
+          Object.keys(byDS).sort().forEach((k) => {
+            const [dt, sh] = k.split('|');
+            const arr = byDS[k];
+            html += `<div class="group-hd"><span>${esc(fmtDateDisplay(dt))} · ${esc(sh)}</span><span>${arr.length} duties</span></div>`;
+            html += `<div class="card"><div class="mini-table-wrap"><table class="mini">
+              <thead><tr><th>Room</th><th>Faculty</th><th>Dept</th><th>Status</th></tr></thead><tbody>
+              ${arr.map((d) => `<tr>
+                <td style="font-weight:800;white-space:nowrap;">${esc(d.Room_No || '—')}</td>
+                <td><div style="font-weight:700;">${esc(d.Faculty_Name)}</div><div class="muted" style="font-size:11px;">${esc(d.Semester || '')}</div></td>
+                <td>${esc(d.Department || '')}</td>
+                <td><span class="badge ${badgeClassForStatus(d.Status)}">${esc(d.Status || 'Draft')}</span></td>
+              </tr>`).join('')}
+              </tbody></table></div></div>`;
+          });
+        }
+      }
+
+      el.innerHTML = html;
+      bindExamsEvents(routine, duties, attAll, plansAll);
+    }
+
+    function renderRoomQPCalculatorHtml(attAll, plansAll) {
+      const sessions = uniqSorted(attAll.map((r) => r.Session));
+      const sems = uniqSorted(attAll.map((r) => semLabel(r.Semester)));
+      const pTypes = uniqSorted(attAll.map((r) => r.Paper_Type));
+
+      const attFiltered = attAll.filter((r) => {
+        if (UI.exam.qpSession && r.Session !== UI.exam.qpSession) return false;
+        if (UI.exam.qpSem && semLabel(r.Semester) !== UI.exam.qpSem) return false;
+        if (UI.exam.qpType && r.Paper_Type !== UI.exam.qpType) return false;
+        return true;
+      });
+
+      // Unique papers in filtered attendance
+      const paperMap = {};
+      attFiltered.forEach((r) => {
+        const pc = String(r.Paper_Code || '').trim().toUpperCase();
+        if (!pc) return;
+        if (!paperMap[pc]) paperMap[pc] = { code: pc, name: r.Paper_Name || '', type: r.Paper_Type || '', sem: semLabel(r.Semester), rolls: new Set() };
+        if (r.Roll_No) paperMap[pc].rolls.add(String(r.Roll_No).trim().toUpperCase());
+      });
+      const q = UI.exam.qpSearch.trim().toLowerCase();
+      const allPapers = Object.values(paperMap)
+        .filter((p) => !q || `${p.code} ${p.name} ${p.type}`.toLowerCase().includes(q))
+        .sort((a,b) => naturalCmp(a.code, b.code));
+
+      const selectedCodes = [...UI.exam.qpSelectedCodes].filter((c) => paperMap[c]);
+      const activePlanRow = plansAll.find((p) => p.Plan_ID === UI.exam.seatPlanId) || null;
+      const parsedPlan = activePlanRow ? parseSeatPlan(activePlanRow) : null;
+
+      let rollFindHtml = '';
+      if (parsedPlan) {
+        const fq = UI.exam.rollFind.trim().toLowerCase();
+        let hits = [];
+        if (fq) {
+          parsedPlan.rooms.forEach((rm) => {
+            rm.seated.forEach((st) => {
+              if (`${st.rollNo} ${st.enrolNo} ${st.name}`.toLowerCase().includes(fq)) hits.push(st);
+            });
+          });
+        }
+        rollFindHtml = `
+          <div class="card">
+            <div class="card-title" style="font-size:13px;margin-bottom:6px;">Quick Roll Locator (in selected Seat Plan)</div>
+            <input id="qp-roll-find" type="search" class="inp" placeholder="Type Roll No., Enrol No., or Name…" value="${esc(UI.exam.rollFind)}">
+            ${fq ? (hits.length === 0
+              ? `<div class="muted" style="font-size:12px;margin-top:6px;">Not found in this Seat Plan.</div>`
+              : `<div style="margin-top:6px;">${hits.slice(0,8).map((h) => `<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12px;"><strong>${esc(h.rollNo)}</strong> → <span class="badge badge-blue">Rm ${esc(h.roomNo)}</span> Col ${h.col}, Row ${h.row}${h.seatPos!=='Single'?' ('+h.seatPos+')':''} ${h.name?`<span class="muted">· ${esc(h.name)}</span>`:''}</div>`).join('')}</div>`
+            ) : ''}
+          </div>
+        `;
+      }
+
+      let html = `
+        <div class="filter-panel">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="qp-plan-sel">1. Saved Seat Plan (from Seat_Plans)</label>
+            <select id="qp-plan-sel" class="sel">
+              <option value="">(None — Show Paper Totals Only)</option>
+              ${plansAll.slice().reverse().map((p) => `<option value="${esc(p.Plan_ID)}" ${p.Plan_ID===UI.exam.seatPlanId?'selected':''}>${esc(p.Plan_ID)} · ${esc(p.Semester)} (${esc(p.Total_Students)} seated)</option>`).join('')}
+            </select>
+            ${plansAll.length === 0 ? `<div class="alert alert-info" style="margin:8px 0 0;font-weight:500;">No plans saved in <strong>Seat_Plans</strong> yet. Save a plan on desktop in <em>Seat Plan &amp; Labels</em> to get automatic room-wise QP counts here.</div>` : ''}
+          </div>
+          <div class="f-grid">
+            <div class="field"><label>Session</label><select id="qp-sess" class="sel"><option value="">All</option>${sessions.map((s) => `<option value="${esc(s)}" ${s===UI.exam.qpSession?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+            <div class="field"><label>Semester</label><select id="qp-sem" class="sel"><option value="">All</option>${sems.map((s) => `<option value="${esc(s)}" ${s===UI.exam.qpSem?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+            <div class="field"><label>Paper Type</label><select id="qp-type" class="sel"><option value="">All</option>${pTypes.map((s) => `<option value="${esc(s)}" ${s===UI.exam.qpType?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+            <div class="field"><label>Search Paper</label><input id="qp-search" type="search" class="inp" placeholder="Code / Name" value="${esc(UI.exam.qpSearch)}"></div>
+          </div>
+          <div style="margin-top:9px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#334155;">
+              <span>2. Pick Paper(s) from Student_Attendance (${allPapers.length})</span>
+              <span style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-sm" id="qp-sel-all" style="padding:2px 8px;font-size:10.5px;">Select All</button>
+                <button type="button" class="btn btn-sm" id="qp-clr-all" style="padding:2px 8px;font-size:10.5px;">Clear</button>
+              </span>
+            </div>
+            <div class="paper-pick-list">
+              ${allPapers.length === 0 ? `<div class="muted" style="padding:10px;text-align:center;">No attendance records match.</div>`
+                : allPapers.map((p) => `<label class="paper-pick-item">
+                    <input type="checkbox" data-qpcode="${esc(p.code)}" ${UI.exam.qpSelectedCodes.has(p.code)?'checked':''}>
+                    <span><strong>${esc(p.code)}</strong> <span class="badge badge-gray">${p.rolls.size}</span><div class="muted" style="font-size:11px;">${esc(p.name)} · ${esc(p.sem)} ${esc(p.type)}</div></span>
+                  </label>`).join('')}
+            </div>
+          </div>
+        </div>
+        ${rollFindHtml}
+      `;
+
+      // Compute Room-wise Question Papers Required
+      const codesToCalc = selectedCodes;
+      if (codesToCalc.length === 0) {
+        html += `<div class="empty">Tick one or more paper codes above to see exact room-wise student &amp; question paper counts.</div>`;
+        return html;
+      }
+
+      if (!parsedPlan) {
+        let total = 0;
+        const rowsHtml = codesToCalc.map((code) => {
+          const p = paperMap[code];
+          total += p.rolls.size;
+          return `<tr><td><strong>${esc(p.code)}</strong><div class="muted" style="font-size:11px;">${esc(p.name)}</div></td><td class="num">${p.rolls.size}</td></tr>`;
+        }).join('');
+        html += `<div class="card">
+          <div class="card-hd"><div class="card-title">Total Question Papers (Attendance Only)</div><span class="badge badge-blue">${total} QPs</span></div>
+          <div class="mini-table-wrap"><table class="mini"><thead><tr><th>Paper</th><th class="num">Students / QPs</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        </div>`;
+        return html;
+      }
+
+      // Join Attendance unique rolls with selected Seat Plan rooms
+      const byRoom = {};
+      parsedPlan.rooms.forEach((rm) => { byRoom[rm.roomNo] = { roomNo: rm.roomNo, seatedCap: rm.seated.length, totalQP: 0, papers: {} }; });
+      const unmatched = {}; // code -> [rollNo]
+      let grandMatched = 0;
+      let grandUnmatched = 0;
+
+      codesToCalc.forEach((code) => {
+        const p = paperMap[code];
+        p.rolls.forEach((rollU) => {
+          const seat = parsedPlan.rollMap[rollU];
+          if (seat && byRoom[seat.roomNo]) {
+            byRoom[seat.roomNo].totalQP++;
+            byRoom[seat.roomNo].papers[code] = (byRoom[seat.roomNo].papers[code] || 0) + 1;
+            grandMatched++;
+          } else {
+            (unmatched[code] = unmatched[code] || []).push(rollU);
+            grandUnmatched++;
+          }
+        });
+      });
+
+      html += `
+        <div class="kpi-grid cols-3">
+          <div class="kpi"><div class="kpi-lbl">QPs Matched</div><div class="kpi-val">${grandMatched}</div><div class="kpi-sub">In Seat Plan</div></div>
+          <div class="kpi"><div class="kpi-lbl">Active Rooms</div><div class="kpi-val">${Object.values(byRoom).filter((r)=>r.totalQP>0).length}</div><div class="kpi-sub">Of ${parsedPlan.rooms.length} rooms</div></div>
+          <div class="kpi"><div class="kpi-lbl">Unseated</div><div class="kpi-val" style="color:${grandUnmatched>0?'#dc2626':'#166534'};">${grandUnmatched}</div><div class="kpi-sub">Not in plan</div></div>
+        </div>
+      `;
+
+      Object.values(byRoom).forEach((rm) => {
+        if (rm.totalQP === 0) return;
+        const pEntries = Object.entries(rm.papers).sort((a,b) => naturalCmp(a[0], b[0]));
+        html += `<div class="card">
+          <div class="card-hd">
+            <div><div class="card-title">Room ${esc(rm.roomNo)}</div><div class="card-sub">${rm.seatedCap} total seated in plan</div></div>
+            <span class="badge badge-blue" style="font-size:12px;padding:4px 9px;">${rm.totalQP} QPs</span>
+          </div>
+          <div class="mini-table-wrap"><table class="mini">
+            <thead><tr><th>Paper Code &amp; Name</th><th class="num">Qty</th></tr></thead>
+            <tbody>${pEntries.map(([code, cnt]) => `<tr><td><strong>${esc(code)}</strong><div class="muted" style="font-size:11px;">${esc(paperMap[code]?.name || '')}</div></td><td class="num">${cnt}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>`;
+      });
+
+      if (grandUnmatched > 0) {
+        html += `<div class="card" style="border-color:#fecaca;background:#fef2f2;">
+          <div class="card-title" style="color:#991b1b;">Not Found in Selected Seat Plan (${grandUnmatched})</div>
+          <div class="muted" style="font-size:11.5px;margin:2px 0 8px;">Check whether these students belong to another Seat Plan (e.g., Room 9A Arrear plan) or need extra loose QPs.</div>
+          ${Object.entries(unmatched).map(([code, rolls]) => `<div style="margin-bottom:6px;font-size:12px;"><strong>${esc(code)} (${rolls.length}):</strong> ${esc(rolls.sort(naturalCmp).slice(0,25).join(', '))}${rolls.length>25?` … +${rolls.length-25} more`:''}</div>`).join('')}
+        </div>`;
+      }
+
+      return html;
+    }
+
+    function bindExamsEvents(routine, duties, attAll, plansAll) {
+      document.querySelectorAll('[data-exsub]').forEach((b) => {
+        b.addEventListener('click', () => { UI.exam.sub = b.dataset.exsub; renderExamsTab(); });
+      });
+      const exSel = $('ex-exam-sel');
+      if (exSel) exSel.addEventListener('change', (e) => { UI.exam.examId = e.target.value; renderExamsTab(); });
+
+      document.querySelectorAll('[data-exdm]').forEach((b) => {
+        b.addEventListener('click', () => { UI.exam.dateMode = b.dataset.exdm; renderExamsTab(); });
+      });
+      const cd = $('ex-custom-date');
+      if (cd) cd.addEventListener('change', (e) => { UI.exam.customDate = e.target.value; renderExamsTab(); });
+      document.querySelectorAll('[data-expickdate]').forEach((b) => {
+        b.addEventListener('click', () => { UI.exam.customDate = b.dataset.expickdate; renderExamsTab(); });
+      });
+
+      document.querySelectorAll('[data-exslot]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const slot = routine.find((r) => r.Routine_ID === card.dataset.exslot);
+          if (!slot) return;
+          const rp = parseJsonSafe(slot.Room_Plan_JSON, []);
+          const slotDuties = duties.filter((d) =>
+            (slot.Routine_ID && d.Routine_ID === slot.Routine_ID) ||
+            (normDate(d.Exam_Date) === normDate(slot.Exam_Date) && getShiftBucket(d.Shift) === getShiftBucket(slot.Shift) && (!slot.Semester || d.Semester === slot.Semester))
+          );
+          const body = `
+            <div class="kv-list">
+              <div class="kv-item"><div class="kv-k">Date</div><div class="kv-v">${esc(fmtDateDisplay(slot.Exam_Date))}</div></div>
+              <div class="kv-item"><div class="kv-k">Shift</div><div class="kv-v">${esc(slot.Shift)}</div></div>
+              <div class="kv-item"><div class="kv-k">Semester</div><div class="kv-v">${esc(slot.Semester)}</div></div>
+              <div class="kv-item"><div class="kv-k">Total Students</div><div class="kv-v">${esc(slot.Total_Students || '0')}</div></div>
+              <div class="kv-item"><div class="kv-k">Paper Code</div><div class="kv-v">${esc(slot.Paper_Code || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Paper Type</div><div class="kv-v">${esc(slot.Paper_Type || '—')}</div></div>
+            </div>
+            ${Array.isArray(rp) && rp.length ? `<div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--brand);">Rooms Planned (${rp.length})</div>
+              <table class="mini"><thead><tr><th>Room</th><th>Pool</th><th class="num">Inv Needed</th></tr></thead><tbody>
+              ${rp.map((rm) => `<tr><td style="font-weight:800;">${esc(rm.roomNo)}</td><td>${esc(rm.streamPool || '')}</td><td class="num">${esc(rm.invigilatorsNeeded || 1)}</td></tr>`).join('')}
+              </tbody></table>` : ''}
+            <div class="divider"></div>
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--brand);">Assigned Invigilators (${slotDuties.length})</div>
+            ${slotDuties.length ? `<table class="mini"><thead><tr><th>Room</th><th>Faculty</th><th>Status</th></tr></thead><tbody>
+              ${slotDuties.sort((a,b)=>naturalCmp(a.Room_No,b.Room_No)).map((d) => `<tr><td style="font-weight:800;">${esc(d.Room_No)}</td><td>${esc(d.Faculty_Name)}<div class="muted" style="font-size:10.5px;">${esc(d.Department)}</div></td><td><span class="badge ${badgeClassForStatus(d.Status)}">${esc(d.Status)}</span></td></tr>`).join('')}
+            </tbody></table>` : `<div class="muted" style="font-size:12px;">No invigilators assigned yet.</div>`}
+            ${slot.Remarks ? `<div class="divider"></div><div style="font-size:12px;"><strong>Remarks:</strong> ${esc(slot.Remarks)}</div>` : ''}
+          `;
+          openSheet(slot.Paper_Name || slot.Paper_Code || 'Exam Slot', `${slot.Exam_ID} · ${slot.Routine_ID}`, body);
+        });
+      });
+
+      const dq = $('ex-duty-q');
+      if (dq) dq.addEventListener('input', (e) => { UI.exam.dutySearch = e.target.value; renderExamsTab(); keepFocus('ex-duty-q'); });
+
+      const planSel = $('qp-plan-sel');
+      if (planSel) planSel.addEventListener('change', (e) => { UI.exam.seatPlanId = e.target.value; renderExamsTab(); });
+      const qs = $('qp-sess'); if (qs) qs.addEventListener('change', (e) => { UI.exam.qpSession = e.target.value; renderExamsTab(); });
+      const qsm = $('qp-sem'); if (qsm) qsm.addEventListener('change', (e) => { UI.exam.qpSem = e.target.value; renderExamsTab(); });
+      const qt = $('qp-type'); if (qt) qt.addEventListener('change', (e) => { UI.exam.qpType = e.target.value; renderExamsTab(); });
+      const qsr = $('qp-search'); if (qsr) qsr.addEventListener('input', (e) => { UI.exam.qpSearch = e.target.value; renderExamsTab(); keepFocus('qp-search'); });
+      const rf = $('qp-roll-find'); if (rf) rf.addEventListener('input', (e) => { UI.exam.rollFind = e.target.value; renderExamsTab(); keepFocus('qp-roll-find'); });
+
+      document.querySelectorAll('[data-qpcode]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          if (chk.checked) UI.exam.qpSelectedCodes.add(chk.dataset.qpcode);
+          else UI.exam.qpSelectedCodes.delete(chk.dataset.qpcode);
+          renderExamsTab();
+        });
+      });
+      const selAll = $('qp-sel-all');
+      if (selAll) selAll.addEventListener('click', () => {
+        document.querySelectorAll('[data-qpcode]').forEach((chk) => UI.exam.qpSelectedCodes.add(chk.dataset.qpcode));
+        renderExamsTab();
+      });
+      const clrAll = $('qp-clr-all');
+      if (clrAll) clrAll.addEventListener('click', () => { UI.exam.qpSelectedCodes.clear(); renderExamsTab(); });
+    }
+
+    function keepFocus(id) {
+      const el = $(id);
+      if (!el) return;
+      el.focus();
+      try { const len = el.value.length; el.setSelectionRange(len, len); } catch (_) {}
+    }
+
+    /* =====================================================
+     * TAB 2: STUDENTS DATABASE (Overall Counts + Multi-Filter)
+     * ===================================================== */
+    function getFilteredStudents() {
+      const all = DB.student.students || [];
+      const f = UI.stu;
+      const q = f.q.trim().toLowerCase();
+      return all.filter((s) => {
+        if (f.batch && s.Batch !== f.batch) return false;
+        if (f.sem && String(s.Current_Semester) !== f.sem) return false;
+        if (f.program && s.Program !== f.program) return false;
+        if (f.progType && s.Program_Type !== f.progType) return false;
+        if (f.major && s.Major !== f.major) return false;
+        if (f.minor && s.Minor_1 !== f.minor && s.Minor_2 !== f.minor) return false;
+        if (f.category && s.Category !== f.category) return false;
+        if (f.gender && s.Gender !== f.gender) return false;
+        if (f.status && (s.Status || 'Active') !== f.status) return false;
+        if (f.mdc && s.MDC_Track !== f.mdc) return false;
+        if (q) {
+          const hay = `${s.Student_Name} ${s.Reg_No} ${s.Enrol_No} ${s.GU_Roll_No} ${s.Mobile} ${s.Major} ${s.Minor_1} ${s.Minor_2}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStudentsTab() {
+      const el = $('tab-students');
+      const all = DB.student.students || [];
+      const f = UI.stu;
+      const filtered = getFilteredStudents();
+
+      const male = filtered.filter((s) => String(s.Gender || '').toLowerCase() === 'male').length;
+      const female = filtered.filter((s) => String(s.Gender || '').toLowerCase() === 'female').length;
+      const cats = countBy(filtered, (s) => s.Category);
+      const progs = countBy(filtered, (s) => s.Program);
+
+      const activeFilterCount = [f.batch,f.sem,f.program,f.progType,f.major,f.minor,f.category,f.gender,f.status,f.mdc].filter(Boolean).length;
+
+      const batches = uniqSorted(all.map((s) => s.Batch));
+      const sems = uniqSorted(all.map((s) => s.Current_Semester));
+      const programs = uniqSorted(all.map((s) => s.Program));
+      const progTypes = uniqSorted(all.map((s) => s.Program_Type));
+      const majors = uniqSorted(all.map((s) => s.Major));
+      const minors = uniqSorted(all.flatMap((s) => [s.Minor_1, s.Minor_2]));
+      const categories = uniqSorted(all.map((s) => s.Category));
+      const genders = uniqSorted(all.map((s) => s.Gender));
+      const statuses = uniqSorted(all.map((s) => s.Status || 'Active'));
+      const mdcs = uniqSorted(all.map((s) => s.MDC_Track));
+
+      const opt = (arr, cur) => `<option value="">All</option>` + arr.map((v) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+
+      let html = `
+        <div class="search-row">
+          <input id="stu-q" type="search" class="inp" placeholder="Search name, Reg, Enrol, GU roll, mobile…" value="${esc(f.q)}">
+          <button id="stu-toggle-f" type="button" class="btn ${activeFilterCount?'btn-primary':'btn-soft'} btn-sm" style="padding:9px 11px;white-space:nowrap;">Filter${activeFilterCount?` (${activeFilterCount})`:''}</button>
+        </div>
+      `;
+
+      if (f.showFilters) {
+        html += `<div class="filter-panel">
+          <div class="f-grid">
+            <div class="field"><label>Batch / Session</label><select id="sf-batch" class="sel">${opt(batches, f.batch)}</select></div>
+            <div class="field"><label>Semester</label><select id="sf-sem" class="sel">${opt(sems, f.sem)}</select></div>
+            <div class="field"><label>Program</label><select id="sf-program" class="sel">${opt(programs, f.program)}</select></div>
+            <div class="field"><label>Scheme</label><select id="sf-progType" class="sel">${opt(progTypes, f.progType)}</select></div>
+            <div class="field"><label>Major Dept</label><select id="sf-major" class="sel">${opt(majors, f.major)}</select></div>
+            <div class="field"><label>Minor Dept (1 or 2)</label><select id="sf-minor" class="sel">${opt(minors, f.minor)}</select></div>
+            <div class="field"><label>Category</label><select id="sf-category" class="sel">${opt(categories, f.category)}</select></div>
+            <div class="field"><label>Gender</label><select id="sf-gender" class="sel">${opt(genders, f.gender)}</select></div>
+            <div class="field"><label>Status</label><select id="sf-status" class="sel">${opt(statuses, f.status)}</select></div>
+            <div class="field"><label>MDC Track</label><select id="sf-mdc" class="sel">${opt(mdcs, f.mdc)}</select></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;gap:8px;">
+            <button id="sf-clear" type="button" class="btn btn-sm">Clear All Filters</button>
+            <button id="sf-done" type="button" class="btn btn-primary btn-sm">Done (${filtered.length})</button>
+          </div>
+        </div>`;
+      }
+
+      html += `
+        <div class="kpi-grid cols-3">
+          <div class="kpi"><div class="kpi-lbl">Matched</div><div class="kpi-val">${filtered.length}</div><div class="kpi-sub">of ${all.length} total</div></div>
+          <div class="kpi"><div class="kpi-lbl">Male</div><div class="kpi-val">${male}</div><div class="kpi-sub">${filtered.length ? Math.round(male*100/filtered.length) : 0}%</div></div>
+          <div class="kpi"><div class="kpi-lbl">Female</div><div class="kpi-val">${female}</div><div class="kpi-sub">${filtered.length ? Math.round(female*100/filtered.length) : 0}%</div></div>
+        </div>
+        <div class="card" style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--brand);text-transform:uppercase;">Category &amp; Program Headcount</span>
+            <button id="stu-toggle-cats" type="button" class="btn btn-sm" style="padding:2px 8px;font-size:10.5px;">${f.showCats?'Hide':'Show'}</button>
+          </div>
+          ${f.showCats ? `<div class="chips" style="margin-top:8px;">
+            ${cats.map(([k,v]) => `<span class="badge badge-info">${esc(k)}: ${v}</span>`).join('')}
+            ${progs.map(([k,v]) => `<span class="badge badge-gray">${esc(k)}: ${v}</span>`).join('')}
+          </div>` : ''}
+        </div>
+      `;
+
+      if (all.length === 0) {
+        html += `<div class="empty">No student data loaded yet. Tap Refresh or sign in online once to cache Students_Master.</div>`;
+      } else if (filtered.length === 0) {
+        html += `<div class="empty">No students match your current search or filters.</div>`;
+      } else {
+        const shown = filtered.slice(0, f.limit);
+        shown.forEach((s) => {
+          html += `<div class="card clickable" data-stureg="${esc(s.Reg_No)}">
+            <div class="card-hd">
+              <div style="min-width:0;">
+                <div class="card-title">${esc(s.Student_Name || '(Unnamed)')}</div>
+                <div class="card-sub">${esc(s.GU_Roll_No || s.Enrol_No || s.Reg_No)} · ${esc(s.Program)} Sem ${esc(s.Current_Semester)}</div>
+              </div>
+              <span class="badge ${badgeClassForStatus(s.Status||'Active')}">${esc(s.Category || s.Status || '—')}</span>
+            </div>
+            <div class="chips">
+              ${s.Major ? `<span class="badge badge-blue">MJ: ${esc(s.Major)}</span>` : ''}
+              ${s.Minor_1 ? `<span class="badge badge-gray">MN: ${esc(s.Minor_1)}</span>` : ''}
+              ${s.Minor_2 ? `<span class="badge badge-gray">MN2: ${esc(s.Minor_2)}</span>` : ''}
+              ${s.Gender ? `<span class="badge badge-gray">${esc(s.Gender)}</span>` : ''}
+              ${s.Batch ? `<span class="badge badge-gray">${esc(s.Batch)}</span>` : ''}
+            </div>
+          </div>`;
+        });
+        if (filtered.length > f.limit) {
+          html += `<button id="stu-more" type="button" class="btn btn-soft btn-block">Load more (${filtered.length - f.limit} remaining)</button>`;
+        }
+      }
+
+      el.innerHTML = html;
+
+      $('stu-q').addEventListener('input', (e) => { UI.stu.q = e.target.value; UI.stu.limit = 80; renderStudentsTab(); keepFocus('stu-q'); });
+      $('stu-toggle-f').addEventListener('click', () => { UI.stu.showFilters = !UI.stu.showFilters; renderStudentsTab(); });
+      $('stu-toggle-cats').addEventListener('click', () => { UI.stu.showCats = !UI.stu.showCats; renderStudentsTab(); });
+      const done = $('sf-done'); if (done) done.addEventListener('click', () => { UI.stu.showFilters = false; renderStudentsTab(); });
+      const clr = $('sf-clear'); if (clr) clr.addEventListener('click', () => {
+        Object.assign(UI.stu, { batch:'', sem:'', program:'', progType:'', major:'', minor:'', category:'', gender:'', status:'', mdc:'', limit:80 });
+        renderStudentsTab();
+      });
+      [['sf-batch','batch'],['sf-sem','sem'],['sf-program','program'],['sf-progType','progType'],['sf-major','major'],['sf-minor','minor'],['sf-category','category'],['sf-gender','gender'],['sf-status','status'],['sf-mdc','mdc']].forEach(([id, key]) => {
+        const node = $(id);
+        if (node) node.addEventListener('change', (e) => { UI.stu[key] = e.target.value; UI.stu.limit = 80; renderStudentsTab(); });
+      });
+      const more = $('stu-more'); if (more) more.addEventListener('click', () => { UI.stu.limit += 100; renderStudentsTab(); });
+
+      document.querySelectorAll('[data-stureg]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const s = all.find((x) => x.Reg_No === card.dataset.stureg);
+          if (!s) return;
+          const papers = (DB.student.studentPapers || []).filter((p) => String(p.Reg_No).toUpperCase() === String(s.Reg_No).toUpperCase());
+          const ph = cleanPhone(s.Mobile);
+          const body = `
+            ${(ph || s.Email) ? `<div class="action-links" style="margin-bottom:12px;">
+              ${ph ? `<a class="act-btn call" href="tel:${esc(ph)}">📞 Call ${esc(s.Mobile)}</a>` : ''}
+              ${s.Email ? `<a class="act-btn" href="mailto:${esc(s.Email)}">✉️ Email</a>` : ''}
+            </div>` : ''}
+            <div class="kv-list">
+              <div class="kv-item"><div class="kv-k">Reg No.</div><div class="kv-v">${esc(s.Reg_No)}</div></div>
+              <div class="kv-item"><div class="kv-k">Enrol No.</div><div class="kv-v">${esc(s.Enrol_No || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">GU Roll No.</div><div class="kv-v">${esc(s.GU_Roll_No || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Batch / Sem</div><div class="kv-v">${esc(s.Batch)} · Sem ${esc(s.Current_Semester)}</div></div>
+              <div class="kv-item"><div class="kv-k">Program</div><div class="kv-v">${esc(s.Program)} (${esc(s.Program_Type || '—')})</div></div>
+              <div class="kv-item"><div class="kv-k">Category / Gender</div><div class="kv-v">${esc(s.Category || '—')} · ${esc(s.Gender || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Major</div><div class="kv-v">${esc(s.Major || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Minor 1 / 2</div><div class="kv-v">${esc([s.Minor_1,s.Minor_2].filter(Boolean).join(', ') || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">MDC Track</div><div class="kv-v">${esc(s.MDC_Track || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Status</div><div class="kv-v">${esc(s.Status || 'Active')}</div></div>
+              <div class="kv-item"><div class="kv-k">Father's Name</div><div class="kv-v">${esc(s.Father_Name || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Mother's Name</div><div class="kv-v">${esc(s.Mother_Name || '—')}</div></div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--brand);">Enrolled Common/Assigned Papers (${papers.length})</div>
+            ${papers.length ? `<table class="mini"><thead><tr><th>Sem</th><th>Type</th><th>Paper</th></tr></thead><tbody>
+              ${papers.map((p) => `<tr><td>${esc(p.Semester)}</td><td><span class="badge badge-gray">${esc(p.Paper_Type)}</span></td><td><strong>${esc(p.Paper_Code)}</strong><div class="muted" style="font-size:11px;">${esc(p.Paper_Name)}</div></td></tr>`).join('')}
+            </tbody></table>` : `<div class="muted" style="font-size:12px;">No papers assigned in Student_Papers yet.</div>`}
+          `;
+          openSheet(s.Student_Name || s.Reg_No, `${s.Program} · Sem ${s.Current_Semester} · ${s.Major || s.Program_Type || ''}`, body);
+        });
+      });
+    }
+
+    /* =====================================================
+     * TAB 3: FACULTY DIRECTORY (DOB intentionally never shown)
+     * ===================================================== */
+    function renderFacultyTab() {
+      const el = $('tab-faculty');
+      const all = tabRows('Faculty_List');
+      const dutiesAll = tabRows('Invigilation_Duties');
+      const practicalsAll = tabRows('Practical_Rosters');
+      const f = UI.fac;
+      const depts = uniqSorted(all.map((x) => x.Department));
+      const q = f.q.trim().toLowerCase();
+
+      const filtered = all.filter((x) => {
+        if (f.dept && x.Department !== f.dept) return false;
+        if (f.onlyHod && !isTrue(x.Is_HoD)) return false;
+        if (f.onlyEligible && !isTrue(x.Invigilation_Eligible)) return false;
+        if (q && !`${x.Full_Name} ${x.Department} ${x.Short_Name} ${x.Phone} ${x.Email} ${x.Faculty_ID}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a,b) => {
+        const d = naturalCmp(a.Department, b.Department);
+        return d !== 0 ? d : naturalCmp(a.Full_Name, b.Full_Name);
+      });
+
+      let html = `
+        <div class="search-row">
+          <input id="fac-q" type="search" class="inp" placeholder="Search name, dept, short code, phone…" value="${esc(f.q)}">
+        </div>
+        <div class="chip-scroll">
+          <button class="pill ${!f.dept && !f.onlyHod && !f.onlyEligible ? 'active':''}" data-facchip="reset">All (${all.length})</button>
+          <button class="pill ${f.onlyHod?'active':''}" data-facchip="hod">HoDs</button>
+          <button class="pill ${f.onlyEligible?'active':''}" data-facchip="elig">Invig. Eligible</button>
+          ${depts.map((d) => `<button class="pill ${f.dept===d?'active':''}" data-facdept="${esc(d)}">${esc(d)}</button>`).join('')}
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `<div class="empty">No matching faculty records.</div>`;
+      } else {
+        const byDept = {};
+        filtered.forEach((x) => {
+          const k = x.Department || 'Other';
+          (byDept[k] = byDept[k] || []).push(x);
+        });
+        Object.keys(byDept).sort(naturalCmp).forEach((d) => {
+          const list = byDept[d];
+          html += `<div class="group-hd"><span>${esc(d)}</span><span>${list.length}</span></div>`;
+          list.forEach((x) => {
+            const ph = cleanPhone(x.Phone);
+            const dutyCnt = dutiesAll.filter((dr) => dr.Faculty_ID === x.Faculty_ID || (x.Email && String(dr.Username||'').toLowerCase() === String(x.Email).toLowerCase())).length;
+            html += `<div class="card clickable" data-facid="${esc(x.Faculty_ID)}">
+              <div class="card-hd">
+                <div style="min-width:0;">
+                  <div class="card-title">${esc(x.Full_Name)} ${x.Short_Name?`<span class="muted" style="font-size:11.5px;font-weight:700;">(${esc(x.Short_Name)})</span>`:''}</div>
+                  <div class="card-sub">${esc(x.Designation || 'Faculty')} · ${esc(x.Faculty_ID)}</div>
+                </div>
+                ${isTrue(x.Is_HoD) ? `<span class="badge badge-warn">HoD</span>` : (dutyCnt ? `<span class="badge badge-blue">${dutyCnt} duties</span>` : '')}
+              </div>
+              <div class="card-row">
+                <div class="action-links">
+                  ${ph ? `<a class="act-btn call" href="tel:${esc(ph)}" onclick="event.stopPropagation();">📞 ${esc(x.Phone)}</a>` : ''}
+                  ${x.Email ? `<a class="act-btn" href="mailto:${esc(x.Email)}" onclick="event.stopPropagation();">✉️ Email</a>` : ''}
+                </div>
+                ${String(x.Status||'Active').toLowerCase()!=='active' ? `<span class="badge badge-bad">${esc(x.Status)}</span>` : ''}
+              </div>
+            </div>`;
+          });
+        });
+      }
+
+      el.innerHTML = html;
+
+      $('fac-q').addEventListener('input', (e) => { UI.fac.q = e.target.value; renderFacultyTab(); keepFocus('fac-q'); });
+      document.querySelectorAll('[data-facchip]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const t = b.dataset.facchip;
+          if (t === 'reset') { UI.fac.dept = ''; UI.fac.onlyHod = false; UI.fac.onlyEligible = false; }
+          else if (t === 'hod') UI.fac.onlyHod = !UI.fac.onlyHod;
+          else if (t === 'elig') UI.fac.onlyEligible = !UI.fac.onlyEligible;
+          renderFacultyTab();
+        });
+      });
+      document.querySelectorAll('[data-facdept]').forEach((b) => {
+        b.addEventListener('click', () => { UI.fac.dept = UI.fac.dept === b.dataset.facdept ? '' : b.dataset.facdept; renderFacultyTab(); });
+      });
+      document.querySelectorAll('[data-facid]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const x = all.find((r) => r.Faculty_ID === card.dataset.facid);
+          if (!x) return;
+          const ph = cleanPhone(x.Phone);
+          const myDuties = dutiesAll
+            .filter((d) => d.Faculty_ID === x.Faculty_ID || (x.Email && String(d.Username||'').toLowerCase() === String(x.Email).toLowerCase()))
+            .sort((a,b) => normDate(a.Exam_Date).localeCompare(normDate(b.Exam_Date)));
+          const myPrac = practicalsAll.filter((pr) => {
+            const arr = parseJsonSafe(pr.Internals_JSON, []);
+            return Array.isArray(arr) && arr.some((it) => it.facultyId === x.Faculty_ID || (x.Email && String(it.email||it.username||'').toLowerCase() === String(x.Email).toLowerCase()));
+          });
+          const body = `
+            <div class="action-links" style="margin-bottom:12px;">
+              ${ph ? `<a class="act-btn call" href="tel:${esc(ph)}">📞 Call ${esc(x.Phone)}</a>` : ''}
+              ${x.Email ? `<a class="act-btn" href="mailto:${esc(x.Email)}">✉️ ${esc(x.Email)}</a>` : ''}
+            </div>
+            <div class="kv-list">
+              <div class="kv-item"><div class="kv-k">Department</div><div class="kv-v">${esc(x.Department)}</div></div>
+              <div class="kv-item"><div class="kv-k">Designation</div><div class="kv-v">${esc(x.Designation || '—')}</div></div>
+              <div class="kv-item"><div class="kv-k">Invig. Eligible</div><div class="kv-v">${esc(x.Invigilation_Eligible || 'Yes')}</div></div>
+              <div class="kv-item"><div class="kv-k">HoD / Status</div><div class="kv-v">${isTrue(x.Is_HoD)?'HoD':'Faculty'} · ${esc(x.Status||'Active')}</div></div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--brand);">Invigilation Duties (${myDuties.length})</div>
+            ${myDuties.length ? `<table class="mini"><thead><tr><th>Date</th><th>Shift</th><th>Room</th><th>Status</th></tr></thead><tbody>
+              ${myDuties.map((d) => `<tr><td style="white-space:nowrap;">${esc(fmtDateDisplay(d.Exam_Date))}</td><td>${esc(getShiftBucket(d.Shift))}</td><td style="font-weight:800;">${esc(d.Room_No)}</td><td><span class="badge ${badgeClassForStatus(d.Status)}">${esc(d.Status)}</span></td></tr>`).join('')}
+            </tbody></table>` : `<div class="muted" style="font-size:12px;">No duties assigned.</div>`}
+            ${myPrac.length ? `<div class="divider"></div><div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--brand);">Practical Rosters (${myPrac.length})</div>
+              ${myPrac.map((p) => `<div style="font-size:12px;padding:4px 0;"><strong>Sem ${esc(p.Semester)} ${esc(p.Program)}</strong> (${esc(p.Exam_From)} – ${esc(p.Exam_To)}) · <span class="badge ${badgeClassForStatus(p.Status)}">${esc(p.Status)}</span></div>`).join('')}` : ''}
+          `;
+          openSheet(x.Full_Name, `${x.Department} · ${x.Faculty_ID}`, body);
+        });
+      });
+    }
+
+    /* =====================================================
+     * TAB 4: CLASS ROUTINE (Odd/Even, Today, Filters)
+     * ===================================================== */
+    function renderRoutineTab() {
+      const el = $('tab-routine');
+      const all = DB.routine.routine || [];
+      const f = UI.rt;
+      const inTerm = all.filter((r) => !f.term || String(r.Term).toLowerCase() === f.term.toLowerCase());
+      const todayName = weekdayIST();
+      const targetDay = f.day === 'TODAY' ? todayName : f.day;
+
+      const classes = uniqSorted(inTerm.map((r) => r.Class_Sem));
+      const streams = uniqSorted(inTerm.map((r) => r.Stream));
+      const rooms = uniqSorted(inTerm.map((r) => r.Room));
+      const faculties = uniqSorted(inTerm.map((r) => r.Faculty));
+
+      const q = f.q.trim().toLowerCase();
+      const filtered = inTerm.filter((r) => {
+        if (targetDay !== 'ALL' && String(r.Day || '').toLowerCase() !== String(targetDay).toLowerCase()) return false;
+        if (f.cls && r.Class_Sem !== f.cls) return false;
+        if (f.stream && r.Stream !== f.stream) return false;
+        if (f.room && r.Room !== f.room) return false;
+        if (f.faculty && r.Faculty !== f.faculty) return false;
+        if (q && !`${r.Subject} ${r.Faculty} ${r.Room} ${r.Class_Sem} ${r.Paper_Type}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a,b) => {
+        const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+        const di = dayOrder.indexOf(a.Day) - dayOrder.indexOf(b.Day);
+        if (targetDay === 'ALL' && di !== 0) return di;
+        const p = (parseInt(a.Period_No,10)||0) - (parseInt(b.Period_No,10)||0);
+        if (p !== 0) return p;
+        return naturalCmp(a.Class_Sem, b.Class_Sem);
+      });
+
+      const opt = (arr, cur) => `<option value="">All</option>` + arr.map((v) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+      const days = [['TODAY', `Today (${todayName.slice(0,3)})`], ['Monday','Mon'], ['Tuesday','Tue'], ['Wednesday','Wed'], ['Thursday','Thu'], ['Friday','Fri'], ['Saturday','Sat'], ['ALL','All']];
+
+      let html = `
+        <div class="seg-bar">
+          <button class="seg-btn ${f.term==='Odd'?'active':''}" data-rtterm="Odd">Odd Semester</button>
+          <button class="seg-btn ${f.term==='Even'?'active':''}" data-rtterm="Even">Even Semester</button>
+        </div>
+        <div class="chip-scroll">
+          ${days.map(([v,lbl]) => `<button class="pill ${f.day===v?'active':''}" data-rtday="${v}">${lbl}</button>`).join('')}
+        </div>
+        <div class="filter-panel">
+          <div class="search-row" style="margin-bottom:8px;">
+            <input id="rt-q" type="search" class="inp" placeholder="Search subject, teacher, room…" value="${esc(f.q)}">
+            <button id="rt-clear" type="button" class="btn btn-sm">Clear</button>
+          </div>
+          <div class="f-grid">
+            <div class="field"><label>Class / Sem</label><select id="rt-cls" class="sel">${opt(classes, f.cls)}</select></div>
+            <div class="field"><label>Stream</label><select id="rt-stream" class="sel">${opt(streams, f.stream)}</select></div>
+            <div class="field"><label>Faculty</label><select id="rt-fac" class="sel">${opt(faculties, f.faculty)}</select></div>
+            <div class="field"><label>Room</label><select id="rt-room" class="sel">${opt(rooms, f.room)}</select></div>
+          </div>
+        </div>
+      `;
+
+      if (all.length === 0) {
+        html += `<div class="empty">No class routine data loaded yet.</div>`;
+      } else if (filtered.length === 0) {
+        html += `<div class="empty">No classes scheduled for ${esc(targetDay === 'ALL' ? 'this filter' : targetDay)} (${esc(f.term)} term).</div>`;
+      } else {
+        const grouped = {};
+        filtered.forEach((r) => {
+          const k = targetDay === 'ALL' ? (r.Day || 'Day') : `P${r.Period_No || '?'} · ${r.Time_Slot || ''}`;
+          (grouped[k] = grouped[k] || []).push(r);
+        });
+        Object.entries(grouped).forEach(([hd, rows]) => {
+          html += `<div class="group-hd"><span>${esc(hd)}</span><span>${rows.length}</span></div>`;
+          rows.forEach((r) => {
+            html += `<div class="card">
+              <div class="card-hd">
+                <div>
+                  <div class="card-title">${esc(r.Subject || 'Class')}</div>
+                  <div class="card-sub">${esc(r.Class_Sem)}${r.Stream?' · '+esc(r.Stream):''}${targetDay==='ALL' ? ' · P'+esc(r.Period_No)+' ('+esc(r.Time_Slot)+')' : ''}</div>
+                </div>
+                ${r.Room ? `<span class="badge badge-blue">Rm ${esc(r.Room)}</span>` : ''}
+              </div>
+              <div class="chips">
+                ${r.Faculty ? `<span class="badge badge-gray">${esc(r.Faculty)}</span>` : ''}
+                ${r.Paper_Type ? `<span class="badge">${esc(r.Paper_Type)}</span>` : ''}
+                ${r.Parallel_Group ? `<span class="badge badge-info">Grp: ${esc(r.Parallel_Group)}</span>` : ''}
+              </div>
+            </div>`;
+          });
+        });
+      }
+
+      el.innerHTML = html;
+
+      document.querySelectorAll('[data-rtterm]').forEach((b) => b.addEventListener('click', () => { UI.rt.term = b.dataset.rtterm; renderRoutineTab(); }));
+      document.querySelectorAll('[data-rtday]').forEach((b) => b.addEventListener('click', () => { UI.rt.day = b.dataset.rtday; renderRoutineTab(); }));
+      $('rt-q').addEventListener('input', (e) => { UI.rt.q = e.target.value; renderRoutineTab(); keepFocus('rt-q'); });
+      $('rt-clear').addEventListener('click', () => { Object.assign(UI.rt, { cls:'', stream:'', room:'', faculty:'', q:'' }); renderRoutineTab(); });
+      [['rt-cls','cls'],['rt-stream','stream'],['rt-fac','faculty'],['rt-room','room']].forEach(([id, key]) => {
+        $(id).addEventListener('change', (e) => { UI.rt[key] = e.target.value; renderRoutineTab(); });
+      });
+    }
+
+    /* =====================================================
+     * TAB 5: MORE (All Remaining Read-Only Admin Views)
+     * ===================================================== */
+    function renderMoreTab() {
+      const el = $('tab-more');
+      const sec = UI.more.section;
+
+      if (!sec) {
+        const pendingTasks = (DB.routine.tasks || []).filter((t) => String(t.Status||'').toLowerCase() !== 'done').length;
+        const pendingStuReq = (DB.student.requests || []).filter((r) => String(r.Status||'').toLowerCase() === 'pending').length;
+        const pendingDutyReq = tabRows('Duty_Requests').filter((r) => ['PENDING','AWAITING_PEER'].includes(String(r.Admin_Status||'').toUpperCase())).length;
+
+        const tiles = [
+          ['seatplans', 'Seat Plans', 'Saved rooms & roll finder', `${tabRows('Seat_Plans').length} plans`],
+          ['tasks', 'VP Tasks', 'Pending & done tasks', `${pendingTasks} pending`],
+          ['stureq', 'Student Requests', 'Samarth & course updates', `${pendingStuReq} pending`],
+          ['dispatch', 'Script Dispatch', 'Packets & absentees', `${tabRows('Script_Dispatch').length} rows`],
+          ['dutyreq', 'Duty Requests', 'Swaps & handovers', `${pendingDutyReq} open`],
+          ['practical', 'Practical Rosters', 'External & internals', `${tabRows('Practical_Rosters').length} rosters`],
+          ['qp', 'QP Submissions', 'HoD common papers', `${tabRows('QP_Submissions').length} filed`],
+          ['courses', 'Courses & Locks', 'Paper codes & seat caps', `${(DB.student.courses||[]).length} courses`],
+          ['roommap', 'Room Map', 'Class default rooms', `${(DB.routine.rooms||[]).length} mapped`],
+          ['memos', 'Exam Memo Log', 'Issued letter numbers', `${tabRows('Letter_Log').length} memos`],
+          ['pubdocs', 'Public Docs', 'Notices & downloads', `${tabRows('Public_Documents').length} docs`]
+        ];
+
+        el.innerHTML = `
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-hd" style="margin:0;">
+              <div>
+                <div class="card-title">${esc(userInfo?.fullName || authCreds?.username || 'Administrator')}</div>
+                <div class="card-sub">Read-only mode · Zero writes to Google Sheets</div>
+              </div>
+              <span class="badge badge-ok">ADMIN</span>
+            </div>
+            <div class="chips" style="margin-top:8px;">
+              <span class="badge badge-gray">Office: ${esc(fmtRelTime(DB.office.updatedAt))}</span>
+              <span class="badge badge-gray">Students: ${esc(fmtRelTime(DB.student.updatedAt))}</span>
+              <span class="badge badge-gray">Routine: ${esc(fmtRelTime(DB.routine.updatedAt))}</span>
+            </div>
+          </div>
+          <div class="menu-grid">
+            ${tiles.map(([id, title, sub, cnt]) => `<button type="button" class="menu-tile" data-more="${id}">
+              <div class="menu-tile-title">${esc(title)}</div>
+              <div class="menu-tile-sub">${esc(sub)}</div>
+              <span class="menu-tile-count">${esc(cnt)}</span>
+            </button>`).join('')}
+          </div>
+        `;
+        document.querySelectorAll('[data-more]').forEach((b) => {
+          b.addEventListener('click', () => {
+            Object.assign(UI.more, { section: b.dataset.more, q:'', filterA:'', filterB:'' });
+            renderMoreTab();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        });
+        return;
+      }
+
+      const backHtml = `<button id="more-back" type="button" class="btn btn-sm more-back">← Back to More</button>`;
+      const q = UI.more.q.trim().toLowerCase();
+      let body = '';
+
+      if (sec === 'seatplans') {
+        const plans = tabRows('Seat_Plans');
+        const active = plans.find((p) => p.Plan_ID === UI.more.seatPlanId) || plans[plans.length - 1] || null;
+        body = plans.length === 0 ? `<div class="empty">No saved seat plans in Seat_Plans yet.</div>` : (() => {
+          const parsed = parseSeatPlan(active);
+          const rq = UI.more.rollFind.trim().toLowerCase();
+          const hits = rq ? parsed.rooms.flatMap((rm) => rm.seated.filter((st) => `${st.rollNo} ${st.enrolNo} ${st.name}`.toLowerCase().includes(rq))) : [];
+          return `
+            <div class="field"><select id="mp-plan" class="sel">${plans.slice().reverse().map((p) => `<option value="${esc(p.Plan_ID)}" ${active && p.Plan_ID===active.Plan_ID?'selected':''}>${esc(p.Plan_ID)} · ${esc(p.Semester)} (${esc(p.Total_Students)})</option>`).join('')}</select></div>
+            <div class="search-row"><input id="mp-roll" type="search" class="inp" placeholder="Find Roll No., Enrol No., Name…" value="${esc(UI.more.rollFind)}"></div>
+            ${rq ? `<div class="card">${hits.length ? hits.slice(0,12).map((h) => `<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px;"><strong>${esc(h.rollNo)}</strong> → <span class="badge badge-blue">Rm ${esc(h.roomNo)}</span> Col ${h.col}, Row ${h.row}${h.seatPos!=='Single'?' ('+h.seatPos+')':''}</div>`).join('') : '<div class="muted">No student found in this plan.</div>'}</div>` : ''}
+            ${parsed.rooms.map((rm) => `<div class="card">
+              <div class="card-hd"><div class="card-title">Room ${esc(rm.roomNo)}</div><span class="badge badge-blue">${rm.seated.length} / ${rm.capacity} seated</span></div>
+              <div class="card-sub">Door: ${esc(rm.doorSide)} · ${rm.cols} cols × ${rm.spb}/bench</div>
+              <div class="chips">${rm.ranges.map((rg) => `<span class="badge badge-gray">${esc(rg)}</span>`).join('')}</div>
+            </div>`).join('')}
+          `;
+        })();
+      } else if (sec === 'tasks') {
+        const tasks = (DB.routine.tasks || []).filter((t) => {
+          if (UI.more.filterA === 'PENDING' && String(t.Status).toLowerCase() === 'done') return false;
+          if (UI.more.filterA === 'DONE' && String(t.Status).toLowerCase() !== 'done') return false;
+          if (q && !`${t.Title} ${t.Category} ${t.Notes}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        body = `
+          <div class="seg-bar">
+            <button class="seg-btn ${!UI.more.filterA?'active':''}" data-mfa="">All</button>
+            <button class="seg-btn ${UI.more.filterA==='PENDING'?'active':''}" data-mfa="PENDING">Pending</button>
+            <button class="seg-btn ${UI.more.filterA==='DONE'?'active':''}" data-mfa="DONE">Done</button>
+          </div>
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search tasks…" value="${esc(UI.more.q)}"></div>
+          ${tasks.length ? tasks.map((t) => `<div class="card">
+            <div class="card-hd"><div class="card-title">${esc(t.Title)}</div><span class="badge ${badgeClassForStatus(t.Status)}">${esc(t.Status||'Pending')}</span></div>
+            <div class="chips">
+              ${t.Category?`<span class="badge badge-gray">${esc(t.Category)}</span>`:''}
+              ${t.Priority?`<span class="badge ${String(t.Priority).toLowerCase()==='high'?'badge-bad':'badge-info'}">${esc(t.Priority)}</span>`:''}
+              ${t.Due_Date?`<span class="badge badge-gray">Due: ${esc(fmtDateDisplay(t.Due_Date))}</span>`:''}
+            </div>
+            ${t.Notes?`<div class="card-sub" style="margin-top:6px;">${esc(t.Notes)}</div>`:''}
+          </div>`).join('') : '<div class="empty">No matching VP tasks.</div>'}
+        `;
+      } else if (sec === 'stureq') {
+        const reqs = (DB.student.requests || []).filter((r) => {
+          if (UI.more.filterA && String(r.Status).toLowerCase() !== UI.more.filterA.toLowerCase()) return false;
+          if (q && !`${r.Student_Name} ${r.Reg_No} ${r.Request_Type} ${r.Category_Or_Field} ${r.From_Value} ${r.To_Value}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        body = `
+          <div class="seg-bar">
+            <button class="seg-btn ${!UI.more.filterA?'active':''}" data-mfa="">All</button>
+            <button class="seg-btn ${UI.more.filterA==='Pending'?'active':''}" data-mfa="Pending">Pending</button>
+            <button class="seg-btn ${UI.more.filterA==='Approved'?'active':''}" data-mfa="Approved">Approved</button>
+            <button class="seg-btn ${UI.more.filterA==='Rejected'?'active':''}" data-mfa="Rejected">Rejected</button>
+          </div>
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search student, reg no, field…" value="${esc(UI.more.q)}"></div>
+          ${reqs.length ? reqs.slice(0,100).map((r) => {
+            const link = safeHttpUrl(r.Attachment_URL);
+            return `<div class="card">
+              <div class="card-hd">
+                <div><div class="card-title">${esc(r.Student_Name)} <span class="muted" style="font-size:11px;">(${esc(r.Reg_No)})</span></div><div class="card-sub">${esc(r.Request_Type)} · ${esc(r.Category_Or_Field)} · Sem ${esc(r.Semester)}</div></div>
+                <span class="badge ${badgeClassForStatus(r.Status)}">${esc(r.Status)}</span>
+              </div>
+              <div style="font-size:12px;margin-top:6px;"><span class="muted">${esc(r.From_Value)}</span> → <strong>${esc(r.To_Value)}</strong></div>
+              <div class="chips">
+                <span class="badge ${String(r.Samarth_Updated).toLowerCase()==='yes'?'badge-ok':'badge-warn'}">Samarth: ${esc(r.Samarth_Updated||'No')}</span>
+                ${link ? `<a class="act-btn" style="padding:2px 8px;font-size:11px;" href="${esc(link)}" target="_blank" rel="noopener">📎 Document</a>` : ''}
+              </div>
+            </div>`;
+          }).join('') : '<div class="empty">No matching student requests.</div>'}
+        `;
+      } else if (sec === 'dispatch') {
+        const rows = tabRows('Script_Dispatch').filter((r) => !q || `${r.Packet_No} ${r.Paper_Code} ${r.Paper_Name} ${r.Department} ${r.Zone_Name} ${r.Exam_Date}`.toLowerCase().includes(q));
+        body = `
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search packet, paper, zone, date…" value="${esc(UI.more.q)}"></div>
+          ${rows.length ? rows.slice().reverse().slice(0,100).map((r) => `<div class="card">
+            <div class="card-hd">
+              <div><div class="card-title">Pkt ${esc(r.Packet_No)}${r.Sub_Packet?'-'+esc(r.Sub_Packet):''} · ${esc(r.Paper_Code || r.Subject_Label)}</div><div class="card-sub">${esc(fmtDateDisplay(r.Exam_Date))} · ${esc(r.Shift)} · ${esc(r.Semester)}</div></div>
+              <span class="badge badge-blue">P: ${esc(r.Present_Count||0)}</span>
+            </div>
+            <div class="chips">
+              <span class="badge badge-warn">Ab: ${esc(r.Absent_Count||0)}</span>
+              ${Number(r.Expelled_Count)>0?`<span class="badge badge-bad">Exp: ${esc(r.Expelled_Count)}</span>`:''}
+              ${r.Zone_Name?`<span class="badge badge-gray">${esc(r.Zone_Name)}</span>`:''}
+            </div>
+          </div>`).join('') : '<div class="empty">No script dispatch entries yet.</div>'}
+        `;
+      } else if (sec === 'dutyreq') {
+        const rows = tabRows('Duty_Requests');
+        body = rows.length ? rows.slice().reverse().map((r) => `<div class="card">
+          <div class="card-hd">
+            <div><div class="card-title">${esc(r.Request_Type)}: ${esc(r.Requester_Name)} → ${esc(r.Target_Name)}</div><div class="card-sub">${esc(fmtDateDisplay(r.Exam_Date))} · ${esc(r.Shift)} · Rm ${esc(r.Room_No)}</div></div>
+            <span class="badge ${badgeClassForStatus(r.Admin_Status)}">${esc(r.Admin_Status)}</span>
+          </div>
+          <div class="chips">
+            <span class="badge ${badgeClassForStatus(r.Peer_Consent)}">Peer: ${esc(r.Peer_Consent)}</span>
+            ${r.Reason?`<span class="muted" style="font-size:11.5px;">${esc(r.Reason)}</span>`:''}
+          </div>
+        </div>`).join('') : '<div class="empty">No duty exchange/handover requests.</div>';
+      } else if (sec === 'practical') {
+        const rows = tabRows('Practical_Rosters').filter((r) => !q || `${r.Department} ${r.External_Name} ${r.Semester} ${r.Program}`.toLowerCase().includes(q));
+        body = `
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search department, external…" value="${esc(UI.more.q)}"></div>
+          ${rows.length ? rows.slice().reverse().map((r) => {
+            const ints = parseJsonSafe(r.Internals_JSON, []);
+            return `<div class="card">
+              <div class="card-hd"><div><div class="card-title">${esc(r.Department)} · ${esc(r.Program)} Sem ${esc(r.Semester)}</div><div class="card-sub">${esc(r.Exam_From)} to ${esc(r.Exam_To)}</div></div><span class="badge ${badgeClassForStatus(r.Status)}">${esc(r.Status)}</span></div>
+              <div style="font-size:12px;margin-top:5px;"><strong>Ext:</strong> ${esc(r.External_Name||'—')} <span class="muted">${esc(r.External_Institution||'')}</span></div>
+              ${Array.isArray(ints)&&ints.length?`<div style="font-size:11.5px;margin-top:3px;"><strong>Int:</strong> ${esc(ints.map((i)=>i.name||i.facultyId).join(', '))}</div>`:''}
+            </div>`;
+          }).join('') : '<div class="empty">No practical rosters submitted.</div>'}
+        `;
+      } else if (sec === 'qp') {
+        const catalog = tabRows('Common_Course_Papers');
+        const subs = tabRows('QP_Submissions');
+        const subByCode = {};
+        subs.forEach((s) => {
+          const k = String(s.Paper_Code||'').toUpperCase();
+          (subByCode[k] = subByCode[k] || []).push(s);
+        });
+        const items = catalog.filter((c) => !q || `${c.Paper_Code} ${c.Paper_Name} ${c.Paper_Type} ${c.Semester}`.toLowerCase().includes(q));
+        body = `
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search paper code, name, type…" value="${esc(UI.more.q)}"></div>
+          ${items.length ? items.map((c) => {
+            const sList = subByCode[String(c.Paper_Code||'').toUpperCase()] || [];
+            return `<div class="card">
+              <div class="card-hd">
+                <div><div class="card-title">${esc(c.Paper_Code)} · ${esc(c.Paper_Type)}</div><div class="card-sub">${esc(c.Paper_Name)} (Sem ${esc(c.Semester)})</div></div>
+                <span class="badge ${sList.length?'badge-ok':'badge-warn'}">${sList.length ? sList.length+' filed' : 'Pending'}</span>
+              </div>
+              ${sList.length ? `<div class="chips">${sList.map((s) => {
+                const fu = safeHttpUrl(s.File_URL);
+                return fu ? `<a class="act-btn" style="padding:2px 8px;font-size:11px;" href="${esc(fu)}" target="_blank" rel="noopener">${esc(s.Department)} (Rev ${esc(s.Revision_Count||1)})</a>` : `<span class="badge badge-gray">${esc(s.Department)}</span>`;
+              }).join('')}</div>` : ''}
+            </div>`;
+          }).join('') : '<div class="empty">No common course papers found.</div>'}
+        `;
+      } else if (sec === 'courses') {
+        const mode = UI.more.filterA || 'courses';
+        const courses = (DB.student.courses || []).filter((c) => !q || `${c.Paper_Code} ${c.Paper_Name} ${c.Department} ${c.Paper_Type} ${c.Semester}`.toLowerCase().includes(q));
+        const locks = DB.student.locks || [];
+        body = `
+          <div class="seg-bar">
+            <button class="seg-btn ${mode==='courses'?'active':''}" data-mfa="courses">Courses (${(DB.student.courses||[]).length})</button>
+            <button class="seg-btn ${mode==='locks'?'active':''}" data-mfa="locks">Seat Locks (${locks.length})</button>
+          </div>
+          ${mode==='courses'
+            ? `<div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search code, paper, dept…" value="${esc(UI.more.q)}"></div>
+              ${courses.slice(0,120).map((c) => `<div class="card"><div class="card-hd"><div><div class="card-title">${esc(c.Paper_Code)}</div><div class="card-sub">${esc(c.Paper_Name)}</div></div><span class="badge badge-blue">Sem ${esc(c.Semester)} ${esc(c.Paper_Type)}</span></div><div class="chips"><span class="badge badge-gray">${esc(c.Department||'ALL')}</span>${c.MDC_Track?`<span class="badge badge-info">Track: ${esc(c.MDC_Track)}</span>`:''}</div></div>`).join('')}`
+            : (locks.length ? locks.map((lk) => `<div class="card"><div class="card-hd"><div><div class="card-title">${esc(lk.Category)}: ${esc(lk.Subject_Or_Code)}</div><div class="card-sub">Sem ${esc(lk.Semester||'All')} · Scope: ${esc(lk.Scope||'All')}</div></div><span class="badge ${lk.isLocked?'badge-bad':'badge-ok'}">${lk.isLocked?'Locked':'Open'}</span></div><div class="card-sub" style="margin-top:4px;">Enrolled: <strong>${esc(lk.enrolledCount ?? 0)}</strong> / Cap: <strong>${esc(lk.Max_Seat_Cap || '∞')}</strong></div></div>`).join('') : '<div class="empty">No subject lock rules configured.</div>')
+          }
+        `;
+      } else if (sec === 'roommap') {
+        const rooms = DB.routine.rooms || [];
+        body = rooms.length ? `<div class="card"><div class="mini-table-wrap"><table class="mini"><thead><tr><th>Class / Sem</th><th>Default Room</th><th>Notes</th></tr></thead><tbody>
+          ${rooms.map((r) => `<tr><td style="font-weight:800;">${esc(r.Class_Sem)}</td><td><span class="badge badge-blue">${esc(r.Default_Room)}</span></td><td class="muted">${esc(r.Notes||'')}</td></tr>`).join('')}
+        </tbody></table></div></div>` : '<div class="empty">No Room_Map entries yet.</div>';
+      } else if (sec === 'memos') {
+        const rows = tabRows('Letter_Log').filter((r) => !q || `${r.Memo_No} ${r.Recipient_Name} ${r.Category} ${r.Subject}`.toLowerCase().includes(q));
+        body = `
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search memo no, recipient…" value="${esc(UI.more.q)}"></div>
+          ${rows.length ? rows.slice().reverse().slice(0,100).map((r) => `<div class="card">
+            <div class="card-hd"><div><div class="card-title">${esc(r.Memo_No)}</div><div class="card-sub">${esc(r.Recipient_Name)} · ${esc(r.Category)}</div></div><span class="badge ${badgeClassForStatus(r.Status)}">${esc(r.Status)}</span></div>
+            <div class="card-sub" style="margin-top:4px;">${esc(r.Issue_Date)} · ${esc(r.Subject)}</div>
+          </div>`).join('') : '<div class="empty">No exam memo logs yet.</div>'}
+        `;
+      } else if (sec === 'pubdocs') {
+        const rows = tabRows('Public_Documents').filter((r) => !q || `${r.Title} ${r.Section} ${r.Category}`.toLowerCase().includes(q));
+        body = `
+          <div class="search-row"><input id="more-q" type="search" class="inp" placeholder="Search notices, downloads…" value="${esc(UI.more.q)}"></div>
+          ${rows.length ? rows.slice().reverse().map((r) => {
+            const vu = safeHttpUrl(r.View_URL);
+            return `<div class="card">
+              <div class="card-hd"><div><div class="card-title">${esc(r.Title)}</div><div class="card-sub">${esc(r.Section)} · ${esc(r.Category)} · ${esc(r.Date_Published)}</div></div><span class="badge ${isTrue(r.Published)?'badge-ok':'badge-gray'}">${isTrue(r.Published)?'Live':'Hidden'}</span></div>
+              ${vu ? `<div style="margin-top:7px;"><a class="act-btn" href="${esc(vu)}" target="_blank" rel="noopener">Open Document ↗</a></div>` : ''}
+            </div>`;
+          }).join('') : '<div class="empty">No public documents uploaded.</div>'}
+        `;
+      }
+
+      el.innerHTML = backHtml + body;
+
+      $('more-back').addEventListener('click', () => { UI.more.section = ''; renderMoreTab(); });
+      const mq = $('more-q'); if (mq) mq.addEventListener('input', (e) => { UI.more.q = e.target.value; renderMoreTab(); keepFocus('more-q'); });
+      document.querySelectorAll('[data-mfa]').forEach((b) => b.addEventListener('click', () => { UI.more.filterA = b.dataset.mfa; renderMoreTab(); }));
+      const mp = $('mp-plan'); if (mp) mp.addEventListener('change', (e) => { UI.more.seatPlanId = e.target.value; renderMoreTab(); });
+      const mr = $('mp-roll'); if (mr) mr.addEventListener('input', (e) => { UI.more.rollFind = e.target.value; renderMoreTab(); keepFocus('mp-roll'); });
+    }
+
+    /* =====================================================
+     * AUTH FLOW & BOOT
+     * ===================================================== */
+    function showLogin(errMsg) {
+      $('app-view').style.display = 'none';
+      $('login-view').style.display = 'flex';
+      $('login-alert').innerHTML = errMsg ? `<div class="alert alert-err">${esc(errMsg)}</div>` : '';
+    }
+
+    function showApp() {
+      $('login-view').style.display = 'none';
+      $('app-view').style.display = 'block';
+      updateHeaderMeta();
+      renderGlobalBanner();
+      switchTab(activeTab);
+    }
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = $('login-user').value.trim();
+      const password = $('login-pass').value;
+      const remember = $('login-remember').checked;
+      if (!username || !password) return;
+
+      const btn = $('login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying…';
+      $('login-alert').innerHTML = '';
+
+      try {
+        const res = await postReadOnly(MOBILE_CFG.API_URL, {
+          action: 'login',
+          auth: { username, password, accountType: 'ADMIN' }
+        });
+        if (!res || !res.ok || !res.user) {
+          throw new Error(res?.error || 'Invalid admin username or password.');
+        }
+        authCreds = { username, password, accountType: 'ADMIN' };
+        userInfo = res.user;
+        DB.office.config = res.config || {};
+        saveAuth(authCreds, remember, userInfo);
+        showApp();
+        await syncAllData(true);
+      } catch (err) {
+        $('login-alert').innerHTML = `<div class="alert alert-err">${esc(err.message || 'Sign-in failed. Check internet and credentials.')}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In & Sync Data';
+      }
+    });
+
+    $('refresh-btn').addEventListener('click', () => syncAllData(true));
+    $('signout-btn').addEventListener('click', async () => {
+      if (!confirm('Sign out and clear cached data on this phone?')) return;
+      clearAuth();
+      await idbClearAll();
+      authCreds = null;
+      userInfo = null;
+      DB.office = { updatedAt: null, config: {}, tabs: {} };
+      DB.student = { updatedAt: null, config: {}, departments: [], batches: [], courses: [], students: [], studentPapers: [], locks: [], requests: [] };
+      DB.routine = { updatedAt: null, routine: [], rooms: [], tasks: [] };
+      $('login-pass').value = '';
+      showLogin();
+      toast('Signed out & cache cleared');
+    });
+
+    window.addEventListener('online', () => { updateHeaderMeta(); toast('Back online'); });
+    window.addEventListener('offline', () => { updateHeaderMeta(); toast('Offline — using cached data'); });
+
+    // Register strictly /mobile/-scoped Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: '/mobile/' }).catch(() => {});
+      });
+    }
+
+    // Boot
+    (async () => {
+      const saved = loadAuth();
+      if (!saved) {
+        showLogin();
+        return;
+      }
+      authCreds = saved.creds;
+      userInfo = saved.user || null;
+      await hydrateFromCache();
+      showApp();
+      if (navigator.onLine !== false) {
+        syncAllData(false);
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
