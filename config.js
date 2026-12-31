@@ -10,6 +10,7 @@ window.APP_CONFIG = {
   STUDENT_API_URL: 'https://script.google.com/macros/s/AKfycbyiPeXrHiNGfTAxulHfLUedUaCAP3bJ-gPHMqxvW_v5Mts-XPFZAYTqEP49a7fSUEDX/exec',
   LETTER_API_URL: 'https://script.google.com/macros/s/AKfycbxaParTuRIUJ4wWG2fuw6w23wsUPd7PtD0MPjFQdjFFkXobuntYccM6Flez1CfAKqA_6w/exec',
   ROUTINE_API_URL: 'https://script.google.com/macros/s/AKfycbzs9E65klRcIRAFNeShz084lQ7KUJelhfnI37ryUAcc0urfVPf_HQtSIhWqkbM2-Mtl/exec',
+  MARKS_API_URL: 'https://script.google.com/macros/s/AKfycbzUuFdvg7A-fhS6tvVy5svyUZsW-cFqYZAjCdvxDHjl-CHvVp9zs7dQMzRDX9xKoUNU/exec',
 
   // Institutional Branding
   COLLEGE_NAME: 'Pandit Deendayal Upadhyaya Adarsha Mahavidyalaya',
@@ -191,6 +192,15 @@ window.APP_CONFIG = {
     adminOnly: true
   },
     {
+      id: 'marks-entry',
+      title: 'Exam Marks Entry',
+      subtitle: 'Sessional, practical, common paper marks entry',
+      href: 'tools/samarth-marks-entry.html',
+      icon: 'file',
+      adminOnly: true,
+    
+    },
+    {
       id: 'public-uploads',
       title: 'Public Documents',
       subtitle: 'Upload & manage Downloads, Notices, Curriculum & Class Routines',
@@ -219,6 +229,7 @@ window.APP_CONFIG = {
       permission: 'VIEW_DUTY',
       status: 'Ready'
     },
+    
     {
       id: 'marks-foil',
       title: 'Marks Foils & Practical Attendance',
@@ -228,6 +239,7 @@ window.APP_CONFIG = {
       permission: 'DOWNLOAD_FOIL',
       status: 'Ready'
     },
+    
     {
       id: 'submit-examiner',
       title: 'Practical Examination & Examiners',
