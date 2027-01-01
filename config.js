@@ -6,7 +6,9 @@
 window.APP_CONFIG = {
   // Paste your deployed Apps Script Web App URL (ends with /exec)
   API_URL: 'https://script.google.com/macros/s/AKfycbwSx09t0_E-sNm0YDJdCtKR-9-B3KA7LuZ8jP255yOSjrFBe5XqrRmyLTVS8Y9W3VxU/exec',
-  LEAVE_API_URL: 'https://script.google.com/macros/s/AKfycbwO1UFIsl9H4dN9KvEFDaHKGYuc39N7cHnPKQfrLDe9kgpK-xkwEp_c40gjbxsyNqpVFw/exec',
+  
+//  LEAVE_API_URL: 'https://script.google.com/macros/s/AKfycbwO1UFIsl9H4dN9KvEFDaHKGYuc39N7cHnPKQfrLDe9kgpK-xkwEp_c40gjbxsyNqpVFw/exec',
+  
   STUDENT_API_URL: 'https://script.google.com/macros/s/AKfycbyiPeXrHiNGfTAxulHfLUedUaCAP3bJ-gPHMqxvW_v5Mts-XPFZAYTqEP49a7fSUEDX/exec',
   LETTER_API_URL: 'https://script.google.com/macros/s/AKfycbxaParTuRIUJ4wWG2fuw6w23wsUPd7PtD0MPjFQdjFFkXobuntYccM6Flez1CfAKqA_6w/exec',
   ROUTINE_API_URL: 'https://script.google.com/macros/s/AKfycbzs9E65klRcIRAFNeShz084lQ7KUJelhfnI37ryUAcc0urfVPf_HQtSIhWqkbM2-Mtl/exec',
@@ -156,16 +158,18 @@ window.APP_CONFIG = {
       icon: 'users',
       adminOnly: true
     },
-    {
-    id: 'leave-management',
-    title: 'Employee Leave',
-    description: 'Apply for leave, assign reliever, HoD approvals, and download official Leave Form PDF.',
-    href: 'tools/leave.html',
-    icon: 'calendar',
-    badge: 'Staff',
-    adminOnly: false,
-    anyPermissions: ['VIEW_DUTY', 'SUBMIT_QP', 'SUBMIT_EXAMINER', 'DOWNLOAD_FOIL']
-  },
+    
+   // {
+   // id: 'leave-management',
+  //  title: 'Employee Leave',
+   // description: 'Apply for leave, assign reliever, HoD approvals, and download official Leave Form PDF.',
+  //  href: 'tools/leave.html',
+   // icon: 'calendar',
+   // badge: 'Staff',
+   // adminOnly: false,
+ //   anyPermissions: ['VIEW_DUTY', 'SUBMIT_QP', 'SUBMIT_EXAMINER', 'DOWNLOAD_FOIL']
+//  },
+
     {
       id: 'student-database',
       title: 'Student Database',
