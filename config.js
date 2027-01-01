@@ -88,7 +88,8 @@ window.APP_CONFIG = {
     'Physics',
     'Political Science',
     'Sociology',
-    'Zoology'
+    'Zoology',
+    'Library'
   ],
 
   // Top-level Office Suite Dashboard Cards (shown after login on portal.html)
